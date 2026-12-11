@@ -1,0 +1,14 @@
+{
+  "name": "tidelamp",
+  "private": true,
+  "type": "module",
+  "description": "Tidelamp, a tide-turning roguelike deckbuilder for desktop browsers. No dependencies.",
+  "scripts": {
+    "serve": "node tools/serveGame.mjs",
+    "test": "node --test \"tools/tests/*.test.mjs\"",
+    "fuzz": "node tools/fuzzRuns.mjs",
+    "balance": "node tools/simulateRuns.ts",
+    "handin": "node main.ts"
+  },
+  "license": "MIT"
+}

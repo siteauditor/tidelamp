@@ -10,7 +10,7 @@ Tidelamp is a roguelike deckbuilder for desktop browsers. You are the last lamp 
 
 ```sh
 node tools/serveGame.mjs        # then open http://localhost:8080 in desktop Chrome
-node --test tools/tests/        # rules engine tests
+node --test "tools/tests/*.test.mjs"       # rules engine tests
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # the hand-in: game/, screenshots/, dossier.json
 ```
 
