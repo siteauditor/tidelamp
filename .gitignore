@@ -1,0 +1,9 @@
+# build output from `node main.ts` runs and local checks
+out/
+out2/
+tools/.captures/
+# never commit transcripts or wallet keys
+transcripts*.tar.gz
+*keypair*.json
+.env
+node_modules/
