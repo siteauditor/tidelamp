@@ -10,9 +10,6 @@ import { stageCentre } from '../fx/damageNumbers.js';
 import { renderFrame, renderLive, targetOrder, updatePreview } from './combatScreen.js';
 import { showTip } from './tooltips.js';
 
-const DRAG_THRESHOLD = 6;
-const TABLE_LINE = 500;
-
 /** Wire the combat screen's inputs; returns the keyboard handler and the damage preview. */
 export function attachHandInteraction(view) {
   const { root, app } = view;
@@ -240,3 +237,9 @@ export function attachHandInteraction(view) {
     updatePreview: () => updatePreview(view),
   };
 }
+
+/** Pixels a pressed card must travel before the press becomes a drag. */
+const DRAG_THRESHOLD = 6;
+
+/** Stage y above which a card that needs no target is played, dropped there or raised and then clicked there. */
+const TABLE_LINE = 500;

@@ -189,7 +189,7 @@
 .summary-keepsakes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .deck-viewer .grid .cell.is-pickable { cursor: pointer; }
 .deck-viewer .grid .cell.is-focus .card { outline: 2px dashed var(--amber); outline-offset: 4px; }
-.deck-viewer .pick-key { position: absolute; left: -6px; top: -8px; z-index: 2; }
+.deck-viewer .pick-key { position: absolute; right: -6px; top: -8px; z-index: 2; }
 
 /* Rest */
 .rest-screen { --lantern-x: 640px; --lantern-y: 420px; }
@@ -217,13 +217,13 @@
 .rest-option:disabled { cursor: default; background-color: var(--paper-shade); box-shadow: none; transform: none; }
 
 /* Deck viewer and pile viewer */
-.deck-viewer { position: absolute; inset: 0; z-index: 75; background: var(--veil); animation: screen-in var(--t-screen) var(--ease-move); }
+.deck-viewer { position: absolute; inset: 0; z-index: 75; background: var(--veil-deep); animation: screen-in var(--t-screen) var(--ease-move); }
 .deck-viewer .grid {
   position: absolute;
   left: 24px;
   right: 24px;
-  top: 104px;
-  bottom: 24px;
+  top: 120px;
+  bottom: 16px;
   display: grid;
   grid-template-columns: repeat(8, 144px);
   grid-auto-rows: 208px;
@@ -233,6 +233,12 @@
 }
 .deck-viewer .grid .cell { position: relative; width: 144px; height: 198px; }
 .deck-viewer .grid .card { transform: scale(0.75); transform-origin: 0 0; }
+.deck-viewer .grid.is-dense { grid-template-columns: repeat(10, 111px); grid-auto-rows: 156px; gap: 8px; }
+.deck-viewer .grid.is-dense .cell { width: 111px; height: 153px; }
+.deck-viewer .grid.is-dense .card { transform: scale(0.58); }
+.deck-viewer .grid.is-denser { grid-template-columns: repeat(13, 88px); grid-auto-rows: 124px; gap: 8px; }
+.deck-viewer .grid.is-denser .cell { width: 88px; height: 122px; }
+.deck-viewer .grid.is-denser .card { transform: scale(0.46); }
 .deck-viewer .grid .copies {
   position: absolute;
   right: -4px;

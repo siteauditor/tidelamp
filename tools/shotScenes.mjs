@@ -14,11 +14,13 @@ const FINAL_SEED = 33;
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const KEY_CODES = { Enter: 13, ArrowRight: 39, ArrowLeft: 37, Escape: 27, Tab: 9, ' ': 32 };
 
-const SETTLED = `(() => { const a = window.tidelamp; if (!a || !a.run) return false; if (a.view && a.view.playback) return false;
+/** True when the page shows the screen for the run's phase and nothing is playing back. */
+export const SETTLED = `(() => { const a = window.tidelamp; if (!a || !a.run) return false; if (a.view && a.view.playback) return false;
   const want = { chart: 'chart', combat: 'combat', reward: 'spoils', rest: 'rest', shop: 'market', event: 'event', actEnd: 'act', victory: 'summary', defeat: 'summary' }[a.run.phase];
   return a.view && a.view.kind === want; })()`;
 
-async function press(driver, key) {
+/** Press one key as a real key event (keyDown and keyUp with its code). */
+export async function press(driver, key) {
   const code = KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0);
   const name = key.length === 1 && /[a-z]/i.test(key) ? `Key${key.toUpperCase()}` : /^[0-9]$/.test(key) ? `Digit${key}` : key;
   await driver.key(key, name, code);
@@ -37,6 +39,11 @@ async function autopilot(driver, stop, next = decide, limit = 600) {
     // The boss intro takes the first key, as it does for a player: row in with Enter.
     if (await driver.evaluate('document.querySelector(".boss-intro") !== null')) {
       await press(driver, 'Enter');
+      continue;
+    }
+    // First-combat tips: put each away with G, as a keeper who has read it would.
+    if (await driver.evaluate('document.querySelector(".tip-slip.is-shown") !== null')) {
+      await press(driver, 'g');
       continue;
     }
     if (stop(run)) return run;

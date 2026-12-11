@@ -38,6 +38,9 @@ export function openDeckViewer(app, options = {}) {
     + (locked ? '' : `<button class="tab close" data-close>${icon('pause')}${picking ? 'Not now' : 'Close'}<span class="key">Esc</span></button>`)
     + '<div class="grid"></div>';
   const grid = overlay.querySelector('.grid');
+  // Every card stays on the sheet: past 24 cells the grid tightens to 10 columns, past 40 to 13.
+  const columns = groups.length > 40 ? 13 : groups.length > 24 ? 10 : 8;
+  if (columns > 8) grid.classList.add(columns === 13 ? 'is-denser' : 'is-dense');
   groups.forEach((group, position) => {
     const cell = document.createElement('div');
     cell.className = 'cell';
@@ -83,7 +86,7 @@ export function openDeckViewer(app, options = {}) {
       if (key === 'Escape' || ((key === 'd' || key === 'D') && !picking)) { dismiss(); return true; }
       if (!picking) return true;
       if (/^[1-9]$/.test(key)) { pick(Number(key) - 1); return true; }
-      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8, Tab: 1 }[key];
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns, Tab: 1 }[key];
       if (step) {
         focus = Math.max(0, Math.min(groups.length - 1, focus + step));
         grid.querySelectorAll('.cell').forEach((cell, position) => cell.classList.toggle('is-focus', position === focus));

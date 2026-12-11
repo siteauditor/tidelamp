@@ -103,5 +103,5 @@ anchorStone       rare           168      82   48.8%     91   59.3%      2207
 Flags: none
 Targets: all met
 
-226614 actions in 92.1 s
+226614 actions in 97.5 s
 ```

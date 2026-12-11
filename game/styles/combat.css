@@ -54,6 +54,27 @@
 .keeper .figure { width: 256px; height: 205px; display: block; }
 .keeper .plate { margin-top: 0; }
 
+/* First-combat tips: a slip between the keeper's plate and the hand, and an amber ring on what it explains */
+.tip-slip {
+  --edge: var(--edge-slip);
+  position: absolute;
+  left: 256px;
+  top: 472px;
+  width: 560px;
+  padding: 8px 16px;
+  display: none;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
+  align-items: center;
+  z-index: 8;
+  color: var(--ink);
+}
+.tip-slip.is-shown { display: grid; animation: screen-in var(--t-screen) var(--ease-move); }
+.tip-slip .label { grid-column: 1; color: var(--ink-soft); }
+.tip-slip p { grid-column: 1; margin: 0; font-size: var(--size-15); line-height: 20px; }
+.tip-slip .tab { grid-column: 2; grid-row: 1 / span 2; height: 40px; }
+.is-tip-target { outline: 3px solid var(--amber); outline-offset: 4px; }
+
 /* Powers in play: amber-stamped chips above the boat, one per card, ×N for copies */
 .power-row { position: absolute; left: 0; top: -40px; display: flex; gap: 8px; height: 32px; }
 .power-token {

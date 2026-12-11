@@ -85,12 +85,17 @@ export function botDriver(seed) {
  * sorted by id (upgrades list only cards that can still be upgraded); 1 to 9 pick directly, arrows reach the rest.
  */
 function pickKeys(run, kind, deckIndex) {
+  const position = pickPosition(run, kind, deckIndex);
+  if (position < 9) return [String(position + 1)];
+  return [...Array(position + 1).fill('ArrowRight'), 'Enter'];
+}
+
+/** The cell a deck card occupies in the deck viewer's pick grid. */
+export function pickPosition(run, kind, deckIndex) {
   let entries = run.deck.map((card, index) => ({ ...card, index }));
   if (kind === 'upgrade') entries = entries.filter((entry) => !entry.up && canUpgrade(entry.id));
   entries.sort((a, b) => a.id.localeCompare(b.id));
-  const position = entries.findIndex((entry) => entry.index === deckIndex);
-  if (position < 9) return [String(position + 1)];
-  return [...Array(position + 1).fill('ArrowRight'), 'Enter'];
+  return entries.findIndex((entry) => entry.index === deckIndex);
 }
 
 /** The act 3 boss on turn 3 or later at the top of the keeper's turn, with powers and statuses showing on both sides. */

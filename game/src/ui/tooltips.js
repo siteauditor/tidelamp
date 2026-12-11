@@ -10,17 +10,6 @@ import { describeIntent } from './intentFlag.js';
 import { stageCentre } from '../fx/damageNumbers.js';
 import { rulesMarkup } from './cardView.js';
 
-const DELAY = 250;
-const ROOMS = {
-  fight: ['Skirmish', 'A fight with the Murk\'s creatures. Win a card, and pearls.'],
-  elite: ['Elite', 'A dangerous foe. Better cards and a keepsake.'],
-  rest: ['Rest site', 'Mend 30% of your HP, or trim the wick to upgrade a card.'],
-  shop: ['Floating market', 'Buy cards and keepsakes with pearls, or pay to remove a card.'],
-  event: ['Unknown waters', 'Something drifts in the fog. Choose what to do.'],
-  treasure: ['Wreck', 'A sunken chest: a keepsake and some pearls.'],
-  boss: ['The Murk\'s heart', 'The act\'s boss waits at the beacon rock.'],
-};
-
 /** Start delegated tooltips on the stage. */
 export function installTooltips(app) {
   let timer = null;
@@ -122,3 +111,17 @@ export function tipFor(app, element) {
   }
   return null;
 }
+
+/** Milliseconds the pointer rests on something before its tip shows. */
+const DELAY = 250;
+
+/** Each chart room's name and what waits there. */
+const ROOMS = {
+  fight: ['Skirmish', 'A fight with the Murk\'s creatures. Win a card, and pearls.'],
+  elite: ['Elite', 'A dangerous foe. Better cards and a keepsake.'],
+  rest: ['Rest site', 'Mend 30% of your HP, or trim the wick to upgrade a card.'],
+  shop: ['Floating market', 'Buy cards and keepsakes with pearls, or pay to remove a card.'],
+  event: ['Unknown waters', 'Something drifts in the fog. Choose what to do.'],
+  treasure: ['Wreck', 'A sunken chest: a keepsake and some pearls.'],
+  boss: ['The Murk\'s heart', 'The act\'s boss waits at the beacon rock.'],
+};

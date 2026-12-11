@@ -4,8 +4,6 @@
 import { forecastTide } from '../combat/tideCycle.js';
 import { icon } from './inkIcons.js';
 
-const TIDE_WORD = { high: 'High tide', low: 'Low tide' };
-
 /** Markup for the gauge: `tide` now, `next` after the round, `lock` rounds the tide is held. */
 export function tideGaugeMarkup(tide, next, lock = 0) {
   const forecast = lock > 0
@@ -27,3 +25,6 @@ export function energyLanternMarkup(energy, max) {
   return `<div class="energy-lantern inked${energy === 0 ? ' is-empty' : ''}" data-tip="energy">`
     + `${icon('lantern')}<span class="value">${energy}<small>/${max}</small></span><span class="label">Energy</span></div>`;
 }
+
+/** The gauge's heading for each tide. */
+const TIDE_WORD = { high: 'High tide', low: 'Low tide' };

@@ -1,7 +1,7 @@
 # Tidelamp progress
 
 ## Now
-- 2026-12-11 23:50 UTC, Phases 3 and 4 done: every enemy has its own figure, boss intro, a loop per act, powers on the table; the fourth shot is now the act 3 boss reached by a whole keyboard-driven run. Submissions 1 to 3 wait on the entry fee (still unpaid at 23:20 UTC). Phase 5 next.
+- 2026-12-11 23:40 UTC, every phase done and the three section 6 gates green, well ahead of plan: every enemy has its own figure, boss intro, a loop per act, powers on the table, first-combat tips; the fourth shot is the act 3 boss reached by a whole keyboard-driven run; whole runs by keys alone and by mouse alone with zero console errors. Every submission waits on the entry fee (still unpaid at 23:26 UTC).
 
 ## How to bundle and check on this machine
 - `PATH="/c/Windows/System32:$PATH" node ../kit/cli/makefun.mjs bundle --repo "d:/05_Work/bounty/brinelight" --effort high --out "d:/05_Work/bounty/transcripts.tar.gz"`
@@ -59,6 +59,20 @@ Phase 4
 - [x] Contact sheet reviewed: energy, deck count, intent numbers, card names and costs, and the route read at judge size.
 - [ ] Submission 3.
 
+Phase 5
+- [x] Section 6 re-read.
+- [x] Four first-combat tips (energy, intents, tide, Moor) were missing: now one at a time on a slip with an amber ring on what each explains, G or "Got it" puts one away for good, never blocking play.
+- [x] `node tools/playthrough.mjs --input keys|mouse --seed 10`: a whole run from the title screen to the summary with one kind of input, the generalist bot deciding. Keys: victory in act 3, 243 actions, 0 console errors. Mouse: the same run move for move, victory, 0 console errors (330 s). Keys on seed 6: a defeat at the act 3 boss, 383 actions, 0 console errors, so the losing path to the summary is covered too.
+- [x] Deck viewer: a pick over more than 24 cards hid the rest (the grid clipped at three rows); now 10 columns past 24 and 13 past 40, arrows step by the real column count; pick keys moved off the cost badge; deeper veil.
+- [x] `node tools/resizeCheck.mjs`: 1024x640 to 2560x1440, scale, centring, no scrollbars, all ok.
+- [x] Final balance pass: no rule changed since pass 4, same numbers (generalist 31.3%, all targets met).
+- [x] Outline: seven screen modules (combat, chart, tooltips, keyboard, hand, tide gauge, fighter views) now open with their main function; their constants sit at the end with a line saying what each is.
+- [x] Gallery gained the keepsake pouch, power tokens and the tip slip; buttons never wrap (End turn broke onto two lines in a crowded row).
+- [x] Chart: the top-left coast ran under the act title; the headland now stands top right, above the beacon rock. The top bar says "The harbour" before the first island instead of "Floor 0".
+- [x] Section 11 walked item by item against the code: input buffering (a new input jumps playback to its end), right click and Esc cancel, blocked cards say why, End turn pulses, boss spoils confirm, all six settings, crash dialog with the seed and "Return to chart". All present.
+- [x] The three section 6 gates: logic (325 tests, fuzz and balance green), interface (every screen previewed against 10.8), experience (section 11 complete, whole runs by keys and by mouse with no console errors).
+- [x] Final re-capture of the four shots and the contact sheet.
+
 ## Balance passes
 - Pass 1 (probe, before the simulator): Bosun, Bell Diver, Mother of Hulls, Rust Eel and Barnacle Brute numbers; bot no longer values enemy Guard. Generalist 1/40 to 9/80.
 - Pass 2: Bell Diver plunge 22/24 to 20/22; Mother of Hulls 124 to 116 HP, phase 2 crust and shellstorm softened; act 3 regulars about 10% less HP and damage; Undertow 210 to 240 HP (its fight was 6.4 turns); Surge and Salvage numbers up (Rip Current, Backwash, Moonpull, Low Water, Driftnet, Tidepool, Flotsam Wall, Ballast). Bots look two plays ahead when one is not enough. Generalist 21.7% to 23%; every archetype in band.
@@ -79,6 +93,9 @@ Phase 4
 - `node --test tools/tests/` works through tools/tests/index.js, because Node runs a directory as its index module.
 - Barnacled stacks for the whole fight, so a keeper at 1 HP can be stuck in Guard against Guard; bots abandon a fight past 60 turns, and a player can abandon from the pause menu.
 - Act 3's Undertow got more HP rather than more damage: its fights were short because bots won them quickly.
+- First-combat tips never block play: a keeper who knows the game ignores them, and a new one reads them in order.
+- The fourth shot is the act 3 boss rather than the victory summary: it shows a full table (powers, statuses on both sides, a pouch of keepsakes, a combo card aimed) where the summary is a sheet of numbers.
+- Whole runs in Chrome are driven by the simulator's bot through real keys or clicks, so the same decisions replay by either input; keys and mouse reach the identical end.
 
 ## Cut so far
 - Nothing.
@@ -87,6 +104,5 @@ Phase 4
 - None yet.
 
 ## Next
-1. Submission 1 once the fee is paid; poll status until passed.
-2. Submissions 2 and 3 can collapse into one once the fee is paid: the build already holds Phase 3 and 4 work. Contact sheet at tools/.captures/contact-sheet.png.
-3. Phase 5 (re-read section 6): three full browser runs with real inputs (one keyboard only, one mouse only), resize tests, clean console, final balance pass (watch the generalist, 31.3%), final re-capture, the three gates; submission 4 before 14:00 UTC Dec 12.
+1. Once the fee is paid: `fee show`, then bundle, check and submit HEAD; poll status until passed. The build holds every phase, so one submission stands for submissions 1 to 4; submit again only if something changes. Must be in before 14:00 UTC Dec 12 (feature freeze 13:00, deadline 16:00).
+2. Until then: polish only, no new features. Contact sheet at tools/.captures/contact-sheet.png.

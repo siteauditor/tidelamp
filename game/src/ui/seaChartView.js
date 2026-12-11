@@ -10,9 +10,6 @@ import { figureMarkup } from './enemyArt.js';
 import { topBarMarkup } from './topBar.js';
 import { routeAhead } from '../run/seaChartGenerator.js';
 
-const LEGEND = ['fight', 'elite', 'event', 'shop', 'rest', 'treasure'];
-const LEGEND_WORDS = { fight: 'Skirmish', elite: 'Elite', event: 'Unknown', shop: 'Market', rest: 'Rest', treasure: 'Wreck' };
-
 /** Mount the chart for the app's run. `readOnly` shows it as an overlay without travel. */
 export function mountSeaChart(app, readOnly = false) {
   const run = app.run;
@@ -80,7 +77,7 @@ export function mountSeaChart(app, readOnly = false) {
   };
 }
 
-/** The engraving: rhumb lines from a compass rose, wave hatching, and two coasts at the chart's edges. */
+/** The engraving: rhumb lines from a compass rose, wave hatching, and two headlands either side of the beacon rock. */
 function engraving() {
   const rose = { x: 132, y: 676 };
   const rhumbs = Array.from({ length: 16 }, (_, index) => {
@@ -98,8 +95,12 @@ function engraving() {
   const star = 'M0 -44 L7 -7 L44 0 L7 7 L0 44 L-7 7 L-44 0 L-7 -7 Z';
   const small = 'M0 -26 L4 -4 L26 0 L4 4 L0 26 L-4 4 L-26 0 L-4 -4 Z';
   return `<g><clipPath id="sheet-clip"><rect x="28" y="84" width="1224" height="688"/></clipPath><g clip-path="url(#sheet-clip)">${rhumbs}${hatch.join('')}`
-    + '<path class="coast" d="M28 84 H200 C186 120 150 132 128 168 C104 206 64 214 28 232 Z"/>'
+    + '<path class="coast" d="M1252 84 H1080 C1094 120 1130 132 1152 168 C1176 206 1216 214 1252 232 Z"/>'
     + '<path class="coast" d="M1252 600 C1210 610 1180 650 1150 700 C1136 724 1120 752 1112 772 H1252 Z"/>'
     + `<g transform="translate(${rose.x} ${rose.y}) rotate(22.5)"><path class="rose" d="${small}"/></g>`
     + `<g transform="translate(${rose.x} ${rose.y})"><path class="rose" d="${star}"/><circle class="rose-cut" r="6"/></g></g></g>`;
 }
+
+/** The legend's rooms, in order, and the word each goes by on the chart. */
+const LEGEND = ['fight', 'elite', 'event', 'shop', 'rest', 'treasure'];
+const LEGEND_WORDS = { fight: 'Skirmish', elite: 'Elite', event: 'Unknown', shop: 'Market', rest: 'Rest', treasure: 'Wreck' };

@@ -96,6 +96,8 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
   --edge: var(--edge-tab);
   position: relative;
   display: inline-flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   height: 40px;

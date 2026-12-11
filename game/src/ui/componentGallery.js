@@ -11,7 +11,7 @@ import { createCardElement } from './cardView.js';
 import { intentFlagMarkup } from './intentFlag.js';
 import { GLYPH_NAMES, icon } from './inkIcons.js';
 import { figureMarkup, figureSpot } from './enemyArt.js';
-import { updatePlate, updateStatusRow } from './enemyView.js';
+import { powerTokensMarkup, updatePlate, updateStatusRow } from './enemyView.js';
 import { tideGaugeMarkup, energyLanternMarkup } from './tideGauge.js';
 import { keepsakeTokenMarkup } from './topBar.js';
 
@@ -80,7 +80,8 @@ export function renderComponentGallery(stage) {
   chips.className = 'gallery-row chips';
   const statuses = Object.fromEntries(STATUS_IDS.map((id, index) => [id, index + 1]));
   chips.innerHTML = '<div class="status-row"></div>'
-    + `<div class="keepsake-row">${KEEPSAKE_IDS.map((id) => keepsakeTokenMarkup(id)).join('')}</div>`
+    + `<div class="keepsake-row">${KEEPSAKE_IDS.map((id) => keepsakeTokenMarkup(id)).join('')}<span class="keepsake pouch inked">+4</span></div>`
+    + `<div class="keepsake-row">${powerTokensMarkup([{ id: 'kingTide', up: false }, { id: 'saltmarsh', up: false }, { id: 'saltmarsh', up: false }, { id: 'springMoon', up: true }])}</div>`
     + `<div class="glyph-row">${GLYPH_NAMES.map((name) => icon(name)).join('')}</div>`;
   sheet.appendChild(chips);
   const row = chips.querySelector('.status-row');
@@ -94,7 +95,8 @@ export function renderComponentGallery(stage) {
     + '<button class="tab is-focus">Focus</button>'
     + '<button class="tab" disabled>Disabled</button>'
     + '<button class="tab accent big">End turn <span class="key">E</span></button>'
-    + `<div class="tooltip paper inked is-shown" style="position:relative"><span class="label">Brine</span><p>Loses <b>3</b> HP at the start of its turn, ignoring <b>Guard</b>, then drops by 1.</p></div>`;
+    + `<div class="tooltip paper inked is-shown" style="position:relative"><span class="label">Brine</span><p>Loses <b>3</b> HP at the start of its turn, ignoring <b>Guard</b>, then drops by 1.</p></div>`
+    + '<div class="tip-slip paper inked is-shown" style="position:relative;left:0;top:0;width:376px"><span class="label">Moor</span><p>Once a turn, moor a card to keep it in hand for the next turn.</p><button class="tab">Got it<span class="key">G</span></button></div>';
   sheet.appendChild(buttons);
 
   const table = document.createElement('div');

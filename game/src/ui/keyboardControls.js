@@ -1,8 +1,6 @@
 // One keyboard router for every screen: the open overlay first (deck viewer, dialogs), then the current
 // screen's own keys, then the global ones: D deck, C chart, L log, F fast mode, Esc pause.
 
-const SWALLOWED = new Set(['Tab', ' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter']);
-
 /** Listen for keys and route them through the app. */
 export function installKeyboardControls(app) {
   window.addEventListener('keydown', (event) => {
@@ -33,3 +31,6 @@ export function routeKey(app, key) {
   }
   return false;
 }
+
+/** Keys the browser would also act on (scroll, focus moves, button presses): the game keeps them once it has used them. */
+const SWALLOWED = new Set(['Tab', ' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter']);

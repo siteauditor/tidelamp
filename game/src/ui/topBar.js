@@ -27,7 +27,7 @@ export function topBarMarkup(run, route, options = {}) {
     + `<div class="ledger paper inked"><span class="stat hp" data-tip="hp">${icon('heart')}<span>${run.hp}/${run.maxHp}</span></span>`
     + `<span class="stat pearls" data-tip="pearls">${icon('pearls')}<span>${run.pearls}</span></span>`
     + `<span class="keepsake-row">${keepsakes}</span></div>`
-    + `<div class="route-strip"><span class="where label">Act ${run.act} · Floor ${run.floor}</span>${stops}</div>`
+    + `<div class="route-strip"><span class="where label">Act ${run.act} · ${run.floor > 0 ? `Floor ${run.floor}` : 'The harbour'}</span>${stops}</div>`
     + `<div class="top-tabs">${tabs}</div></div>`;
 }
 

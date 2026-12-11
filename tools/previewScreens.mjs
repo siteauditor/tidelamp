@@ -64,7 +64,14 @@ async function main() {
         run.keepsakes = [...new Set([...run.keepsakes, ...KEEPSAKE_IDS])].slice(0, 14);
         if (run.combat) run.combat.keepsakes = [...run.keepsakes];
       }
-      await driver.evaluate(`localStorage.setItem('tidelamp.run.v2', ${JSON.stringify(JSON.stringify(run))}); localStorage.setItem('tidelamp.tips.v1', '["energy","intents","tide","moor"]'); true`);
+      if (modifier === 'fat') {
+        // A late-run deck of 36 cards, to check the pick grid still shows every card.
+        const extra = ['tidepool', 'driftnet', 'whitecap', 'ballast', 'corrode', 'saltSpray'];
+        while (run.deck.length < 36) run.deck.push({ id: extra[run.deck.length % extra.length], up: false });
+      }
+      // Tips count as read, except with `+tips` (the first one shows) or `+tips2` (the second).
+      const seen = { tips: '[]', tips2: '["energy"]' }[modifier] ?? '["energy","intents","tide","moor"]';
+      await driver.evaluate(`localStorage.setItem('tidelamp.run.v2', ${JSON.stringify(JSON.stringify(run))}); localStorage.setItem('tidelamp.tips.v1', '${seen}'); true`);
       await driver.open(base);
       await driver.waitUntil('document.fonts.status === "loaded" && document.querySelector("#stage").children.length > 0');
       await driver.key('c', 'KeyC', 67);

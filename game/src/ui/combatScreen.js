@@ -14,18 +14,11 @@ import { createEnemyElement, createKeeperElement, showHpPreview, updateEnemyElem
 import { cardPlacement, placementTransform } from './handLayout.js';
 import { energyLanternMarkup, tideGaugeFor } from './tideGauge.js';
 import { keepsakeTokenIn, topBarMarkup } from './topBar.js';
+import { attachFirstCombatTips } from './firstCombatTips.js';
 import { icon } from './inkIcons.js';
 import { popNumber, stageCentre } from '../fx/damageNumbers.js';
 import { shakeScreen } from '../fx/screenShake.js';
 import { attachHandInteraction } from './handInteraction.js';
-
-/** Milliseconds each event holds the table before the next, at normal speed. */
-const BEATS = {
-  draw: 70, discard: 35, play: 200, hit: 240, hpLoss: 240, heal: 160, guard: 110, status: 110, enemyAct: 340, intent: 30,
-  tide: 450, turn: 650, death: 300, summon: 300, phaseTwo: 900, shuffle: 220, burn: 200, victory: 600, defeat: 700, create: 120,
-  recover: 160, overdraw: 120, fizzle: 120, keepsake: 140, enemyPhase: 120,
-};
-const PILE_POINTS = { draw: { x: 40, y: 700 }, discard: { x: 1040, y: 700 }, exhaust: { x: 1160, y: 700 }, table: { x: 560, y: 260 } };
 
 /** Mount the combat screen for the app's current run. */
 export function mountCombatScreen(app) {
@@ -53,6 +46,8 @@ export function mountCombatScreen(app) {
   view.refresh = () => renderLive(view);
   view.interaction = attachHandInteraction(view);
   renderLive(view);
+  view.tips = attachFirstCombatTips(view);
+  view.onKey = (key) => view.tips.onKey(key);
   return view;
 }
 
@@ -270,3 +265,13 @@ function restartClass(element, name) {
 export function targetOrder(view) {
   return livingEnemies(combat(view)).map((enemy) => enemy.uid);
 }
+
+/** Milliseconds each event holds the table before the next, at normal speed. */
+const BEATS = {
+  draw: 70, discard: 35, play: 200, hit: 240, hpLoss: 240, heal: 160, guard: 110, status: 110, enemyAct: 340, intent: 30,
+  tide: 450, turn: 650, death: 300, summon: 300, phaseTwo: 900, shuffle: 220, burn: 200, victory: 600, defeat: 700, create: 120,
+  recover: 160, overdraw: 120, fizzle: 120, keepsake: 140, enemyPhase: 120,
+};
+
+/** Where cards fly to and from on the stage: the three piles and the middle of the table. */
+const PILE_POINTS = { draw: { x: 40, y: 700 }, discard: { x: 1040, y: 700 }, exhaust: { x: 1160, y: 700 }, table: { x: 560, y: 260 } };
