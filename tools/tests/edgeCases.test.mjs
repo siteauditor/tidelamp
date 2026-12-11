@@ -141,3 +141,16 @@ test('Barnacle Crust in hand at the end of the turn costs HP', () => {
   const next = act(state, { type: 'endTurn' }).state;
   assert.equal(next.player.hp, 70);
 });
+
+test('cards created during combat are flagged and leave every zone when it ends; the deck is untouched', () => {
+  const { state } = setupCombat({ hand: ['lamplight', 'flareShot'], draw: ['oarStrike'], enemies: ['hullCrab'], enemyHp: [10], energy: 3 });
+  const made = act(state, { type: 'play', uid: state.zones.hand[0] }).state;
+  const spark = made.zones.hand.find((uid) => made.cards[uid].id === 'spark');
+  assert.equal(made.cards[spark].temp, true, 'a created card carries the temp flag');
+  const flare = made.zones.hand.find((uid) => made.cards[uid].id === 'flareShot');
+  const won = act(made, { type: 'play', uid: flare, target: made.enemies[0].uid }).state;
+  assert.equal(won.phase, 'won');
+  const zoned = Object.values(won.zones).flat();
+  assert.ok(!zoned.includes(spark), 'the Spark is gone from every zone');
+  assert.deepEqual(zoned.map((uid) => won.cards[uid].id).sort(), ['flareShot', 'lamplight', 'oarStrike'], 'the deck cards all remain');
+});

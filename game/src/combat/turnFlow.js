@@ -128,7 +128,9 @@ function winCombat(ctx) {
   clearQueue(ctx);
   emit(ctx, { type: 'victory' });
   for (const id of state.keepsakes) {
-    for (const effect of getKeepsakeDef(id).hooks?.onCombatEnd ?? []) applyEffect(ctx, { ...effect, source: 'player', origin: id });
+    const effects = getKeepsakeDef(id).hooks?.onCombatEnd ?? [];
+    if (effects.length > 0) emit(ctx, { type: 'keepsake', id, hook: 'onCombatEnd' });
+    for (const effect of effects) applyEffect(ctx, { ...effect, source: 'player', origin: id });
   }
   state.player.guard = 0;
   state.player.statuses = emptyStatuses();

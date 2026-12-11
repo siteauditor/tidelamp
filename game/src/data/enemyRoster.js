@@ -52,7 +52,7 @@ const ENEMIES = [
     moves: {
       toll: { intent: 'attack+guard', dmg: 7, fx: [self('guard', { n: 6 })] },
       wind: { intent: 'charging', next: 'plunge' },
-      plunge: { intent: 'attack', dmg: 22 },
+      plunge: { intent: 'attack', dmg: 20 },
     },
     pattern: ['toll', 'wind', 'plunge'],
     phase2: {
@@ -61,7 +61,7 @@ const ENEMIES = [
       moves: {
         clang: { intent: 'attack+debuff', dmg: 5, hits: 2, fx: [onPlayer('soaked', 1)] },
         wind: { intent: 'charging', next: 'plunge' },
-        plunge: { intent: 'attack', dmg: 24 },
+        plunge: { intent: 'attack', dmg: 22 },
       },
       pattern: ['clang', 'wind', 'plunge'],
     } },
@@ -114,20 +114,20 @@ const ENEMIES = [
       shelter: { intent: 'guard', fx: [{ op: 'guard', n: 8, to: 'allies' }], weight: 1, alliesAtLeast: 1 },
     },
     opener: ['hatch'] },
-  { id: 'motherOfHulls', name: 'Mother of Hulls', act: 2, tier: 'boss', hp: [124, 124], traits: ['stranded'],
+  { id: 'motherOfHulls', name: 'Mother of Hulls', act: 2, tier: 'boss', hp: [108, 108], traits: ['stranded'],
     question: 'Her brood shields her and her crust cuts back: hit everything at once, and let Brine work.',
     moves: {
       brood: { intent: 'summon', fx: [{ op: 'summon', enemy: 'hullCrab', count: 2 }], weight: 3, cooldown: 2, alliesAtMost: 0 },
-      encrust: { intent: 'buff+debuff', fx: [self('status', { status: 'barnacled', n: 1 }), { op: 'create', card: 'barnacleCrust', to: 'discard' }], weight: 2 },
+      encrust: { intent: 'buff+debuff', fx: [self('status', { status: 'barnacled', n: 1 }), { op: 'create', card: 'barnacleCrust', to: 'discard' }], weight: 1, cooldown: 1 },
       ram: { intent: 'attack', dmg: 11, weight: 2 },
     },
     opener: ['brood'],
     phase2: {
       name: 'Mother of Hulls, split open', traits: ['stranded', 'swell'],
-      onEnter: [{ op: 'summon', enemy: 'hullCrab', count: 2 }, self('status', { status: 'barnacled', n: 2 })],
+      onEnter: [{ op: 'summon', enemy: 'hullCrab', count: 2 }, self('status', { status: 'barnacled', n: 1 })],
       moves: {
-        bury: { intent: 'attack+debuff', dmg: 9, fx: [{ op: 'create', card: 'barnacleCrust', to: 'discard', count: 2 }], weight: 2 },
-        shellstorm: { intent: 'attack', dmg: 4, hits: 3, weight: 3 },
+        bury: { intent: 'attack+debuff', dmg: 8, fx: [{ op: 'create', card: 'barnacleCrust', to: 'discard', count: 2 }], weight: 2 },
+        shellstorm: { intent: 'attack', dmg: 3, hits: 3, weight: 3 },
         brood: { intent: 'summon', fx: [{ op: 'summon', enemy: 'hullCrab', count: 2 }], weight: 2, cooldown: 2, alliesAtMost: 0 },
       },
     } },
@@ -139,28 +139,28 @@ const ENEMIES = [
     } },
 
   // ---- Act 3, the Deep ----
-  { id: 'lanternAngler', name: 'Lantern Angler', act: 3, tier: 'regular', hp: [52, 58], traits: ['submerged'],
+  { id: 'lanternAngler', name: 'Lantern Angler', act: 3, tier: 'regular', hp: [46, 52], traits: ['submerged'],
     question: 'Its lure shields the others: put the light out first.',
     moves: {
       lure: { intent: 'guard', fx: [{ op: 'guard', n: 10, to: 'allies' }], weight: 2, alliesAtLeast: 1, cooldown: 1 },
-      bite: { intent: 'attack', dmg: 12, weight: 3 },
+      bite: { intent: 'attack', dmg: 11, weight: 3 },
       glare: { intent: 'debuff', fx: [onPlayer('soaked', 2), onPlayer('rusted', 1)], weight: 1, cooldown: 2 },
     } },
-  { id: 'tideRay', name: 'Tide Ray', act: 3, tier: 'regular', hp: [50, 56], traits: ['stranded'],
+  { id: 'tideRay', name: 'Tide Ray', act: 3, tier: 'regular', hp: [44, 50], traits: ['stranded'],
     question: 'It turns the tide on its own turn: read the forecast again after it acts.',
     moves: {
       reverse: { intent: 'debuff', fx: [{ op: 'turnTide' }, onPlayer('soaked', 2)], weight: 2, cooldown: 1 },
-      sting: { intent: 'attack', dmg: 13, weight: 3 },
-      glide: { intent: 'attack', dmg: 6, hits: 2, weight: 2 },
+      sting: { intent: 'attack', dmg: 12, weight: 3 },
+      glide: { intent: 'attack', dmg: 5, hits: 2, weight: 2 },
     } },
-  { id: 'choirWisp', name: 'Choir Wisp', act: 3, tier: 'regular', hp: [40, 44], traits: ['swell'],
+  { id: 'choirWisp', name: 'Choir Wisp', act: 3, tier: 'regular', hp: [36, 40], traits: ['swell'],
     question: 'Its hymn mends the others: silence it first.',
     moves: {
       hymn: { intent: 'buff', fx: [{ op: 'heal', n: 8, to: 'allies' }, { op: 'status', status: 'kindle', n: 1, to: 'allies' }], weight: 3, alliesAtLeast: 1 },
       wail: { intent: 'attack+debuff', dmg: 7, fx: [onPlayer('fogbound', 1)], weight: 2 },
-      keen: { intent: 'attack', dmg: 11, weight: 2 },
+      keen: { intent: 'attack', dmg: 10, weight: 2 },
     } },
-  { id: 'moonfish', name: 'Moonfish', act: 3, tier: 'regular', hp: [58, 64], traits: ['submerged'],
+  { id: 'moonfish', name: 'Moonfish', act: 3, tier: 'regular', hp: [50, 56], traits: ['submerged'],
     question: 'Every turn of the tide feeds it: hold the tide, or kill it fast.',
     hooks: { onTideTurn: [self('status', { status: 'kindle', n: 2 })] },
     moves: {
@@ -175,7 +175,7 @@ const ENEMIES = [
       quake: { intent: 'attack', dmg: 18, weight: 3, tide: 'low' },
       grind: { intent: 'attack', dmg: 7, hits: 2, weight: 1 },
     } },
-  { id: 'undertow', name: 'The Undertow', act: 3, tier: 'boss', hp: [210, 210], traits: ['swell'],
+  { id: 'undertow', name: 'The Undertow', act: 3, tier: 'boss', hp: [240, 240], traits: ['swell'],
     question: 'It holds and turns the tide at will: plan two tides ahead, and Guard every flood.',
     moves: {
       riptide: { intent: 'debuff', fx: [{ op: 'turnTide' }, onPlayer('rusted', 1)], weight: 2, cooldown: 1 },
@@ -240,7 +240,7 @@ export const ENCOUNTERS = Object.freeze({
   },
   3: {
     easy: [['tideRay'], ['moonfish'], ['lampMoth', 'lanternAngler']],
-    hard: [['lanternAngler', 'tideRay'], ['choirWisp', 'moonfish'], ['rustEel', 'choirWisp', 'lanternAngler'], ['tideRay', 'choirWisp']],
+    hard: [['lanternAngler', 'tideRay'], ['choirWisp', 'moonfish'], ['lampMoth', 'choirWisp', 'lanternAngler'], ['tideRay', 'choirWisp']],
     elite: [['abyssWarden'], ['harpoonWight', 'choirWisp']],
     boss: [['undertow']],
   },

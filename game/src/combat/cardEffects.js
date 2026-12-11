@@ -70,7 +70,7 @@ export function hitCount(effect) {
 }
 
 /** Ops that land on the card's chosen enemy when they name no `to`; every other op defaults to its source. */
-const TARGETED_OPS = new Set(['attack', 'status', 'multiplyStatus']);
+const TARGETED_OPS = new Set(['attack', 'status', 'multiplyStatus', 'brineBurst']);
 
 /** The fighters an effect lands on, by its `to` (default: the chosen target for attacks and statuses, else the source). */
 export function resolveTargets(state, effect, source) {

@@ -18,6 +18,9 @@ import { upgradableIndexes } from '../game/src/run/restSite.js';
 const RARITY_VALUE = { basic: 0, common: 3, uncommon: 5, rare: 8 };
 const ARCHETYPE_BOTS = ['surge', 'salvage', 'brine', 'lamp'];
 
+/** Turns after which a bot treats a fight as a stalemate and abandons the run. */
+export const STALL_TURNS = 60;
+
 /** Every bot the simulator knows, by name. */
 export const BOT_NAMES = Object.freeze(['generalist', ...ARCHETYPE_BOTS, 'random']);
 
@@ -55,6 +58,19 @@ export function greedyCombatAction(state) {
     }
   }
   if (best) return best;
+  // Nothing helps alone: look one play further, so Guard before a strike into Barnacled counts as a plan.
+  for (const first of options) {
+    const { state: middle } = dispatchCombat(state, first);
+    if (middle.phase !== 'player') continue;
+    for (const second of legalActions(middle).filter((action) => action.type === 'play')) {
+      const score = scoreCombat(dispatchCombat(middle, second).state);
+      if (score > bestScore + 2) {
+        bestScore = score;
+        best = first;
+      }
+    }
+  }
+  if (best) return best;
   const unmoored = state.zones.hand.filter((uid) => uid !== state.moored && !getCardDef(state.cards[uid].id).unplayable);
   if (!state.moorUsed && unmoored.length > 0) {
     const bigHitComing = livingEnemies(state).some((enemy) => previewIntent(state, enemy).next);
@@ -69,12 +85,18 @@ export function greedyCombatAction(state) {
   return { type: 'endTurn' };
 }
 
-function cardValue(id, archetype) {
+function cardValue(id, archetype, deck = []) {
   const def = getCardDef(id);
   let value = RARITY_VALUE[def.rarity] ?? 0;
   if (archetype && def.arche === archetype) value += 6;
   if (archetype && def.arche === 'glue') value += 2;
   if (archetype && def.arche !== archetype && def.arche !== 'glue' && def.arche !== 'neutral') value -= 3;
+  if (!archetype && ARCHETYPE_BOTS.includes(def.arche)) {
+    // The generalist leans into whatever its deck already leans toward, as a player would.
+    const kin = deck.filter((card) => getCardDef(card.id).arche === def.arche).length;
+    value += 1.5 * Math.min(3, kin);
+  }
+  if ((def.fx ?? []).some((effect) => effect.op === 'attack' && effect.to === 'all')) value += 1;
   if (def.type === 'power') value += 1;
   return value;
 }
@@ -111,7 +133,7 @@ export function makeBot(name, seed) {
     },
     chooseReward(run, cards) {
       if (random) return roll() < 0.3 ? -1 : randomInt(rng, 'rewards', cards.length);
-      const scored = cards.map((id, index) => ({ index, value: cardValue(id, archetype) + roll() }));
+      const scored = cards.map((id, index) => ({ index, value: cardValue(id, archetype, run.deck) + roll() }));
       const best = scored.sort((a, b) => b.value - a.value)[0];
       const limit = archetype ? 4 : 3;
       return best && (best.value >= limit || run.deck.length < 14) ? best.index : -1;
@@ -138,7 +160,7 @@ export function makeBot(name, seed) {
       const actions = [];
       if (!purchaseBlocker(run, 'removal') && run.deck.some((card) => card.id === 'oarStrike' || card.id === 'wreckScar')) actions.push({ type: 'buyRemoval' });
       run.shop.keepsakes.forEach((item, index) => actions.push({ type: 'buyKeepsake', index }));
-      run.shop.cards.forEach((item, index) => { if (cardValue(item.id, archetype) >= 6) actions.push({ type: 'buyCard', index }); });
+      run.shop.cards.forEach((item, index) => { if (cardValue(item.id, archetype, run.deck) >= 6) actions.push({ type: 'buyCard', index }); });
       return actions;
     },
     chooseEvent(run) {
@@ -171,7 +193,10 @@ export function botRunAction(run, bot) {
   }
   switch (run.phase) {
     case 'chart': return { type: 'travel', node: bot.chooseNode(run, reachableNodes(run)) };
-    case 'combat': return { type: 'combat', action: bot.chooseCombatAction(run.combat) };
+    case 'combat':
+      // A fight no side can finish (say, Guard against Guard at 1 HP): give up the run as a player would.
+      if (run.combat.turn > STALL_TURNS) return { type: 'abandon' };
+      return { type: 'combat', action: bot.chooseCombatAction(run.combat) };
     case 'reward': {
       if (!run.spoils.taken.keepsake && run.spoils.keepsakes.length > 0) return { type: 'takeKeepsake', index: 0 };
       if (!run.spoils.taken.card && run.spoils.cards.length > 0) {

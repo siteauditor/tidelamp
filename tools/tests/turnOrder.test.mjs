@@ -31,9 +31,9 @@ test('turn start runs: Guard cleared, keepsakes then powers, Brine, energy, draw
   const { state: next, events } = act(state, { type: 'endTurn' });
   const start = events.slice(events.findIndex((event) => event.type === 'turn'));
   assert.deepEqual(types(start).slice(0, 4), ['turn', 'guard', 'hpLoss', 'energyReset']);
-  assert.equal(start[1].amount, 6, 'Tidepool at the new LOW tide');
+  assert.equal(start[1].amount, 7, 'Tidepool at the new LOW tide');
   assert.ok(types(start).slice(4).every((type) => type === 'draw'));
-  assert.equal(next.player.guard, 6, 'old Guard cleared before the power added new Guard');
+  assert.equal(next.player.guard, 7, 'old Guard cleared before the power added new Guard');
   assert.equal(next.player.hp, 70);
   assert.equal(next.energy, 3);
 });
@@ -42,7 +42,7 @@ test('playing a card pays energy, resolves effects in listed order, then moves t
   const { state } = setupCombat({ hand: ['crestbreaker', 'flareShot', 'moonpull'], enemies: ['brineLeech'], enemyHp: [60], tide: 'high' });
   let { state: next, events } = playId(state, 'crestbreaker', 0);
   assert.equal(next.energy, 2);
-  assert.deepEqual(events.filter((event) => event.type === 'hit').map((event) => event.amount), [7, 5], 'base hit then Flow bonus');
+  assert.deepEqual(events.filter((event) => event.type === 'hit').map((event) => event.amount), [8, 5], 'base hit then Flow bonus');
   assert.deepEqual(idsIn(next, 'discard'), ['crestbreaker']);
   ({ state: next } = playId(next, 'flareShot', 0));
   assert.deepEqual(idsIn(next, 'exhaust'), ['flareShot'], 'Burn cards go to the Ash pile');

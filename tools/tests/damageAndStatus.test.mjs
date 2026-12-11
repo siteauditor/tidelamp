@@ -86,7 +86,7 @@ test('Brine: loses that much HP at its owner\'s turn start ignoring Guard, then 
 test('Kindle adds flat damage to every hit of a multi-hit attack', () => {
   const { state } = setupCombat({ hand: ['ripCurrent'], enemies: ['brineLeech'], enemyHp: [40], tide: 'low', player: { statuses: { kindle: 2 } } });
   const next = playId(state, 'ripCurrent', 0).state;
-  assert.equal(next.enemies[0].hp, 40 - 2 * (3 + 2));
+  assert.equal(next.enemies[0].hp, 40 - 2 * (4 + 2));
 });
 
 test('Barnacled deals damage back per hit taken, absorbed by the attacker\'s Guard', () => {

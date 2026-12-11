@@ -5,8 +5,8 @@
   "description": "Tidelamp, a tide-turning roguelike deckbuilder for desktop browsers. No dependencies.",
   "scripts": {
     "serve": "node tools/serveGame.mjs",
-    "test": "node --test \"tools/tests/*.test.mjs\"",
-    "fuzz": "node tools/fuzzRuns.mjs",
+    "test": "node --test tools/tests/",
+    "fuzz": "node --test tools/tests/fuzzRuns.test.mjs",
     "balance": "node tools/simulateRuns.ts",
     "handin": "node main.ts"
   },
