@@ -1,7 +1,12 @@
 # Tidelamp progress
 
 ## Now
-- 2026-12-11 20:31 UTC, end of Phase 0 (setup). Running 45 min behind the 20:45 plan because of the wallet connect; Phase 1 absorbs it.
+- 2026-12-11 20:34 UTC, Phase 0 (setup) done on schedule; Phase 1 starts.
+
+## How to bundle and check on this machine
+- `PATH="/c/Windows/System32:$PATH" node ../kit/cli/makefun.mjs bundle --repo "d:/05_Work/bounty/brinelight" --effort high --out "d:/05_Work/bounty/transcripts.tar.gz"`
+- Same PATH prefix and `--repo` spelling for `check`. With `--repo .` the session is not matched; Git Bash's tar cannot pack drive paths.
+- Phase 0 check: everything credited (81/82 lines authored, thinking_fresh pass); thinking_revised waits for main.ts's second revision.
 
 ## Done
 Phase 0
@@ -28,6 +33,6 @@ Phase 0
 - No engine yet.
 
 ## Next
-1. Commit, push, `bundle --dry-run` to confirm this session is found and credited.
-2. Phase 1: engine core with tests (RNG, zones, turn order, damage, queue, tide, moor).
-3. Design tokens, fonts, paper grain, component gallery.
+1. Phase 1: engine core with tests (RNG, zones, turn order, damage, queue, tide, moor).
+2. Design tokens, fonts, paper grain, component gallery; review against the checklist twice.
+3. Combat style frame, vertical slice, capture tools, submission 1.
