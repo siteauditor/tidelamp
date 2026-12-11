@@ -1,0 +1,95 @@
+/* Design tokens: the keeper's chart table at night. The only file where colour values are written.
+   Four spot hues with fixed roles, ink and paper, and the dark table. Everything else derives from these. */
+
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('../assets/fonts/im-fell-english.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('../assets/fonts/im-fell-english-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('../assets/fonts/barlow-sc-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('../assets/fonts/barlow-sc-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('../assets/fonts/barlow-sc-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  /* Ink, paper and the table */
+  --ink: #1b1a17;
+  --paper: #efe6d2;
+  --paper-shade: #dccfae;
+  --table: #10202e;
+  --table-lit: #1b3446;
+
+  /* Spot colours, one role each */
+  --coral: #d5503d;   /* attack, damage, HP loss */
+  --teal: #2c7d78;    /* skill, Guard, high tide, raised numbers */
+  --amber: #e0a236;   /* power, energy, the lantern */
+  --murk: #5d4a6e;    /* enemy effects, debuffs, the Murk */
+
+  /* Derived tints, still the same hues */
+  --ink-soft: rgba(27, 26, 23, 0.62);
+  --ink-faint: rgba(27, 26, 23, 0.16);
+  --paper-dim: rgba(239, 230, 210, 0.72);
+  --paper-faint: rgba(239, 230, 210, 0.14);
+  --coral-ink: #a8382a;
+  --teal-ink: #1f5f5b;
+  --murk-light: #8d7aa0;
+  --table-deep: #0b1823;
+  --lantern-glow: rgba(224, 162, 54, 0.26);
+  --lantern-fade: rgba(224, 162, 54, 0);
+  --veil: rgba(11, 24, 35, 0.78);
+
+  /* Type */
+  --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
+  --font-text: 'Barlow Semi Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
+  --size-13: 13px;
+  --size-15: 15px;
+  --size-18: 18px;
+  --size-24: 24px;
+  --size-32: 32px;
+  --size-48: 48px;
+  --size-card-name: 19px;
+  --size-intent: 28px;
+  --size-cost: 30px;
+  --label-spacing: 0.12em;
+
+  /* Shape */
+  --grid: 8px;
+  --margin: 24px;
+  --edge: 2px;
+  --corner: 2px;
+  --print-shadow: 3px 3px 0 var(--ink);
+  --print-shadow-lift: 6px 6px 0 var(--ink);
+
+  /* Motion (normal speed; the speed setting scales --speed) */
+  --speed: 1;
+  --ease-move: cubic-bezier(.2, .8, .2, 1);
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --t-hover: calc(90ms * var(--speed));
+  --t-draw: calc(220ms * var(--speed));
+  --t-play: calc(180ms * var(--speed));
+  --t-screen: calc(250ms * var(--speed));
+  --t-tide: calc(450ms * var(--speed));
+}

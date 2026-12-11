@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Tidelamp</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #10202e; color: #efe6d2; font: 600 32px Georgia, serif; }
-  main { display: grid; place-items: center; height: 100%; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidelamp: a tide-turning roguelike deckbuilder</title>
+<link rel="stylesheet" href="./styles/designTokens.css">
+<link rel="stylesheet" href="./styles/stage.css">
+<link rel="stylesheet" href="./styles/cards.css">
+<link rel="stylesheet" href="./styles/combat.css">
+<link rel="stylesheet" href="./styles/seaChart.css">
+<link rel="stylesheet" href="./styles/screens.css">
+<link rel="stylesheet" href="./styles/motion.css">
 </head>
 <body>
-<main id="stage">Tidelamp: the lamp keeper's chart table is being laid out.</main>
+<main id="stage" aria-label="Tidelamp: row the last lantern across the drowned isles, play cards with the tide, relight the Far Beacon"></main>
+<p id="status" class="sr-status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ export const RARITIES = Object.freeze(['basic', 'common', 'uncommon', 'rare']);
 export const ARCHETYPES = Object.freeze({
   surge: 'Surge',
   salvage: 'Salvage',
-  brine: 'Brine and Soak',
+  brine: 'Brine',
   lamp: 'Lamp',
   glue: 'Crossing',
   neutral: 'Keeper',

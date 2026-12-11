@@ -1,0 +1,163 @@
+/* Screens other than combat and the chart: title, card reward, rest, shop, event, treasure, boss intro,
+   act transition, run summary, pause and settings, the deck viewer, the ship's log, and the gallery sheet. */
+
+.screen-title {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--size-48);
+  line-height: 56px;
+  color: var(--paper);
+}
+.screen-sub {
+  position: absolute;
+  left: 24px;
+  top: 88px;
+  margin: 0;
+  font-size: var(--size-18);
+  line-height: 24px;
+  color: var(--paper-dim);
+}
+
+/* Title */
+.title-screen { --lantern-x: 900px; --lantern-y: 380px; }
+.title-screen .logo {
+  position: absolute;
+  left: 96px;
+  top: 168px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 120px;
+  line-height: 120px;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+}
+.title-screen .logo span { color: var(--amber); }
+.title-screen .tagline { position: absolute; left: 104px; top: 304px; width: 480px; margin: 0; font-size: var(--size-24); line-height: 32px; color: var(--paper-dim); }
+.title-screen .menu { position: absolute; left: 104px; top: 416px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.title-screen .menu .tab { width: 288px; justify-content: space-between; }
+.title-screen .hero { position: absolute; left: 696px; top: 232px; width: 480px; }
+.title-screen .hero .figure { width: 480px; height: 384px; }
+.title-screen .seed-line { position: absolute; left: 104px; bottom: 24px; color: var(--paper-dim); }
+
+/* Card reward and other choice screens */
+.choice-screen .choices {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 200px;
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+}
+.choice-screen .choice { position: relative; cursor: pointer; transition: transform var(--t-hover) var(--ease-move); }
+.choice-screen .choice:hover, .choice-screen .choice.is-focus { transform: translateY(-16px); }
+.choice-screen .choice.is-focus .card { outline: 2px dashed var(--amber); outline-offset: 6px; }
+.choice-screen .choice .card { transform: scale(1.25); transform-origin: 50% 0; }
+.choice-screen .choice { width: 240px; height: 330px; }
+.choice-screen .choice .key-label {
+  position: absolute;
+  left: 50%;
+  top: 352px;
+  translate: -50% 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--paper-dim);
+}
+.choice-screen .footer { position: absolute; left: 0; right: 0; bottom: 48px; display: flex; justify-content: center; gap: 24px; }
+.choice-screen .spoils { position: absolute; left: 24px; top: 128px; display: flex; gap: 16px; }
+.spoil { --edge: var(--edge-tab); height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-weight: 700; font-size: var(--size-18); }
+
+/* Rest */
+.rest-screen { --lantern-x: 640px; --lantern-y: 420px; }
+.rest-screen .options { position: absolute; left: 0; right: 0; top: 248px; display: flex; justify-content: center; gap: 48px; }
+.rest-option {
+  --edge: var(--edge-panel);
+  width: 320px;
+  height: 288px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 0;
+  text-align: left;
+  font-family: var(--font-text);
+  cursor: pointer;
+  transition: transform var(--t-hover) var(--ease-move), box-shadow var(--t-hover) var(--ease-move);
+}
+.rest-option:hover, .rest-option:focus-visible { transform: translate(-3px, -3px); box-shadow: var(--print-shadow-lift); outline: none; }
+.rest-option:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
+.rest-option .glyph { width: 64px; height: 64px; color: var(--ink); }
+.rest-option h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--size-32); line-height: 40px; }
+.rest-option p { margin: 0; font-size: var(--size-18); line-height: 24px; }
+.rest-option .key { margin-top: auto; }
+.rest-option:disabled { cursor: default; background-color: var(--paper-shade); box-shadow: none; transform: none; }
+
+/* Deck viewer and pile viewer */
+.deck-viewer { position: absolute; inset: 0; z-index: 75; background: var(--veil); animation: screen-in var(--t-screen) var(--ease-move); }
+.deck-viewer .grid {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 104px;
+  bottom: 24px;
+  display: grid;
+  grid-template-columns: repeat(8, 144px);
+  grid-auto-rows: 208px;
+  gap: 16px 12px;
+  justify-content: center;
+  overflow: hidden;
+}
+.deck-viewer .grid .cell { position: relative; width: 144px; height: 198px; }
+.deck-viewer .grid .card { transform: scale(0.75); transform-origin: 0 0; }
+.deck-viewer .grid .copies {
+  position: absolute;
+  right: -4px;
+  top: -8px;
+  z-index: 2;
+  height: 24px;
+  padding: 0 6px;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--corner);
+}
+.deck-viewer .close { position: absolute; right: 24px; top: 24px; }
+
+/* Summary */
+.summary-screen .sheet { --edge: var(--edge-sheet); position: absolute; left: 240px; top: 136px; width: 800px; padding: 32px 40px; }
+.summary-screen .sheet h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 400; font-size: var(--size-48); line-height: 56px; }
+.summary-screen .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
+.summary-screen .stats div { display: flex; flex-direction: column; }
+.summary-screen .stats b { font-size: var(--size-32); line-height: 40px; }
+.summary-screen .actions { display: flex; gap: 16px; }
+
+/* Pause and settings */
+.settings-list { display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; align-items: center; margin-bottom: 24px; font-size: var(--size-18); }
+.settings-list input[type=range] { width: 192px; accent-color: var(--teal); }
+
+/* Ship's log */
+.ship-log { --edge: var(--edge-panel); position: absolute; right: 24px; top: 80px; width: 320px; max-height: 480px; padding: 16px; z-index: 66; overflow: hidden; }
+.ship-log ol { margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--size-15); line-height: 20px; }
+.ship-log li + li { border-top: 1px solid var(--ink-faint); padding-top: 4px; margin-top: 4px; }
+
+/* Gallery sheet */
+.gallery { padding: 24px; }
+.gallery-cards { display: flex; gap: 16px; height: 216px; }
+.gallery-slot { position: relative; width: 144px; height: 198px; }
+.gallery-slot .card { transform: scale(0.75); transform-origin: 0 0; }
+.gallery-row { display: flex; gap: 16px; align-items: center; margin-top: 16px; }
+.gallery-row.flags { height: 64px; gap: 8px; }
+.gallery-row.chips { flex-wrap: wrap; gap: 16px; }
+.gallery .glyph-row { display: flex; flex-wrap: wrap; gap: 8px; width: 800px; color: var(--paper); }
+.gallery-row.buttons { height: 72px; }
+.gallery-row.table { align-items: flex-start; }
+.gallery .g-gauges { display: flex; flex-direction: column; gap: 16px; }
+.gallery .g-gauges .tide-gauge, .gallery .g-lantern .energy-lantern { position: relative; left: 0; top: 0; }
+.gallery .g-figures { display: grid; grid-template-columns: repeat(3, 120px); gap: 8px; }
+.gallery .g-figures .figure { width: 120px; height: 96px; }

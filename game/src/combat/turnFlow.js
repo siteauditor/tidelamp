@@ -7,15 +7,18 @@ import { getEnemyDef } from '../data/enemyRoster.js';
 import { getKeepsakeDef } from '../data/keepsakes.js';
 import { emptyStatuses } from '../data/statusRules.js';
 import { applyEffect, burnCard, drawCards, fireTrigger, isAlive } from './cardEffects.js';
-import { DRAW_PER_TURN, cardDefOf, createCombat, effectiveCost, enemyByUid, livingEnemies, removeFromZones } from './combatState.js';
+import { DRAW_PER_TURN, cardDefOf, createCombat, displayFrame, effectiveCost, enemyByUid, livingEnemies, removeFromZones } from './combatState.js';
 import { loseHp } from './damageMath.js';
 import { chooseIntent, enterPhaseTwo, intentEffects } from './enemyIntents.js';
 import { endOfRoundTide } from './tideCycle.js';
 
-/** Build a combat from the run and play its opening: intents, combat-start triggers, the first turn. */
-export function startCombat(setup) {
+/**
+ * Build a combat from the run and play its opening: intents, combat-start triggers, the first turn.
+ * `options.frames` attaches a display frame to every event for the interface's playback.
+ */
+export function startCombat(setup, options = {}) {
   const state = createCombat(setup);
-  const ctx = createContext(state);
+  const ctx = createContext(state, options.frames ? displayFrame : null);
   state.phase = 'player';
   emit(ctx, { type: 'combatStart', enemies: state.enemies.map((enemy) => enemy.uid) });
   for (const enemy of state.enemies) chooseIntent(state, enemy);
@@ -27,9 +30,9 @@ export function startCombat(setup) {
 }
 
 /** Apply one player action to a combat. The input state is never changed. */
-export function dispatchCombat(state, action) {
+export function dispatchCombat(state, action, options = {}) {
   const next = structuredClone(state);
-  const ctx = createContext(next);
+  const ctx = createContext(next, options.frames ? displayFrame : null);
   if (next.phase !== 'player') {
     emit(ctx, { type: 'illegal', reason: 'Not your turn' });
     return { state: next, events: ctx.events };

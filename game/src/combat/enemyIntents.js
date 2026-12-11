@@ -76,7 +76,8 @@ export function intentKinds(move) {
  */
 export function previewIntent(state, enemy) {
   const move = currentMove(enemy);
-  const preview = { move: enemy.intent.move, kinds: intentKinds(move), damage: null, hits: 1, hpLoss: 0, note: null, next: null };
+  const preview = { move: enemy.intent.move, kinds: intentKinds(move), damage: null, hits: 1, hpLoss: 0, guard: 0, note: null, next: null };
+  preview.guard = (move.fx ?? []).filter((effect) => effect.op === 'guard').reduce((sum, effect) => sum + (effect.n ?? 0), 0);
   if (move.dmg) {
     preview.damage = attackHit(move.dmg, enemy, state.player, state.tide);
     preview.hits = move.hits ?? 1;

@@ -1,0 +1,360 @@
+/* The combat table at 1280x800: tide gauge on top, the keeper's boat at left under the lantern, enemies
+   right with signal-flag intents and paper plates, energy lantern and draw pile bottom left, the hand
+   fanned along the bottom edge, discard and Ash piles and End turn bottom right. */
+
+.combat { --lantern-x: 232px; --lantern-y: 300px; }
+
+/* Tide gauge: a tide-table slip with the water level, the current tide and the forecast */
+.tide-gauge {
+  --edge: var(--edge-panel);
+  position: absolute;
+  left: 24px;
+  top: 88px;
+  width: 384px;
+  height: 64px;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  padding: 0 16px 0 8px;
+}
+.tide-gauge .well {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  background: var(--paper-shade);
+  border-radius: var(--corner);
+}
+.tide-gauge .water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  background: var(--teal);
+  transform-origin: 50% 100%;
+  transition: transform var(--t-tide) var(--ease-move);
+}
+.tide-gauge.low .water { transform: scaleY(0.33); }
+.tide-gauge .well .glyph { position: absolute; left: 12px; top: 12px; color: var(--ink); }
+.tide-gauge .now { display: flex; align-items: baseline; gap: 8px; }
+.tide-gauge .now .display { font-size: var(--size-32); line-height: 32px; }
+.tide-gauge .now .label { color: var(--ink-soft); }
+.tide-gauge .next { display: flex; align-items: center; gap: 4px; font-size: var(--size-15); color: var(--ink); }
+.tide-gauge .next .glyph { width: 16px; height: 16px; }
+.tide-gauge.is-flipping .water { transition-duration: var(--t-tide); }
+
+/* The keeper */
+.keeper {
+  position: absolute;
+  left: 40px;
+  top: 216px;
+  width: 256px;
+}
+.keeper .figure { width: 256px; height: 205px; display: block; }
+.keeper .plate { margin-top: 0; }
+
+/* Figures (enemies and keeper) printed in two blocks */
+.figure .fig-spot path { fill: var(--murk); }
+.figure.spot-amber .fig-spot path { fill: var(--amber); }
+.figure.spot-coral .fig-spot path { fill: var(--coral); }
+.figure .fig-outline path { fill: var(--ink); stroke: var(--ink); stroke-width: 6; stroke-linejoin: round; }
+.figure .fig-paper path { fill: var(--paper); }
+.figure .fig-ink path { fill: var(--ink); }
+.figure .fig-cut path { fill: var(--paper); }
+.figure .fig-lamp { fill: var(--amber); }
+
+/* Enemies */
+.enemy-row {
+  position: absolute;
+  left: 336px;
+  right: 24px;
+  top: 88px;
+  height: 384px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+}
+.enemy {
+  position: relative;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform var(--t-play) var(--ease-move), opacity var(--t-screen) linear;
+}
+.enemy .figure { width: 200px; height: 160px; display: block; }
+.enemy.boss { width: 288px; }
+.enemy.boss .figure { width: 240px; height: 192px; }
+.enemy.is-target .plate { box-shadow: 3px 3px 0 var(--amber); }
+.enemy.is-target .figure .fig-outline path { stroke: var(--amber); }
+.enemy.is-dead { opacity: 0; pointer-events: none; }
+.enemy.is-lunging { transform: translateX(-32px); transition-duration: calc(160ms * var(--speed)); }
+.enemy.is-hit { animation: enemy-hit calc(200ms * var(--speed)) var(--ease-move); }
+
+.plate {
+  --edge: var(--edge-plate);
+  width: 200px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.plate .title { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+.plate .title .name { font-weight: 600; font-size: var(--size-18); line-height: 24px; white-space: nowrap; overflow: hidden; }
+.boss .plate .title .name, .plate .title .name.display { font-family: var(--font-display); font-weight: 400; font-size: var(--size-24); }
+.boss .plate { width: 288px; }
+.plate .traits { display: flex; gap: 4px; color: var(--murk); }
+
+.hp-row { display: flex; align-items: center; gap: 8px; height: 24px; }
+.hp-bar {
+  position: relative;
+  flex: 1;
+  height: 24px;
+  background: var(--ink);
+  border-radius: var(--corner);
+  overflow: hidden;
+}
+.hp-bar .fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  background: var(--coral);
+  transform-origin: 0 50%;
+  transition: transform calc(240ms * var(--speed)) var(--ease-move);
+}
+.hp-bar .preview {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--amber);
+  opacity: 0;
+}
+.hp-bar.is-previewing .preview { opacity: 1; animation: preview-blink calc(700ms * var(--speed)) steps(2) infinite; }
+.hp-bar .number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: var(--size-15);
+  color: var(--paper);
+  letter-spacing: 0.04em;
+}
+.guard-chip {
+  height: 24px;
+  min-width: 40px;
+  padding: 0 4px;
+  display: none;
+  align-items: center;
+  gap: 2px;
+  font-weight: 700;
+  font-size: var(--size-15);
+  color: var(--paper);
+  background: var(--teal-ink);
+  border-radius: var(--corner);
+}
+.guard-chip .glyph { width: 16px; height: 16px; }
+.guard-chip.has-guard { display: inline-flex; }
+.lethal-tag {
+  display: none;
+  height: 24px;
+  padding: 0 8px;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--size-13);
+  font-weight: 700;
+  letter-spacing: var(--label-spacing);
+  color: var(--paper);
+  background: var(--coral-ink);
+  border-radius: var(--corner);
+  position: absolute;
+  right: 8px;
+  top: -16px;
+}
+.lethal-tag .glyph { width: 16px; height: 16px; }
+.plate.is-lethal .lethal-tag { display: inline-flex; }
+
+.status-row { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; }
+.status-chip {
+  --chip: var(--murk);
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: var(--size-15);
+  color: var(--ink);
+  background: var(--paper-shade);
+  border-radius: var(--corner);
+  overflow: hidden;
+}
+.status-chip .glyph { width: 24px; height: 24px; padding: 4px; color: var(--paper); background: var(--chip); }
+.status-chip .count { padding: 0 6px 0 4px; }
+.status-chip.buff { --chip: var(--ink); }
+.status-chip.buff .glyph { color: var(--amber); }
+.status-chip.debuff { --chip: var(--murk); }
+.status-chip.is-new { animation: chip-pop calc(240ms * var(--speed)) var(--ease-pop); }
+
+/* Intent: a signal flag on a short staff */
+.intent-flag {
+  position: relative;
+  height: 56px;
+  margin-bottom: 8px;
+  padding-left: 8px;
+  display: flex;
+  align-items: flex-start;
+}
+.intent-flag::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 3px;
+  height: 56px;
+  background: var(--paper);
+}
+.intent-flag .cloth {
+  --edge: var(--edge-flag);
+  --flag: var(--coral);
+  position: relative;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+}
+.intent-flag .cloth .mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--flag);
+}
+.intent-flag .cloth .mark .glyph { width: 32px; height: 32px; }
+.intent-flag .value {
+  padding-left: 8px;
+  font-weight: 700;
+  font-size: var(--size-intent);
+  line-height: 48px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.intent-flag .value small { font-size: var(--size-18); }
+.intent-flag.guard .cloth { --flag: var(--teal); }
+.intent-flag.buff .cloth { --flag: var(--amber); }
+.intent-flag.debuff .cloth { --flag: var(--murk); }
+.intent-flag.debuff .mark, .intent-flag.summon .mark { color: var(--paper); }
+.intent-flag.summon .cloth { --flag: var(--murk); }
+.intent-flag.charging .cloth { --flag: var(--amber); }
+.intent-flag .extra { display: flex; gap: 2px; margin-left: 4px; }
+.intent-flag .extra .glyph { width: 20px; height: 20px; }
+
+/* Energy lantern and piles */
+.energy-lantern {
+  --edge: var(--edge-square);
+  position: absolute;
+  left: 24px;
+  top: 560px;
+  width: 112px;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background-color: var(--amber);
+}
+.energy-lantern .label { color: var(--ink); }
+.energy-lantern .value { font-weight: 700; font-size: var(--size-48); line-height: 48px; }
+.energy-lantern .value small { font-size: var(--size-24); }
+.energy-lantern .glyph { width: 24px; height: 24px; }
+.energy-lantern.is-empty { background-color: var(--paper-shade); }
+.energy-lantern.is-pulse { animation: chip-pop calc(240ms * var(--speed)) var(--ease-pop); }
+
+.pile {
+  --edge: var(--edge-tab);
+  position: absolute;
+  width: 112px;
+  height: 88px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 0;
+  text-align: left;
+  font-family: var(--font-text);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: var(--grain);
+  box-shadow: var(--print-shadow);
+  border-radius: var(--corner);
+  cursor: pointer;
+}
+.pile:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.pile:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
+.pile .count { font-weight: 700; font-size: var(--size-32); line-height: 32px; }
+.pile .row { display: flex; align-items: center; justify-content: space-between; }
+.pile.deck { left: 24px; top: 696px; }
+.pile.discard { left: 1024px; top: 696px; }
+.pile.ash { left: 1144px; top: 696px; }
+
+.end-turn { position: absolute; left: 1024px; top: 608px; width: 232px; justify-content: space-between; }
+.end-turn.is-ready { animation: end-pulse calc(1100ms * var(--speed)) var(--ease-move) infinite; }
+
+/* The hand */
+.hand { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; pointer-events: none; }
+.hand .card { pointer-events: auto; transition: transform var(--t-draw) var(--ease-move), box-shadow var(--t-hover) linear, filter var(--t-hover) linear; }
+.hand .card.is-dragging { transition: none; z-index: 40; }
+
+.target-line { position: absolute; inset: 0; pointer-events: none; z-index: 45; overflow: visible; }
+.target-line path { fill: none; stroke: var(--amber); stroke-width: 4; stroke-dasharray: 12 8; }
+.target-line .head { fill: var(--amber); stroke: none; }
+
+.turn-banner {
+  --edge: var(--edge-slip);
+  position: absolute;
+  left: 448px;
+  top: 312px;
+  width: 384px;
+  padding: 16px 24px;
+  text-align: center;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+}
+.turn-banner .display { font-size: var(--size-48); line-height: 48px; }
+.turn-banner.is-shown { animation: banner calc(1100ms * var(--speed)) var(--ease-move) forwards; }
+
+.combat-tip {
+  --edge: var(--edge-slip);
+  position: absolute;
+  width: 288px;
+  padding: 16px;
+  z-index: 65;
+  font-size: var(--size-15);
+  line-height: 20px;
+}
+.combat-tip .label { display: block; margin-bottom: 8px; }
+.combat-tip p { margin: 0 0 8px; }
+.combat-tip .tab { height: 32px; font-size: var(--size-13); }
+
+.moor-hint {
+  position: absolute;
+  left: 160px;
+  top: 528px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper-dim);
+  font-size: var(--size-13);
+  font-weight: 700;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+}
+.moor-hint .glyph { width: 16px; height: 16px; }
+.hand .card.is-dragging { pointer-events: none; }

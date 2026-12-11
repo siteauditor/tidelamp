@@ -6,13 +6,17 @@
 /** Most effects one action may resolve before the engine declares a loop. */
 export const MAX_QUEUE_STEPS = 600;
 
-/** A fresh resolution context: the state being changed, the events to replay, and the queue. */
-export function createContext(state) {
-  return { state, events: [], queue: [], steps: 0, phaseStep: 'action' };
+/**
+ * A fresh resolution context: the state being changed, the events to replay, and the queue. `framer`, when
+ * given, snapshots the displayed values after each event so the interface can replay them in step.
+ */
+export function createContext(state, framer = null) {
+  return { state, events: [], queue: [], steps: 0, phaseStep: 'action', framer };
 }
 
-/** Record an event for the interface to play back. */
+/** Record an event for the interface to play back, with a display frame when the context keeps them. */
 export function emit(ctx, event) {
+  if (ctx.framer) event.frame = ctx.framer(ctx.state);
   ctx.events.push(event);
 }
 

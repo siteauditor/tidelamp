@@ -1,0 +1,64 @@
+/* Motion: only transform and opacity move. Durations scale with --speed (fast mode halves them);
+   reduced motion swaps movement for fades. */
+
+@keyframes screen-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes card-shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -8px 0; }
+  40% { translate: 8px 0; }
+  60% { translate: -4px 0; }
+  80% { translate: 4px 0; }
+}
+
+@keyframes enemy-hit {
+  0% { translate: 0 0; }
+  30% { translate: 8px -2px; }
+  100% { translate: 0 0; }
+}
+
+@keyframes chip-pop {
+  0% { scale: 0.6; }
+  70% { scale: 1.15; }
+  100% { scale: 1; }
+}
+
+@keyframes end-pulse {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+@keyframes banner {
+  0% { opacity: 0; translate: 0 16px; }
+  18% { opacity: 1; translate: 0 0; }
+  78% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 -8px; }
+}
+
+@keyframes preview-blink {
+  0% { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+@keyframes island-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.12; }
+}
+
+@keyframes tide-wash {
+  0% { translate: -100% 0; }
+  100% { translate: 100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --reduced: 1; }
+}
+
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation-name: screen-in !important;
+  animation-iteration-count: 1 !important;
+  transition-property: opacity !important;
+}

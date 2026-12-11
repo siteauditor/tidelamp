@@ -47,9 +47,32 @@ function copyTreeSorted(from: string, to: string): number {
   return copied;
 }
 
+/**
+ * Problems with screenshots/ that the gate would refuse: 3 to 4 PNG or JPEG files with plain names, each at
+ * most 256 KiB. Checked before anything is copied so a bad shot fails with a plain message.
+ */
+function screenshotProblems(dir: string): string[] {
+  if (!existsSync(dir)) return ['screenshots/ is missing'];
+  const shots = readdirSync(dir).filter((name) => !name.startsWith('.')).sort();
+  const problems: string[] = [];
+  if (shots.length < 3 || shots.length > 4) problems.push(`screenshots/ holds ${shots.length} images; it needs 3 or 4`);
+  for (const name of shots) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) problems.push(`${name}: use letters, digits, '.', '_' and '-' only`);
+    if (!/\.(png|jpe?g)$/i.test(name)) problems.push(`${name}: not a PNG or JPEG`);
+    const size = lstatSync(join(dir, name)).size;
+    if (size > gateCaps.screenshots.max_bytes) problems.push(`${name}: ${size} bytes, over ${gateCaps.screenshots.max_bytes}`);
+  }
+  return problems;
+}
+
 /** Hand in game/ and screenshots/, then write the dossier the judge reads. Returns the exit code. */
 function handIn(): number {
   process.umask(0o022);
+  const problems = screenshotProblems(join(repoRoot, 'screenshots'));
+  if (problems.length > 0) {
+    console.error(`main.ts: screenshots/ would be refused:\n  ${problems.join('\n  ')}`);
+    return 1;
+  }
   mkdirSync(outputDir, { recursive: true, mode: 0o755 });
   const gameFiles = copyTreeSorted(join(repoRoot, 'game'), join(outputDir, 'game'));
   const shotsDir = join(repoRoot, 'screenshots');

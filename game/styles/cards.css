@@ -1,0 +1,157 @@
+/* The card: a letterpress card. Cost badge top left, name banner, art window in the type's spot colour,
+   type line with a stamped rarity mark, rules text with bold keywords. One accent per card: its type. */
+
+.card {
+  --edge: var(--edge-card);
+  --accent: var(--coral);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 192px;
+  height: 264px;
+  padding: 8px;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: var(--grain);
+  box-shadow: var(--print-shadow);
+  border-radius: var(--corner);
+  font-family: var(--font-text);
+  transform-origin: 50% 100%;
+  will-change: transform;
+  cursor: pointer;
+}
+.card.skill { --accent: var(--teal); }
+.card.power { --accent: var(--amber); }
+.card.junk { --accent: var(--murk); }
+
+.card .cost {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--corner);
+  font-weight: 700;
+  font-size: var(--size-cost);
+  line-height: 1;
+  box-shadow: 2px 2px 0 var(--accent);
+}
+.card .cost.up { color: var(--amber); }
+.card .cost.down { color: var(--amber); }
+.card .cost.none { font-size: var(--size-18); letter-spacing: 0.04em; }
+
+.card .name {
+  position: absolute;
+  left: 56px;
+  right: 8px;
+  top: 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--size-card-name);
+  line-height: 20px;
+  letter-spacing: 0.01em;
+}
+.card.upgraded .name::after {
+  content: '+';
+  margin-left: 2px;
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+.card .art {
+  position: absolute;
+  left: 8px;
+  top: 56px;
+  width: 176px;
+  height: 96px;
+  overflow: hidden;
+  background-color: var(--accent);
+  border-radius: var(--corner);
+}
+.card .art svg { display: block; width: 176px; height: 96px; }
+.card .art .ink { fill: var(--ink); }
+.card .art .lift { fill: var(--paper); }
+
+.card .type-line {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 160px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-soft);
+}
+.card .type-line .label { font-size: var(--size-13); line-height: 16px; color: var(--ink); }
+.card .rarity { width: 16px; height: 16px; display: block; fill: var(--ink); }
+
+.card .rules {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 184px;
+  bottom: 8px;
+  font-size: var(--size-15);
+  line-height: 18px;
+  font-weight: 500;
+  overflow: hidden;
+}
+.card .rules p { margin: 0; }
+.card .rules p + p { margin-top: 2px; }
+.card .rules b { font-weight: 700; }
+.card .rules .tide-tag { font-weight: 700; }
+.card .rules .tide-tag.off { color: var(--ink-soft); }
+.card .rules .tide-tag.off + span { color: var(--ink-soft); }
+.card .num.up { color: var(--teal-ink); font-weight: 700; }
+.card .num.down { color: var(--coral-ink); font-weight: 700; }
+
+/* States */
+.card.is-dim { filter: saturate(0.35) brightness(0.72); }
+.card.is-moored { box-shadow: 3px 3px 0 var(--amber); }
+.card .moor-tag {
+  position: absolute;
+  right: -8px;
+  top: -12px;
+  height: 24px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--size-13);
+  font-weight: 700;
+  letter-spacing: var(--label-spacing);
+  color: var(--ink);
+  background: var(--amber);
+  box-shadow: 2px 2px 0 var(--ink);
+  border-radius: var(--corner);
+}
+.card .moor-tag .glyph { width: 16px; height: 16px; }
+.card .key-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -32px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  display: grid;
+  place-items: center;
+  font-size: var(--size-13);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper-shade);
+  border-radius: var(--corner);
+}
+.card.is-selected { box-shadow: var(--print-shadow-lift); }
+.card.is-focus { outline: 2px dashed var(--amber); outline-offset: 4px; }
+.card.is-shaking { animation: card-shake calc(240ms * var(--speed)) var(--ease-move); }
+
+/* Small cards in reward rows, the deck viewer and the shop */
+.card.static { position: relative; }
+.card-slot { position: relative; width: 192px; height: 264px; }

@@ -1,0 +1,250 @@
+/* The stage: a 1280x800 table scaled to the window with letterboxing, the one lantern glow, the printed-object
+   primitives every component shares (paper with grain, the jittered ink edge, the hard print shadow), tab
+   buttons in all their states, tooltips, dialogs and the top bar. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--table-deep);
+  color: var(--paper);
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: var(--size-15);
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background-color: var(--table);
+  background-image:
+    radial-gradient(ellipse 640px 520px at var(--lantern-x, 200px) var(--lantern-y, 360px), var(--lantern-glow), var(--lantern-fade));
+}
+
+#stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--table-grain);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  animation: screen-in var(--t-screen) var(--ease-move);
+}
+
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Printed objects */
+.paper {
+  position: relative;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: var(--grain);
+  box-shadow: var(--print-shadow);
+  border-radius: var(--corner);
+}
+.paper.shade { background-color: var(--paper-shade); }
+
+.inked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--edge-colour, var(--ink));
+  -webkit-mask: var(--edge, var(--edge-plate)) center / 100% 100% no-repeat;
+  mask: var(--edge, var(--edge-plate)) center / 100% 100% no-repeat;
+}
+
+.label {
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: var(--size-13);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+  font-variant: small-caps;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
+
+/* Tab buttons: inked paper tabs on the table */
+.tab {
+  --edge: var(--edge-tab);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--corner);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: var(--grain);
+  box-shadow: var(--print-shadow);
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: var(--size-15);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform var(--t-hover) var(--ease-move), box-shadow var(--t-hover) var(--ease-move);
+}
+.tab:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.tab:active, .tab.is-pressed { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.tab:focus-visible, .tab.is-focus { outline: 2px dashed var(--amber); outline-offset: 4px; }
+.tab:disabled, .tab.is-disabled {
+  cursor: default;
+  color: var(--ink-soft);
+  background-color: var(--paper-shade);
+  box-shadow: 0 0 0 var(--ink);
+  transform: none;
+}
+.tab .key {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  display: inline-grid;
+  place-items: center;
+  font-size: var(--size-13);
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--corner);
+}
+.tab.big { height: 56px; padding: 0 24px; font-size: var(--size-18); }
+.tab.accent { --edge-colour: var(--ink); background-color: var(--amber); }
+.tab.accent:disabled { background-color: var(--paper-shade); }
+.tab.danger { color: var(--paper); background-color: var(--coral-ink); }
+
+/* Tooltip: a slip of paper with a keyword in bold and the current numbers */
+.tooltip {
+  --edge: var(--edge-slip);
+  position: absolute;
+  z-index: 80;
+  max-width: 288px;
+  padding: 8px 16px 8px 16px;
+  font-size: var(--size-15);
+  line-height: 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-hover) linear;
+}
+.tooltip.is-shown { opacity: 1; }
+.tooltip p { margin: 0; }
+.tooltip p + p { margin-top: 8px; }
+.tooltip b { font-weight: 700; }
+.tooltip .label { display: block; margin-bottom: 0; color: var(--ink); }
+
+/* Dialog: a large paper sheet pinned over a dimmed table */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: var(--veil);
+  display: grid;
+  place-items: center;
+  animation: screen-in var(--t-screen) var(--ease-move);
+}
+.dialog {
+  --edge: var(--edge-sheet);
+  width: 560px;
+  padding: 32px 40px;
+}
+.dialog h2 { margin: 0 0 16px; font-family: var(--font-display); font-weight: 400; font-size: var(--size-32); line-height: 40px; }
+.dialog p { margin: 0 0 16px; font-size: var(--size-18); line-height: 24px; }
+.dialog .actions { display: flex; gap: 16px; margin-top: 24px; }
+
+/* Top bar: the keeper's ledger strip along the table edge */
+.top-bar {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 16px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 20;
+}
+.ledger {
+  --edge: var(--edge-tab);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+}
+.ledger .stat { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--size-18); }
+.ledger .stat .glyph { color: var(--coral-ink); }
+.ledger .stat.brass .glyph { color: var(--ink); }
+.keepsake-row { display: flex; gap: 8px; align-items: center; }
+.route-strip {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--paper);
+}
+.route-strip .where { margin-right: 8px; color: var(--paper-dim); }
+.route-strip .stop { width: 24px; height: 24px; color: var(--paper-dim); }
+.route-strip .stop.is-here { color: var(--amber); }
+.route-strip .link { width: 16px; height: 2px; background: var(--paper-dim); }
+.route-strip .stop.boss { width: 32px; height: 32px; color: var(--coral); }
+.top-tabs { display: flex; gap: 8px; }
+.top-tabs .tab { height: 40px; padding: 0 8px 0 12px; }
+
+/* Keepsake token: a brass-rimmed disc stamped with its glyph */
+.keepsake {
+  --edge: var(--edge-square);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background-color: var(--amber);
+  box-shadow: 2px 2px 0 var(--ink);
+  border-radius: var(--corner);
+  position: relative;
+}
+.keepsake .glyph { width: 24px; height: 24px; }
+.keepsake.is-spent { background-color: var(--paper-shade); color: var(--ink-soft); }
+.keepsake .count {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 2px;
+  font-size: var(--size-13);
+  line-height: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.sr-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

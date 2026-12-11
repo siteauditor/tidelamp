@@ -150,3 +150,26 @@ export function permanentCards(state) {
 export function isBoss(enemy) {
   return getEnemyDef(enemy.id).tier === 'boss';
 }
+
+/**
+ * What the table shows at one instant: fighters' HP, Guard, statuses and intents, the hand, pile counts,
+ * energy and tide. The interface replays these one event at a time.
+ */
+export function displayFrame(state) {
+  const fighter = (unit) => ({ hp: unit.hp, maxHp: unit.maxHp, guard: unit.guard, statuses: { ...unit.statuses } });
+  return {
+    player: fighter(state.player),
+    enemies: state.enemies.map((enemy) => ({
+      ...fighter(enemy), uid: enemy.uid, id: enemy.id, name: enemy.name, alive: enemy.alive, intent: enemy.intent ? { ...enemy.intent } : null,
+      traits: [...enemy.traits], phase: enemy.phase,
+    })),
+    hand: [...state.zones.hand],
+    counts: { draw: state.zones.draw.length, discard: state.zones.discard.length, exhaust: state.zones.exhaust.length },
+    energy: state.energy,
+    tide: state.tide,
+    tideLock: state.tideLock,
+    moored: state.moored,
+    turn: state.turn,
+    phase: state.phase,
+  };
+}

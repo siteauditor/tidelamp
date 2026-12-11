@@ -1,0 +1,85 @@
+/* The sea chart: an engraved chart sheet on the table. Islands are stamped rings with their room glyph;
+   reachable ones are lit amber and pulse, the travelled route is inked solid, the boss looms at the far end. */
+
+.chart-screen { --lantern-x: 640px; --lantern-y: 420px; }
+.chart-sheet {
+  --edge: var(--edge-sheet);
+  position: absolute;
+  left: 24px;
+  top: 80px;
+  width: 1232px;
+  height: 696px;
+}
+.chart-lines { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; pointer-events: none; }
+.chart-lines .rhumb { stroke: var(--ink-faint); stroke-width: 1; }
+.chart-lines .hatch { stroke: var(--ink-faint); stroke-width: 1.5; fill: none; }
+.chart-lines .rose { fill: var(--ink); }
+.chart-lines .rose-cut { fill: var(--paper); }
+.chart-lines .route { stroke: var(--ink-soft); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; fill: none; }
+.chart-lines .route.is-open { stroke: var(--ink); stroke-dasharray: 8 6; stroke-width: 2.5; }
+.chart-lines .route.is-travelled { stroke: var(--ink); stroke-width: 5; stroke-dasharray: none; }
+.chart-lines .route.to-boss { stroke-dasharray: 2 7; }
+.chart-lines .coast { fill: var(--paper-shade); stroke: var(--ink); stroke-width: 2; }
+
+.island {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--paper);
+  cursor: default;
+  transition: transform var(--t-hover) var(--ease-move);
+}
+.island .glyph { width: 28px; height: 28px; }
+.island.is-visited { background: var(--ink); color: var(--paper); }
+.island.is-past { opacity: 0.55; }
+.island.is-open {
+  cursor: pointer;
+  background: var(--amber);
+  box-shadow: 3px 3px 0 var(--ink);
+  animation: island-pulse calc(1400ms * var(--speed)) var(--ease-move) infinite;
+}
+.island.is-open:hover, .island.is-focus { animation: none; transform: scale(1.18); }
+.island.is-focus { outline: 2px dashed var(--ink); outline-offset: 5px; }
+.island.is-here { background: var(--ink); color: var(--amber); }
+.island.elite { border-width: 4px; }
+
+.chart-boss {
+  position: absolute;
+  left: 1000px;
+  top: 264px;
+  width: 232px;
+  text-align: center;
+  color: var(--ink);
+}
+.chart-boss .figure { width: 232px; height: 186px; }
+.chart-boss .name { font-family: var(--font-display); font-size: var(--size-32); line-height: 40px; }
+.chart-boss .label { color: var(--coral-ink); }
+.chart-boss.is-open { cursor: pointer; }
+.chart-boss.is-open .figure { animation: island-pulse calc(1400ms * var(--speed)) var(--ease-move) infinite; }
+
+.chart-title { position: absolute; left: 56px; top: 104px; color: var(--ink); }
+.chart-title h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--size-48); line-height: 56px; }
+.chart-title p { margin: 0; font-size: var(--size-18); line-height: 24px; color: var(--ink); }
+.chart-legend {
+  position: absolute;
+  left: 56px;
+  bottom: 48px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  color: var(--ink);
+  font-size: var(--size-15);
+  font-weight: 600;
+}
+.chart-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.chart-legend .glyph { width: 20px; height: 20px; }
+.chart-hint { position: absolute; right: 56px; bottom: 48px; color: var(--ink); font-size: var(--size-15); display: flex; gap: 8px; align-items: center; }
+.chart-hint .key { min-width: 24px; height: 24px; display: inline-grid; place-items: center; padding: 0 4px; font-size: var(--size-13); font-weight: 700; color: var(--paper); background: var(--ink); border-radius: var(--corner); }
+.chart-keeper { position: absolute; width: 64px; height: 51px; margin: -60px 0 0 -32px; pointer-events: none; }
