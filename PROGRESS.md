@@ -72,6 +72,8 @@ Phase 5
 - [x] Section 11 walked item by item against the code: input buffering (a new input jumps playback to its end), right click and Esc cancel, blocked cards say why, End turn pulses, boss spoils confirm, all six settings, crash dialog with the seed and "Return to chart". All present.
 - [x] The three section 6 gates: logic (325 tests, fuzz and balance green), interface (every screen previewed against 10.8), experience (section 11 complete, whole runs by keys and by mouse with no console errors).
 - [x] Final re-capture of the four shots and the contact sheet.
+- [x] Pre-submit check at a6c2489 with a fresh transcript bundle: 17 passed, 0 failed (authorship 96.5% against a 30% bar; every timestamp inside the window; anchor line before the first write). Left for the site: repo_owner (the anchor's wallet is the keypair's own, connected to the account), source_bundle, duplicate_snapshot. Hand-in run twice: identical, and identical to the repo's game/ and screenshots/.
+- [x] Kit CLI updated to the one make.fun serves now (5a28766a5a4d, same kit level 190; the old files are backed up in the session scratchpad). RULES changed only in the next round's time.
 
 ## Balance passes
 - Pass 1 (probe, before the simulator): Bosun, Bell Diver, Mother of Hulls, Rust Eel and Barnacle Brute numbers; bot no longer values enemy Guard. Generalist 1/40 to 9/80.
@@ -104,5 +106,5 @@ Phase 5
 - None yet.
 
 ## Next
-1. Once the fee is paid: `fee show`, then bundle, check and submit HEAD; poll status until passed. The build holds every phase, so one submission stands for submissions 1 to 4; submit again only if something changes. Must be in before 14:00 UTC Dec 12 (feature freeze 13:00, deadline 16:00).
+1. Once the fee is paid: `fee show`, then bundle, check and submit HEAD with `--repo-url https://github.com/siteauditor/tidelamp --keypair ../makefun-keypair.json --bundle ../transcripts.tar.gz --title Tidelamp`; poll status until passed. `check` reads a beacon-rooted history as a source-bundle entry (repo_public and repo_readme skip); the kit's rules allow either route, so if the site refuses the URL route, `--source .` with the same keypair enters the same commit. Judging is in blind rounds (next at 04:00 UTC Dec 12, then later ones and the final at 16:00): an entry graded before a round's cutoff gets that round's result. The build holds every phase, so one submission stands for submissions 1 to 4; submit again only if something changes. Must be in before 14:00 UTC Dec 12 (feature freeze 13:00, deadline 16:00).
 2. Until then: polish only, no new features. Contact sheet at tools/.captures/contact-sheet.png.
