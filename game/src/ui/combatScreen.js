@@ -72,7 +72,7 @@ export function renderFrame(view, frame, event = null) {
   root.querySelector('.pile.deck .count').textContent = frame.counts.draw;
   root.querySelector('.pile.discard .count').textContent = frame.counts.discard;
   root.querySelector('.pile.ash .count').textContent = frame.counts.exhaust;
-  updateKeeperElement(view.keeper, frame.player);
+  updateKeeperElement(view.keeper, frame.player, frame.powers);
   const row = root.querySelector('.enemy-row');
   const shownState = { ...state, tide: frame.tide, player: { ...state.player, ...frame.player } };
   for (const enemy of frame.enemies) {

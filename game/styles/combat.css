@@ -54,6 +54,23 @@
 .keeper .figure { width: 256px; height: 205px; display: block; }
 .keeper .plate { margin-top: 0; }
 
+/* Powers in play: amber-stamped chips above the boat, one per card, ×N for copies */
+.power-row { position: absolute; left: 0; top: -40px; display: flex; gap: 8px; height: 32px; }
+.power-token {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: var(--size-15);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: var(--corner);
+  box-shadow: 2px 2px 0 var(--ink);
+  overflow: hidden;
+}
+.power-token .glyph { width: 32px; height: 32px; padding: 4px; color: var(--ink); background: var(--amber); }
+.power-token .count { padding: 0 8px 0 4px; font-variant-numeric: tabular-nums; }
+
 /* Figures (enemies and keeper) printed in two blocks */
 .figure .fig-spot path { fill: var(--murk); }
 .figure.spot-amber .fig-spot path { fill: var(--amber); }

@@ -1,10 +1,12 @@
-// A plain autopilot for screenshot runs. decide(run) picks the next run action; keysFor(run, action) turns it
-// into the real key presses the game takes for that action. The seed search dispatches the actions directly
+// A plain autopilot for screenshot runs. decide(run) picks the next run action (botDriver(seed) gives one that
+// plays every screen as the generalist bot); keysFor(run, action) turns it into the real key presses the game
+// takes for that action. The seed search dispatches the actions directly
 // in Node; the Chrome scenes press the keys, so both reach the same table from the same seed.
 
 import { legalActions } from '../game/src/combat/turnFlow.js';
 import { livingEnemies } from '../game/src/combat/combatState.js';
-import { getCardDef } from '../game/src/data/cardLibrary.js';
+import { canUpgrade, getCardDef } from '../game/src/data/cardLibrary.js';
+import { botRunAction, makeBot } from './runBots.mjs';
 import { activeMoves } from '../game/src/data/enemyRoster.js';
 import { reachableNodes, chartNode } from '../game/src/run/runState.js';
 
@@ -56,10 +58,48 @@ export function keysFor(run, action) {
     return keys;
   }
   if (action.type === 'takeCard') return [String(action.index + 1)];
-  if (action.type === 'takeKeepsake') return ['k'];
+  if (action.type === 'takeKeepsake') return action.index ? [String(7 + action.index)] : ['k'];
+  if (action.type === 'takePearls') return ['p'];
+  if (action.type === 'skipCards') return ['s'];
   if (action.type === 'leave') return ['Enter'];
   if (action.type === 'restHeal') return ['1'];
+  if (action.type === 'restUpgrade') return ['2', ...pickKeys(run, 'upgrade', action.index)];
+  if (action.type === 'pickCard') return pickKeys(run, run.pick.kind, action.index);
+  if (action.type === 'buyCard') return [String(action.index + 1)];
+  if (action.type === 'buyKeepsake') return [String(action.index + 6)];
+  if (action.type === 'buyRemoval') return ['r'];
+  if (action.type === 'eventChoice') return [String(action.index + 1)];
+  if (action.type === 'nextAct') return ['Enter'];
+  if (action.type === 'abandon') return ['Escape', 'a', 'y'];
   return [];
+}
+
+/** A decide() that plays every screen of the run as the simulator's generalist bot does, from the run's seed. */
+export function botDriver(seed) {
+  const bot = makeBot('generalist', String(seed));
+  return (run) => botRunAction(run, bot);
+}
+
+/**
+ * Keys that choose deck card `deckIndex` in the deck viewer's pick grid. In a pick every card has its own cell,
+ * sorted by id (upgrades list only cards that can still be upgraded); 1 to 9 pick directly, arrows reach the rest.
+ */
+function pickKeys(run, kind, deckIndex) {
+  let entries = run.deck.map((card, index) => ({ ...card, index }));
+  if (kind === 'upgrade') entries = entries.filter((entry) => !entry.up && canUpgrade(entry.id));
+  entries.sort((a, b) => a.id.localeCompare(b.id));
+  const position = entries.findIndex((entry) => entry.index === deckIndex);
+  if (position < 9) return [String(position + 1)];
+  return [...Array(position + 1).fill('ArrowRight'), 'Enter'];
+}
+
+/** The act 3 boss on turn 3 or later at the top of the keeper's turn, with powers and statuses showing on both sides. */
+export function isFinalBossMoment(run) {
+  const state = run.combat;
+  if (run.phase !== 'combat' || run.act !== 3 || run.room?.type !== 'boss') return false;
+  if (state.turn < 3 || state.phase !== 'player' || state.energy !== state.maxEnergy) return false;
+  const statuses = (fighter) => Object.values(fighter.statuses ?? {}).filter((n) => n > 0).length;
+  return state.powers.length > 0 && statuses(state.player) >= 1 && state.enemies.some((enemy) => enemy.hp > 0 && statuses(enemy) >= 1);
 }
 
 /** Whether a combat state is a good cover: three enemies, three different intents, turn 2, two attacks in hand. */

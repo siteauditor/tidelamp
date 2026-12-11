@@ -8,6 +8,7 @@ import { previewIntent } from '../combat/enemyIntents.js';
 import { forecastTide } from '../combat/tideCycle.js';
 import { describeIntent } from './intentFlag.js';
 import { stageCentre } from '../fx/damageNumbers.js';
+import { rulesMarkup } from './cardView.js';
 
 const DELAY = 250;
 const ROOMS = {
@@ -81,6 +82,11 @@ export function tipFor(app, element) {
   if (kind === 'keepsake') {
     const def = getKeepsakeDef(id);
     return slip(def.name, [def.text]);
+  }
+  if (kind === 'power') {
+    const def = getCardDef(id, value === '1');
+    const copies = (combat?.powers ?? []).filter((power) => power.id === id && Boolean(power.up) === (value === '1')).length;
+    return `<span class="label">${def.name} · power${copies > 1 ? ` ×${copies}` : ''}</span>${rulesMarkup(def)}`;
   }
   if (kind === 'pouch') {
     const ids = element.dataset.pouch.split(' ');

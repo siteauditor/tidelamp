@@ -1,17 +1,21 @@
 // The judge shots, each played through real key presses from a fixed seed: the autopilot decides, the page
 // receives the keys. The cover is turn 2 of a three-enemy fight: an attack has just landed (its number still
-// in the air) and a second attack is raised with its targeting line drawn.
+// in the air) and a second attack is raised with its targeting line drawn. The last shot plays a whole run,
+// three acts of every screen, as the simulator's generalist bot would, to the act 3 boss.
 
-import { decide, isCoverMoment, keysFor } from './shotAutopilot.mjs';
+import { botDriver, decide, isCoverMoment, isFinalBossMoment, keysFor } from './shotAutopilot.mjs';
 import { getCardDef } from '../game/src/data/cardLibrary.js';
 import { livingEnemies } from '../game/src/combat/combatState.js';
+import { legalActions } from '../game/src/combat/turnFlow.js';
 
+/** Seeds found by tools/findShotSeed.mjs (the final one with --bot). */
 const COVER_SEED = 305;
+const FINAL_SEED = 33;
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const KEY_CODES = { Enter: 13, ArrowRight: 39, ArrowLeft: 37, Escape: 27, Tab: 9, ' ': 32 };
 
 const SETTLED = `(() => { const a = window.tidelamp; if (!a || !a.run) return false; if (a.view && a.view.playback) return false;
-  const want = { chart: 'chart', combat: 'combat', reward: 'spoils', rest: 'rest', victory: 'summary', defeat: 'summary' }[a.run.phase];
+  const want = { chart: 'chart', combat: 'combat', reward: 'spoils', rest: 'rest', shop: 'market', event: 'event', actEnd: 'act', victory: 'summary', defeat: 'summary' }[a.run.phase];
   return a.view && a.view.kind === want; })()`;
 
 async function press(driver, key) {
@@ -26,9 +30,9 @@ async function readRun(driver) {
   return driver.evaluate('JSON.parse(JSON.stringify(window.tidelamp.run))');
 }
 
-/** Drive the run with the autopilot until `stop(run)` holds; returns that run. */
-async function autopilot(driver, stop) {
-  for (let step = 0; step < 600; step += 1) {
+/** Drive the run with `next` (the plain autopilot by default) until `stop(run)` holds; returns that run. */
+async function autopilot(driver, stop, next = decide, limit = 600) {
+  for (let step = 0; step < limit; step += 1) {
     const run = await readRun(driver);
     // The boss intro takes the first key, as it does for a player: row in with Enter.
     if (await driver.evaluate('document.querySelector(".boss-intro") !== null')) {
@@ -36,7 +40,7 @@ async function autopilot(driver, stop) {
       continue;
     }
     if (stop(run)) return run;
-    const action = decide(run);
+    const action = next(run);
     if (!action) throw new Error(`autopilot: run ended (${run.phase}) before the moment`);
     for (const key of keysFor(run, action)) await press(driver, key);
   }
@@ -102,16 +106,22 @@ export const scenes = [
 
 scenes.push({
   file: '4-boss.jpg',
-  url: `/?seed=${COVER_SEED}&play`,
+  url: `/?seed=${FINAL_SEED}&play`,
   async play(driver) {
+    // A whole run through three acts, every screen by key, to the Undertow with powers and statuses in play.
     await press(driver, 'f');
-    const run = await autopilot(driver, (current) => current.phase === 'combat' && current.room?.type === 'boss'
-      && current.combat.turn >= 2 && current.combat.phase === 'player' && current.combat.energy === current.combat.maxEnergy);
+    const run = await autopilot(driver, isFinalBossMoment, botDriver(FINAL_SEED), 3000);
     await press(driver, 'f');
     await pause(200);
+    // Raise the most telling card aimed at the boss: a drafted card over a basic one, an attack over a skill.
     const hand = run.combat.zones.hand;
-    const attack = hand.find((uid) => getCardDef(run.combat.cards[uid].id, run.combat.cards[uid].up).type === 'attack');
-    if (attack) await press(driver, String(hand.indexOf(attack) + 1));
+    const rank = (uid) => {
+      const def = getCardDef(run.combat.cards[uid].id, run.combat.cards[uid].up);
+      return (def.rarity === 'basic' ? 0 : 2) + (def.type === 'attack' ? 1 : 0);
+    };
+    const aimed = legalActions(run.combat).filter((action) => action.type === 'play' && action.target).map((action) => action.uid);
+    const card = [...new Set(aimed)].sort((a, b) => rank(b) - rank(a))[0];
+    if (card) await press(driver, String(hand.indexOf(card) + 1));
     await pause(400);
   },
 });

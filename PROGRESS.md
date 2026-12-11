@@ -1,12 +1,12 @@
 # Tidelamp progress
 
 ## Now
-- 2026-12-11 23:00 UTC, Phase 3 under way: every enemy has its own figure, boss intro, a generative loop per act, a top bar that holds any number of keepsakes. Submission 1 still waits on the entry fee.
+- 2026-12-11 23:50 UTC, Phases 3 and 4 done: every enemy has its own figure, boss intro, a loop per act, powers on the table; the fourth shot is now the act 3 boss reached by a whole keyboard-driven run. Submissions 1 to 3 wait on the entry fee (still unpaid at 23:20 UTC). Phase 5 next.
 
 ## How to bundle and check on this machine
 - `PATH="/c/Windows/System32:$PATH" node ../kit/cli/makefun.mjs bundle --repo "d:/05_Work/bounty/brinelight" --effort high --out "d:/05_Work/bounty/transcripts.tar.gz"`
 - Same PATH prefix and `--repo` spelling for `check`. With `--repo .` the session is not matched; Git Bash's tar cannot pack drive paths.
-- Screenshots: `node tools/captureScreenshots.mjs` (seed 305, real key presses chosen by tools/shotAutopilot.mjs), then `node tools/contactSheet.mjs`. After a balance change, re-run `node tools/findShotSeed.mjs 400` and pick a seed with a cover moment and a boss turn.
+- Screenshots: `node tools/captureScreenshots.mjs` (about 4 minutes; `--only 4` for one shot), then `node tools/contactSheet.mjs`. Shots 1 to 3 use seed 305 and the plain autopilot; shot 4 uses seed 33 and the generalist bot driving every screen by key through three acts. After a balance change, re-run `node tools/findShotSeed.mjs 400` (cover) and `node tools/findShotSeed.mjs 60 --bot` (act 3 boss) and update the seeds in tools/shotScenes.mjs.
 - Any screen of a real run: `node tools/previewScreens.mjs shop event actEnd boss:motherOfHulls bossIntro:2 combat:3 combat:3+crowded` (a bot plays to that moment, the page continues it; `+crowded` fills the pockets with 14 keepsakes).
 - The whole cast: `/?figures`.
 
@@ -49,7 +49,15 @@ Phase 3
 - [x] Audio: a quiet generative loop per act (drone on root and fifth, seeded plucks in each act's mode), fades between acts, follows the music and master sliders live, starts on the first input.
 - [x] Screens checked against 10.8: combat (all acts, crowded), chart, reward, rest, market, event, act plate, boss intros, title.
 - [x] Shot seed moved to 305 (balance changed seed 123's run); the seed finder now probes the same chart the game deals.
+- [x] Powers in play shown above the boat (one amber-stamped token per card, ×N for copies, rules in the tooltip); they were nowhere on the table before.
 - [ ] Submission 2 with the contact sheet.
+
+Phase 4
+- [x] Sections 3 and 14 re-read.
+- [x] Fourth shot: the Undertow on act 3 turn 3 with Soaked, Rusted and Brine on it, two powers in play, nine keepsakes (pouch), Salt Wound raised at it. Reached by a whole run of real key presses; the autopilot now has keys for every screen (market, events, picks, act plates, boss intro).
+- [x] Outline: every file opens with its main function (constants and helpers moved below in 13 files); music split into audio/ambientLoop.js; the stage's label is one factual line with real counts (60 cards, 18 keepsakes, 19 foes, three acts).
+- [x] Contact sheet reviewed: energy, deck count, intent numbers, card names and costs, and the route read at judge size.
+- [ ] Submission 3.
 
 ## Balance passes
 - Pass 1 (probe, before the simulator): Bosun, Bell Diver, Mother of Hulls, Rust Eel and Barnacle Brute numbers; bot no longer values enemy Guard. Generalist 1/40 to 9/80.
@@ -80,6 +88,5 @@ Phase 3
 
 ## Next
 1. Submission 1 once the fee is paid; poll status until passed.
-2. Submission 2 (Phase 3 work) once submission 1 has passed; contact sheet at tools/.captures/contact-sheet.png.
-3. Phase 4: screenshots and outline, then submission 3.
-4. Phase 5: playtest and harden; watch the generalist (31.3%, near the floor) in the final balance pass; submission 4 before 14:00 UTC Dec 12.
+2. Submissions 2 and 3 can collapse into one once the fee is paid: the build already holds Phase 3 and 4 work. Contact sheet at tools/.captures/contact-sheet.png.
+3. Phase 5 (re-read section 6): three full browser runs with real inputs (one keyboard only, one mouse only), resize tests, clean console, final balance pass (watch the generalist, 31.3%), final re-capture, the three gates; submission 4 before 14:00 UTC Dec 12.

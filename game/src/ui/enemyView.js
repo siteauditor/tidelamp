@@ -7,6 +7,8 @@ import { getEnemyDef } from '../data/enemyRoster.js';
 import { STATUS_GLYPHS, icon } from './inkIcons.js';
 import { figureMarkup, figureSpot } from './enemyArt.js';
 import { enemyIntentMarkup } from './intentFlag.js';
+import { getCardDef } from '../data/cardLibrary.js';
+import { cardGlyph } from './cardView.js';
 
 const STATUS_ORDER = ['kindle', 'barnacled', 'brine', 'soaked', 'rusted', 'fogbound'];
 
@@ -76,13 +78,25 @@ export function updateStatusRow(row, statuses) {
 export function createKeeperElement() {
   const element = document.createElement('div');
   element.className = 'keeper';
-  element.innerHTML = `${figureMarkup('keeper', 'amber')}${plateMarkup('The keeper')}`;
+  element.innerHTML = `<div class="power-row" aria-label="Powers in play"></div>${figureMarkup('keeper', 'amber')}${plateMarkup('The keeper')}`;
   return element;
 }
 
-/** Update the keeper's plate from the player fighter. */
-export function updateKeeperElement(element, player) {
+/** Update the keeper's plate from the player fighter, and the powers in play (one token per card, ×N for copies). */
+export function updateKeeperElement(element, player, powers = []) {
   updatePlate(element.querySelector('.plate'), player, []);
+  const counts = new Map();
+  for (const power of powers) {
+    const key = `${power.id}:${power.up ? 1 : 0}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const markup = [...counts].map(([key, count]) => {
+    const [id, up] = key.split(':');
+    const def = getCardDef(id, up === '1');
+    return `<span class="power-token" data-tip="power:${id}:${up}" aria-label="${def.name}">${cardGlyph(def)}${count > 1 ? `<span class="count">×${count}</span>` : ''}</span>`;
+  }).join('');
+  const row = element.querySelector('.power-row');
+  if (row.innerHTML !== markup) row.innerHTML = markup;
 }
 
 /** Show or clear an attack preview on a plate: the HP the hit would take, and a lethal tag when it kills. */

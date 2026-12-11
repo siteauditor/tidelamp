@@ -3,35 +3,6 @@
 // A save that fails to parse, has another version or the wrong shape is discarded quietly. Settings and
 // dismissed first-combat tips persist too. localStorage only, always inside try/catch.
 
-const RUN_KEY = 'tidelamp.run.v2';
-const OLD_RUN_KEYS = ['tidelamp.run.v1'];
-const SETTINGS_KEY = 'tidelamp.settings.v1';
-const TIPS_KEY = 'tidelamp.tips.v1';
-export const SAVE_VERSION = 2;
-const SAVED_PHASES = new Set(['chart', 'combat', 'reward', 'rest', 'shop', 'event', 'actEnd']);
-/** Run events after which the run is saved. */
-const CHECKPOINT_EVENTS = new Set(['enterRoom', 'chart', 'actStart', 'actEnd', 'runWon', 'runLost', 'abandon']);
-
-export const DEFAULT_SETTINGS = Object.freeze({
-  master: 0.8, effects: 0.8, music: 0.5, speed: 1, shake: true, reducedMotion: false, fast: false,
-});
-
-function storage() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-function attempt(work, fallback = null) {
-  try {
-    return work();
-  } catch {
-    return fallback;
-  }
-}
-
 /** Whether a run action's events reach a checkpoint the game saves at. */
 export function isCheckpoint(events) {
   return events.some((event) => CHECKPOINT_EVENTS.has(event.type));
@@ -101,3 +72,32 @@ export function resetSave() {
   if (!store) return;
   attempt(() => [RUN_KEY, SETTINGS_KEY, TIPS_KEY].forEach((key) => store.removeItem(key)));
 }
+
+function storage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function attempt(work, fallback = null) {
+  try {
+    return work();
+  } catch {
+    return fallback;
+  }
+}
+
+const RUN_KEY = 'tidelamp.run.v2';
+const OLD_RUN_KEYS = ['tidelamp.run.v1'];
+const SETTINGS_KEY = 'tidelamp.settings.v1';
+const TIPS_KEY = 'tidelamp.tips.v1';
+export const SAVE_VERSION = 2;
+const SAVED_PHASES = new Set(['chart', 'combat', 'reward', 'rest', 'shop', 'event', 'actEnd']);
+/** Run events after which the run is saved. */
+const CHECKPOINT_EVENTS = new Set(['enterRoom', 'chart', 'actStart', 'actEnd', 'runWon', 'runLost', 'abandon']);
+
+export const DEFAULT_SETTINGS = Object.freeze({
+  master: 0.8, effects: 0.8, music: 0.5, speed: 1, shake: true, reducedMotion: false, fast: false,
+});

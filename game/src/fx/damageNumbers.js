@@ -4,9 +4,6 @@
 
 import { spawnInkBurst, stepParticles, drawParticles } from './particles.js';
 
-const NUMBER_LIFE = 700;
-const KIND_SPOT = { damage: '--coral', guard: '--teal', heal: '--teal', status: '--murk', energy: '--amber', blocked: '--teal' };
-
 /** Create the overlay canvas inside the stage and start its frame loop. */
 export function createFxLayer(stage) {
   const canvas = document.createElement('canvas');
@@ -84,3 +81,7 @@ export function stageCentre(stage, element, offsetY = 0) {
   const scale = stageBox.width / 1280;
   return { x: (box.left + box.width / 2 - stageBox.left) / scale, y: (box.top + box.height / 2 - stageBox.top) / scale + offsetY };
 }
+
+/** How long a number stays up (ms), and the spot colour token behind each kind. */
+const NUMBER_LIFE = 700;
+const KIND_SPOT = { damage: '--coral', guard: '--teal', heal: '--teal', status: '--murk', energy: '--amber', blocked: '--teal' };

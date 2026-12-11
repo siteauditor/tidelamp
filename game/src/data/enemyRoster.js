@@ -4,9 +4,6 @@
 // weighted picks with a fixed cycle; `phase2` takes over at half HP with a visible change; `hooks` react to the
 // fight like keepsakes do. Each enemy asks the player one question, written in `question` for the tooltip.
 
-const self = (op, extra) => ({ op, to: 'self', ...extra });
-const onPlayer = (status, n) => ({ op: 'status', status, n, to: 'player' });
-
 const ENEMIES = [
   // ---- Act 1, the Shallows ----
   { id: 'wreckCrab', name: 'Wreck Crab', act: 1, tier: 'regular', hp: [20, 24], traits: ['stranded'],
@@ -245,3 +242,13 @@ export const ENCOUNTERS = Object.freeze({
     boss: [['undertow']],
   },
 });
+
+/** A move effect on the enemy itself. */
+function self(op, extra) {
+  return { op, to: 'self', ...extra };
+}
+
+/** A status the move puts on the keeper. */
+function onPlayer(status, n) {
+  return { op: 'status', status, n, to: 'player' };
+}

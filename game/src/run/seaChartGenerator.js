@@ -5,19 +5,6 @@
 
 import { nextFloat, randomInt, weightedPick } from '../core/seededRandom.js';
 
-export const CHART_ROWS = 7;
-export const CHART_LANES = 4;
-const ROUTES = 4;
-
-/** Room weights for rows with no fixed type. */
-const ROOM_WEIGHTS = [
-  { type: 'fight', weight: 46 },
-  { type: 'event', weight: 22 },
-  { type: 'elite', weight: 12 },
-  { type: 'shop', weight: 9 },
-  { type: 'rest', weight: 11 },
-];
-
 /** Generate the chart for an act. Returns { nodes, edges, boss } with node ids `r{row}l{lane}`. */
 export function generateSeaChart(rng, act, options = {}) {
   const allowed = new Set(options.roomTypes ?? ROOM_WEIGHTS.map((entry) => entry.type));
@@ -114,3 +101,16 @@ export function routeAhead(chart, position) {
   }
   return route;
 }
+
+export const CHART_ROWS = 7;
+export const CHART_LANES = 4;
+const ROUTES = 4;
+
+/** Room weights for rows with no fixed type. */
+const ROOM_WEIGHTS = [
+  { type: 'fight', weight: 46 },
+  { type: 'event', weight: 22 },
+  { type: 'elite', weight: 12 },
+  { type: 'shop', weight: 9 },
+  { type: 'rest', weight: 11 },
+];

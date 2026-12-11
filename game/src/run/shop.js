@@ -7,12 +7,6 @@ import { draftableCards } from '../data/cardLibrary.js';
 import { getKeepsakeDef } from '../data/keepsakes.js';
 import { rollKeepsakes } from './rewards.js';
 
-const CARD_PRICES = { common: [45, 55], uncommon: [68, 82], rare: [135, 160] };
-const KEEPSAKE_PRICES = { common: [135, 150], uncommon: [175, 195], rare: [235, 260] };
-const SHELF = ['common', 'common', 'uncommon', 'uncommon', 'rare'];
-export const REMOVAL_BASE = 75;
-export const REMOVAL_STEP = 25;
-
 /** The share the keeper's keepsakes take off market prices. */
 export function shopDiscount(run) {
   return run.keepsakes.reduce((sum, id) => sum + (getKeepsakeDef(id).run?.shopDiscount ?? 0), 0);
@@ -55,3 +49,9 @@ export function purchaseBlocker(run, kind, index = 0) {
   if (kind === 'removal' && run.deck.length <= 5) return 'Your deck is too thin';
   return null;
 }
+
+const CARD_PRICES = { common: [45, 55], uncommon: [68, 82], rare: [135, 160] };
+const KEEPSAKE_PRICES = { common: [135, 150], uncommon: [175, 195], rare: [235, 260] };
+const SHELF = ['common', 'common', 'uncommon', 'uncommon', 'rare'];
+export const REMOVAL_BASE = 75;
+export const REMOVAL_STEP = 25;

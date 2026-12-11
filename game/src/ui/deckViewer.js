@@ -2,16 +2,9 @@
 // In pick mode a click or a number picks a card: to upgrade (rest site, events; hovering shows the upgraded
 // face) or to remove (the market's cutter, events). An event's pick cannot be put off: its price is paid.
 
-const PICK_TITLES = {
-  upgrade: 'Trim the wick: choose a card to upgrade',
-  remove: 'Choose a card to remove from your deck',
-};
-
 import { canUpgrade, getCardDef } from '../data/cardLibrary.js';
 import { createCardElement, updateCardElement } from './cardView.js';
 import { icon } from './inkIcons.js';
-
-const PILE_TITLES = { deck: 'Your deck', draw: 'Draw pile (shown sorted)', discard: 'Discard pile', exhaust: 'Ash' };
 
 /**
  * Open the viewer over the current screen. `options.pile` names a combat pile; `options.pick` ('upgrade' or
@@ -103,3 +96,9 @@ export function openDeckViewer(app, options = {}) {
   app.overlay = view;
   return view;
 }
+
+const PICK_TITLES = {
+  upgrade: 'Trim the wick: choose a card to upgrade',
+  remove: 'Choose a card to remove from your deck',
+};
+const PILE_TITLES = { deck: 'Your deck', draw: 'Draw pile (shown sorted)', discard: 'Discard pile', exhaust: 'Ash' };

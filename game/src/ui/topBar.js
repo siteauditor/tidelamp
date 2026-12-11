@@ -4,29 +4,6 @@
 import { getKeepsakeDef } from '../data/keepsakes.js';
 import { ROOM_GLYPHS, icon } from './inkIcons.js';
 
-/** Keepsake tokens that fit side by side; past this the oldest go in the pouch. */
-const KEEPSAKE_SLOTS = 6;
-/** Route stops the strip shows before it skips to the boss. */
-const ROUTE_STOPS = 5;
-
-/** The token that stands for a keepsake on the bar now: its own, or the pouch it is in. */
-export function keepsakeTokenIn(root, id) {
-  return root.querySelector(`.keepsake[data-tip="keepsake:${id}"]`)
-    ?? [...root.querySelectorAll('.keepsake.pouch')].find((pouch) => pouch.dataset.pouch.split(' ').includes(id)) ?? null;
-}
-
-/** The glyph a keepsake token is stamped with. */
-export function keepsakeGlyph(id) {
-  return getKeepsakeDef(id).glyph;
-}
-
-/** A keepsake token; `spent` greys a used once-per-run keepsake, `count` shows a counter. */
-export function keepsakeTokenMarkup(id, spent = false, count = null) {
-  const def = getKeepsakeDef(id);
-  return `<span class="keepsake inked${spent ? ' is-spent' : ''}" data-tip="keepsake:${id}" aria-label="${def.name}">`
-    + `${icon(keepsakeGlyph(id))}${count !== null ? `<span class="count">${count}</span>` : ''}</span>`;
-}
-
 /**
  * Markup for the top bar. `run` gives hp, maxHp, pearls, keepsakes, usedOnce, act and floor; `route` the room
  * types from here to the boss (the first is where the keeper stands).
@@ -53,6 +30,29 @@ export function topBarMarkup(run, route, options = {}) {
     + `<div class="route-strip"><span class="where label">Act ${run.act} · Floor ${run.floor}</span>${stops}</div>`
     + `<div class="top-tabs">${tabs}</div></div>`;
 }
+
+/** A keepsake token; `spent` greys a used once-per-run keepsake, `count` shows a counter. */
+export function keepsakeTokenMarkup(id, spent = false, count = null) {
+  const def = getKeepsakeDef(id);
+  return `<span class="keepsake inked${spent ? ' is-spent' : ''}" data-tip="keepsake:${id}" aria-label="${def.name}">`
+    + `${icon(keepsakeGlyph(id))}${count !== null ? `<span class="count">${count}</span>` : ''}</span>`;
+}
+
+/** The token that stands for a keepsake on the bar now: its own, or the pouch it is in. */
+export function keepsakeTokenIn(root, id) {
+  return root.querySelector(`.keepsake[data-tip="keepsake:${id}"]`)
+    ?? [...root.querySelectorAll('.keepsake.pouch')].find((pouch) => pouch.dataset.pouch.split(' ').includes(id)) ?? null;
+}
+
+/** The glyph a keepsake token is stamped with. */
+export function keepsakeGlyph(id) {
+  return getKeepsakeDef(id).glyph;
+}
+
+/** Keepsake tokens that fit side by side; past this the oldest go in the pouch. */
+const KEEPSAKE_SLOTS = 6;
+/** Route stops the strip shows before it skips to the boss. */
+const ROUTE_STOPS = 5;
 
 const TAB_MARKUP = {
   deck: (run) => `<button class="tab" data-action="deck" aria-label="Deck, ${run.deck.length} cards">${icon('deck')}${run.deck.length}<span class="key">D</span></button>`,

@@ -1,17 +1,6 @@
 // Where each card in hand sits: a shallow fan along the bottom edge that tightens as the hand grows, a hovered
 // or selected card lifted and enlarged with its neighbours spread aside. Pure geometry in stage pixels.
 
-export const CARD_WIDTH = 192;
-export const CARD_HEIGHT = 264;
-const HAND_CENTRE_X = 592;
-const HAND_SPAN = 760;
-const REST_TOP = 568;
-const LIFT_TOP = 508;
-const LIFT_SCALE = 1.14;
-const MAX_STEP = 152;
-const SPREAD = 44;
-const TILT = 2.4;
-
 /**
  * Placement of card `index` of `count`: { x, y, rotate, scale, z } where x, y is the card's top-left corner.
  * `raised` is the index of the hovered or selected card, or -1.
@@ -57,3 +46,14 @@ export function cardIndexAt(x, y, count, raised = -1) {
   }
   return -1;
 }
+
+export const CARD_WIDTH = 192;
+export const CARD_HEIGHT = 264;
+const HAND_CENTRE_X = 592;
+const HAND_SPAN = 760;
+const REST_TOP = 568;
+const LIFT_TOP = 508;
+const LIFT_SCALE = 1.14;
+const MAX_STEP = 152;
+const SPREAD = 44;
+const TILT = 2.4;

@@ -179,6 +179,7 @@ export function displayFrame(state) {
     tide: state.tide,
     tideLock: state.tideLock,
     moored: state.moored,
+    powers: state.powers.map((power) => ({ id: power.id, up: power.up })),
     turn: state.turn,
     phase: state.phase,
   };

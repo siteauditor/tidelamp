@@ -3,21 +3,6 @@
 import { getCardDef } from '../data/cardLibrary.js';
 import { getKeepsakeDef } from '../data/keepsakes.js';
 
-const ROOM_WORDS = {
-  fight: 'a skirmish', elite: 'an elite\'s lair', rest: 'a quiet island', shop: 'the floating market', event: 'unknown waters',
-  treasure: 'a wreck', boss: 'the beacon rock',
-};
-
-function nameOf(run, ref) {
-  if (ref === 'player') return 'The keeper';
-  return run.combat?.enemies.find((enemy) => enemy.uid === ref)?.name ?? 'An enemy';
-}
-
-function cardName(run, uid) {
-  const card = run.combat?.cards[uid];
-  return card ? getCardDef(card.id, card.up).name : 'a card';
-}
-
 /** One log line for an event, or null for events not worth a line. */
 export function describeEvent(run, event) {
   switch (event.type) {
@@ -48,3 +33,18 @@ export function describeEvent(run, event) {
     default: return null;
   }
 }
+
+function nameOf(run, ref) {
+  if (ref === 'player') return 'The keeper';
+  return run.combat?.enemies.find((enemy) => enemy.uid === ref)?.name ?? 'An enemy';
+}
+
+function cardName(run, uid) {
+  const card = run.combat?.cards[uid];
+  return card ? getCardDef(card.id, card.up).name : 'a card';
+}
+
+const ROOM_WORDS = {
+  fight: 'a skirmish', elite: 'an elite\'s lair', rest: 'a quiet island', shop: 'the floating market', event: 'unknown waters',
+  treasure: 'a wreck', boss: 'the beacon rock',
+};
