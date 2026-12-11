@@ -4,7 +4,7 @@
 
 import { startTidelamp } from './ui/screens.js';
 import { installPrintedLook } from './fx/paperGrain.js';
-import { renderComponentGallery } from './ui/componentGallery.js';
+import { renderComponentGallery, renderFigureSheet } from './ui/componentGallery.js';
 
 const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 800;
@@ -44,6 +44,10 @@ async function boot() {
   const params = new URLSearchParams(window.location.search);
   if (params.has('gallery')) {
     renderComponentGallery(stage);
+    return;
+  }
+  if (params.has('figures')) {
+    renderFigureSheet(stage);
     return;
   }
   const app = startTidelamp(stage, params);

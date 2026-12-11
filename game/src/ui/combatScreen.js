@@ -13,7 +13,7 @@ import { createCardElement, updateCardElement } from './cardView.js';
 import { createEnemyElement, createKeeperElement, showHpPreview, updateEnemyElement, updateKeeperElement } from './enemyView.js';
 import { cardPlacement, placementTransform } from './handLayout.js';
 import { energyLanternMarkup, tideGaugeFor } from './tideGauge.js';
-import { topBarMarkup } from './topBar.js';
+import { keepsakeTokenIn, topBarMarkup } from './topBar.js';
 import { icon } from './inkIcons.js';
 import { popNumber, stageCentre } from '../fx/damageNumbers.js';
 import { shakeScreen } from '../fx/screenShake.js';
@@ -251,6 +251,9 @@ function applyEvent(view, event) {
     banner.querySelector('.display').textContent = event.name;
     banner.querySelector('.label').textContent = 'The second phase';
     restartClass(banner, 'is-shown');
+  } else if (event.type === 'keepsake' && event.hook) {
+    const token = keepsakeTokenIn(view.root, event.id);
+    if (token) restartClass(token, 'is-firing');
   } else if (event.type === 'tide') app.sound('tide');
   else if (event.type === 'draw') app.sound('draw');
   else if (event.type === 'play') app.sound('play');

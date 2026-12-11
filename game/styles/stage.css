@@ -201,6 +201,13 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
 .ledger .stat .glyph { color: var(--coral-ink); }
 .ledger .stat.pearls .glyph { color: var(--ink); }
 .keepsake-row { display: flex; gap: 8px; align-items: center; }
+.keepsake.pouch { background-color: var(--paper); font-weight: 700; font-size: var(--size-15); font-variant-numeric: tabular-nums; }
+.keepsake.is-firing { animation: keepsake-fire calc(480ms * var(--speed)) var(--ease-pop); }
+@keyframes keepsake-fire {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-6px) scale(1.18); }
+  100% { transform: translateY(0) scale(1); }
+}
 .route-strip {
   flex: 1;
   display: flex;
@@ -209,7 +216,8 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
   gap: 8px;
   color: var(--paper);
 }
-.route-strip .where { margin-right: 8px; color: var(--paper-dim); }
+.route-strip .where { margin-right: 8px; color: var(--paper-dim); white-space: nowrap; }
+.route-strip .link.is-gap { width: 24px; height: 0; background: none; border-top: 2px dotted var(--paper-dim); }
 .route-strip .stop { width: 24px; height: 24px; color: var(--paper-dim); }
 .route-strip .stop.is-here { color: var(--amber); }
 .route-strip .link { width: 16px; height: 2px; background: var(--paper-dim); }

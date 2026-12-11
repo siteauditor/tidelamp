@@ -82,6 +82,10 @@ export function tipFor(app, element) {
     const def = getKeepsakeDef(id);
     return slip(def.name, [def.text]);
   }
+  if (kind === 'pouch') {
+    const ids = element.dataset.pouch.split(' ');
+    return slip(`${ids.length} more keepsakes`, ids.map((pouched) => `<b>${getKeepsakeDef(pouched).name}</b>. ${getKeepsakeDef(pouched).text}`));
+  }
   if (kind === 'room') return slip(ROOMS[id]?.[0] ?? id, [ROOMS[id]?.[1] ?? '']);
   if (kind === 'intent' && combat) {
     const enemy = combat.enemies.find((candidate) => candidate.uid === element.closest('.enemy')?.dataset.uid);

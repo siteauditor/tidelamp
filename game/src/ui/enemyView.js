@@ -5,7 +5,7 @@
 import { STATUS_RULES, TRAIT_RULES } from '../data/statusRules.js';
 import { getEnemyDef } from '../data/enemyRoster.js';
 import { STATUS_GLYPHS, icon } from './inkIcons.js';
-import { figureMarkup } from './enemyArt.js';
+import { figureMarkup, figureSpot } from './enemyArt.js';
 import { enemyIntentMarkup } from './intentFlag.js';
 
 const STATUS_ORDER = ['kindle', 'barnacled', 'brine', 'soaked', 'rusted', 'fogbound'];
@@ -26,7 +26,7 @@ export function createEnemyElement(enemy) {
   const boss = getEnemyDef(enemy.id).tier === 'boss';
   element.className = `enemy${boss ? ' boss' : ''}`;
   element.dataset.uid = enemy.uid;
-  element.innerHTML = `<div class="intent-slot"></div><div class="figure-slot">${figureMarkup(enemy.id)}</div>${plateMarkup(enemy.name, boss)}`;
+  element.innerHTML = `<div class="intent-slot"></div><div class="figure-slot">${figureMarkup(enemy.id, figureSpot(enemy.id))}</div>${plateMarkup(enemy.name, boss)}`;
   return element;
 }
 

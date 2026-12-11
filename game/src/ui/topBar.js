@@ -4,6 +4,17 @@
 import { getKeepsakeDef } from '../data/keepsakes.js';
 import { ROOM_GLYPHS, icon } from './inkIcons.js';
 
+/** Keepsake tokens that fit side by side; past this the oldest go in the pouch. */
+const KEEPSAKE_SLOTS = 6;
+/** Route stops the strip shows before it skips to the boss. */
+const ROUTE_STOPS = 5;
+
+/** The token that stands for a keepsake on the bar now: its own, or the pouch it is in. */
+export function keepsakeTokenIn(root, id) {
+  return root.querySelector(`.keepsake[data-tip="keepsake:${id}"]`)
+    ?? [...root.querySelectorAll('.keepsake.pouch')].find((pouch) => pouch.dataset.pouch.split(' ').includes(id)) ?? null;
+}
+
 /** The glyph a keepsake token is stamped with. */
 export function keepsakeGlyph(id) {
   return getKeepsakeDef(id).glyph;
@@ -21,11 +32,18 @@ export function keepsakeTokenMarkup(id, spent = false, count = null) {
  * types from here to the boss (the first is where the keeper stands).
  */
 export function topBarMarkup(run, route, options = {}) {
-  const keepsakes = run.keepsakes.map((id) => keepsakeTokenMarkup(id, run.usedOnce?.includes(id), run.keepsakeCounters?.[id] ?? null)).join('');
-  const stops = route.map((room, index) => {
-    const here = index === 0 ? ' is-here' : '';
-    const link = index > 0 ? '<span class="link"></span>' : '';
-    return `${link}<span class="stop ${room}${here}" data-tip="room:${room}">${icon(ROOM_GLYPHS[room] ?? 'gaff')}</span>`;
+  // Past six keepsakes the newest five stay out and the rest go in a pouch whose tooltip lists them.
+  const pouched = run.keepsakes.length > KEEPSAKE_SLOTS ? run.keepsakes.slice(0, run.keepsakes.length - (KEEPSAKE_SLOTS - 1)) : [];
+  const keepsakes = run.keepsakes.slice(pouched.length).map((id) => keepsakeTokenMarkup(id, run.usedOnce?.includes(id), run.keepsakeCounters?.[id] ?? null)).join('')
+    + (pouched.length ? `<span class="keepsake pouch inked" data-tip="pouch" data-pouch="${pouched.join(' ')}" aria-label="${pouched.length} more keepsakes">+${pouched.length}</span>` : '');
+  // A long route shows the next rooms and the boss, with a dotted gap for the stretch between.
+  const shown = route.length > ROUTE_STOPS ? [...route.slice(0, ROUTE_STOPS - 1).map((room, index) => ({ room, index })), null, { room: route.at(-1), index: route.length - 1 }]
+    : route.map((room, index) => ({ room, index }));
+  const stops = shown.map((stop, position) => {
+    if (!stop) return '<span class="link is-gap"></span>';
+    const here = stop.index === 0 ? ' is-here' : '';
+    const link = position > 0 && shown[position - 1] ? '<span class="link"></span>' : '';
+    return `${link}<span class="stop ${stop.room}${here}" data-tip="room:${stop.room}">${icon(ROOM_GLYPHS[stop.room] ?? 'gaff')}</span>`;
   }).join('');
   const tabs = (options.tabs ?? ['deck', 'chart', 'log', 'pause']).map((tab) => TAB_MARKUP[tab](run)).join('');
   return '<div class="top-bar">'

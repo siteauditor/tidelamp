@@ -10,6 +10,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { botRunAction, makeBot } from './runBots.mjs';
 import { createRun, dispatchRun } from '../game/src/run/runState.js';
+import { KEEPSAKE_IDS } from '../game/src/data/keepsakes.js';
 import { connect, pause, startChrome, startServer } from './captureScreenshots.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -54,14 +55,20 @@ async function main() {
     });
     await driver.open(base);
     for (const name of names) {
-      const run = findMoment(name);
+      const [moment, modifier] = name.split('+');
+      const run = findMoment(moment);
       if (!run) { console.log(`${name}: no bot run reached it`); continue; }
+      if (modifier === 'crowded') {
+        // Worst case for the top bar: pockets full of keepsakes.
+        run.keepsakes = [...new Set([...run.keepsakes, ...KEEPSAKE_IDS])].slice(0, 14);
+        if (run.combat) run.combat.keepsakes = [...run.keepsakes];
+      }
       await driver.evaluate(`localStorage.setItem('tidelamp.run.v2', ${JSON.stringify(JSON.stringify(run))}); localStorage.setItem('tidelamp.tips.v1', '["energy","intents","tide","moor"]'); true`);
       await driver.open(base);
       await driver.waitUntil('document.fonts.status === "loaded" && document.querySelector("#stage").children.length > 0');
       await driver.key('c', 'KeyC', 67);
       await pause(900);
-      const out = join(ROOT, 'tools', '.captures', `preview-${name.replace(':', '-')}.png`);
+      const out = join(ROOT, 'tools', '.captures', `preview-${name.replace(/[:+]/g, '-')}.png`);
       await driver.shoot(out);
       console.log(`${name}: ${out}${errors.length ? `\n  errors: ${errors.splice(0).join('\n  ')}` : ''}`);
     }

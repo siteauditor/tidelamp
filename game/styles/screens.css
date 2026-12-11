@@ -265,6 +265,12 @@
 .ship-log li + li { border-top: 1px solid var(--ink-faint); padding-top: 4px; margin-top: 4px; }
 
 /* Gallery sheet */
+.figure-sheet { padding: 24px; --lantern-x: 640px; --lantern-y: 360px; }
+.figure-grid { display: grid; grid-template-columns: repeat(7, 168px); gap: 8px 8px; justify-content: center; }
+.figure-grid figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.figure-grid .figure { width: 168px; height: 134px; display: block; }
+.figure-grid figcaption { display: flex; flex-direction: column; align-items: center; color: var(--paper); font-size: var(--size-15); line-height: 20px; }
+.figure-grid figcaption .label { color: var(--paper-dim); text-transform: uppercase; }
 .gallery { padding: 24px; }
 .gallery-cards { display: flex; gap: 16px; height: 216px; }
 .gallery-slot { position: relative; width: 144px; height: 198px; }

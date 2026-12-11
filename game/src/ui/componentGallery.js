@@ -5,11 +5,12 @@
 
 import { getCardDef } from '../data/cardLibrary.js';
 import { KEEPSAKE_IDS } from '../data/keepsakes.js';
+import { ENEMY_IDS, getEnemyDef } from '../data/enemyRoster.js';
 import { STATUS_IDS } from '../data/statusRules.js';
 import { createCardElement } from './cardView.js';
 import { intentFlagMarkup } from './intentFlag.js';
 import { GLYPH_NAMES, icon } from './inkIcons.js';
-import { figureMarkup } from './enemyArt.js';
+import { figureMarkup, figureSpot } from './enemyArt.js';
 import { updatePlate, updateStatusRow } from './enemyView.js';
 import { tideGaugeMarkup, energyLanternMarkup } from './tideGauge.js';
 import { keepsakeTokenMarkup } from './topBar.js';
@@ -31,6 +32,20 @@ const SAMPLE_INTENTS = [
 ];
 
 /** Render the gallery sheet into the stage. */
+/** ?figures: every enemy figure and the keeper on the table at plate size, named, for reviewing the cast together. */
+export function renderFigureSheet(stage) {
+  stage.innerHTML = '';
+  const sheet = document.createElement('div');
+  sheet.className = 'screen figure-sheet';
+  const cells = ENEMY_IDS.map((id) => {
+    const def = getEnemyDef(id);
+    return `<figure>${figureMarkup(id, figureSpot(id))}<figcaption><span class="label">Act ${def.act} · ${def.tier}</span>${def.name}</figcaption></figure>`;
+  });
+  cells.push(`<figure>${figureMarkup('keeper', 'amber')}<figcaption><span class="label">You</span>The keeper</figcaption></figure>`);
+  sheet.innerHTML = `<div class="figure-grid">${cells.join('')}</div>`;
+  stage.appendChild(sheet);
+}
+
 export function renderComponentGallery(stage) {
   stage.innerHTML = '';
   const sheet = document.createElement('div');
