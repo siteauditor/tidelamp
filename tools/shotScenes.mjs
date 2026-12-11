@@ -6,7 +6,7 @@ import { decide, isCoverMoment, keysFor } from './shotAutopilot.mjs';
 import { getCardDef } from '../game/src/data/cardLibrary.js';
 import { livingEnemies } from '../game/src/combat/combatState.js';
 
-const COVER_SEED = 123;
+const COVER_SEED = 305;
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const KEY_CODES = { Enter: 13, ArrowRight: 39, ArrowLeft: 37, Escape: 27, Tab: 9, ' ': 32 };
 
@@ -30,6 +30,11 @@ async function readRun(driver) {
 async function autopilot(driver, stop) {
   for (let step = 0; step < 600; step += 1) {
     const run = await readRun(driver);
+    // The boss intro takes the first key, as it does for a player: row in with Enter.
+    if (await driver.evaluate('document.querySelector(".boss-intro") !== null')) {
+      await press(driver, 'Enter');
+      continue;
+    }
     if (stop(run)) return run;
     const action = decide(run);
     if (!action) throw new Error(`autopilot: run ended (${run.phase}) before the moment`);

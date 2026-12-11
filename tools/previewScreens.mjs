@@ -19,6 +19,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export function atMoment(run, name) {
   const [kind, arg] = name.split(':');
   if (kind === 'boss') return run.phase === 'combat' && run.combat.enemies.some((enemy) => enemy.id === arg) && run.combat.turn >= 2;
+  if (kind === 'bossIntro') return run.phase === 'combat' && run.room?.type === 'boss' && run.act === Number(arg ?? 1);
   if (kind === 'combat') return run.phase === 'combat' && run.act === Number(arg ?? 1) && run.combat.turn >= 2;
   if (kind === 'pick') return Boolean(run.pick);
   return run.phase === kind && (!arg || run.act === Number(arg));

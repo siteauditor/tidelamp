@@ -60,6 +60,7 @@
   --lantern-glow: rgba(224, 162, 54, 0.26);
   --lantern-fade: rgba(224, 162, 54, 0);
   --veil: rgba(11, 24, 35, 0.78);
+  --veil-deep: rgba(11, 24, 35, 0.97);
 
   /* Type */
   --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif;

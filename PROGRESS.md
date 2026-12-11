@@ -1,13 +1,14 @@
 # Tidelamp progress
 
 ## Now
-- 2026-12-11 22:32 UTC, Phase 2 done: full content, three acts, section 9 green (325 tests), three formal balance passes with every target met. Submission 1 still waits on the entry fee; Phase 3 (interface and experience) next.
+- 2026-12-11 23:00 UTC, Phase 3 under way: every enemy has its own figure, boss intro, a generative loop per act, a top bar that holds any number of keepsakes. Submission 1 still waits on the entry fee.
 
 ## How to bundle and check on this machine
 - `PATH="/c/Windows/System32:$PATH" node ../kit/cli/makefun.mjs bundle --repo "d:/05_Work/bounty/brinelight" --effort high --out "d:/05_Work/bounty/transcripts.tar.gz"`
 - Same PATH prefix and `--repo` spelling for `check`. With `--repo .` the session is not matched; Git Bash's tar cannot pack drive paths.
-- Screenshots: `node tools/captureScreenshots.mjs` (seed 123, real key presses chosen by tools/shotAutopilot.mjs), then `node tools/contactSheet.mjs`.
-- Any screen of a real run: `node tools/previewScreens.mjs shop event actEnd boss:motherOfHulls combat:3` (a bot plays to that moment, the page continues it).
+- Screenshots: `node tools/captureScreenshots.mjs` (seed 305, real key presses chosen by tools/shotAutopilot.mjs), then `node tools/contactSheet.mjs`. After a balance change, re-run `node tools/findShotSeed.mjs 400` and pick a seed with a cover moment and a boss turn.
+- Any screen of a real run: `node tools/previewScreens.mjs shop event actEnd boss:motherOfHulls bossIntro:2 combat:3 combat:3+crowded` (a bot plays to that moment, the page continues it; `+crowded` fills the pockets with 14 keepsakes).
+- The whole cast: `/?figures`.
 
 ## Done
 Phase 0
@@ -40,6 +41,16 @@ Phase 2
   - fuzz: 5,000 random-bot runs plus heuristic-bot runs through all three acts, invariants checked after every action.
 - [x] `node tools/simulateRuns.ts`: six bots, win rates against targets, deaths by act and room, fight lengths, per-card and per-keepsake pick rate, win rate when owned and plays or triggers, with flags. Latest report in tools/reports/balance.md.
 
+Phase 3
+- [x] Sections 10, 11 and 12 re-read.
+- [x] Figures for all 19 enemies (14 new: Bosun, the act 2 and 3 casts, Mother of Hulls, the Undertow); bosses print in coral. `?figures` sheet.
+- [x] Top bar: past six keepsakes the oldest go in a pouch with a listing tooltip; the route strip skips to the boss with a dotted gap; keepsake tokens jump when they trigger (also inside the pouch).
+- [x] Boss intro: the boss large, act, HP, what its traits do, that it rises at half HP, its one-line warning on a paper slip; Enter, Space or a click rows in.
+- [x] Audio: a quiet generative loop per act (drone on root and fifth, seeded plucks in each act's mode), fades between acts, follows the music and master sliders live, starts on the first input.
+- [x] Screens checked against 10.8: combat (all acts, crowded), chart, reward, rest, market, event, act plate, boss intros, title.
+- [x] Shot seed moved to 305 (balance changed seed 123's run); the seed finder now probes the same chart the game deals.
+- [ ] Submission 2 with the contact sheet.
+
 ## Balance passes
 - Pass 1 (probe, before the simulator): Bosun, Bell Diver, Mother of Hulls, Rust Eel and Barnacle Brute numbers; bot no longer values enemy Guard. Generalist 1/40 to 9/80.
 - Pass 2: Bell Diver plunge 22/24 to 20/22; Mother of Hulls 124 to 116 HP, phase 2 crust and shellstorm softened; act 3 regulars about 10% less HP and damage; Undertow 210 to 240 HP (its fight was 6.4 turns); Surge and Salvage numbers up (Rip Current, Backwash, Moonpull, Low Water, Driftnet, Tidepool, Flotsam Wall, Ballast). Bots look two plays ahead when one is not enough. Generalist 21.7% to 23%; every archetype in band.
@@ -69,5 +80,6 @@ Phase 2
 
 ## Next
 1. Submission 1 once the fee is paid; poll status until passed.
-2. Phase 3: re-read sections 10, 11, 12. Figures for the 14 enemies still drawn as the crab; motion, audio, settings and tips across the new screens; review every screen against 10.8. Then submission 2 and the contact-sheet path for the owner.
-3. Watch the generalist (31.3%, near the floor) in the final balance pass.
+2. Submission 2 (Phase 3 work) once submission 1 has passed; contact sheet at tools/.captures/contact-sheet.png.
+3. Phase 4: screenshots and outline, then submission 3.
+4. Phase 5: playtest and harden; watch the generalist (31.3%, near the floor) in the final balance pass; submission 4 before 14:00 UTC Dec 12.

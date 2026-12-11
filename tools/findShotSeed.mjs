@@ -6,12 +6,14 @@ import { decide, isCoverMoment } from './shotAutopilot.mjs';
 
 /** Play one seed; returns the floor of the first cover moment (or null) and where the run ended. */
 export function probeSeed(seed) {
-  let run = createRun(String(seed), { roomTypes: ['fight', 'elite', 'rest'] });
+  // The same chart the game deals for `?seed=N&play`, so what the probe finds is what the capture sees.
+  let run = createRun(String(seed));
   let cover = null;
   let boss = null;
   for (let step = 0; step < 4000; step += 1) {
     if (cover === null && run.phase === 'combat' && isCoverMoment(run)) cover = run.floor;
-    if (boss === null && run.phase === 'combat' && run.room?.type === 'boss' && run.combat.turn >= 2) boss = run.combat.turn;
+    if (boss === null && run.phase === 'combat' && run.room?.type === 'boss' && run.combat.turn >= 2
+      && run.combat.phase === 'player' && run.combat.energy === run.combat.maxEnergy) boss = run.combat.turn;
     const action = decide(run);
     if (!action) break;
     run = dispatchRun(run, action).run;

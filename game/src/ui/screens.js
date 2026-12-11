@@ -9,6 +9,7 @@ import { mountMarket } from './marketScreen.js';
 import { mountActPlate, mountIslandEvent } from './islandEventScreen.js';
 import { createFxLayer, clearFx } from '../fx/damageNumbers.js';
 import { createSoundBoard } from '../audio/synthEffects.js';
+import { maybeOpenBossIntro } from './bossIntro.js';
 import { mountCombatScreen } from './combatScreen.js';
 import { mountSeaChart } from './seaChartView.js';
 import { mountRest, mountSpoils, mountSummary, mountTitle } from './runScreens.js';
@@ -105,7 +106,10 @@ export function show(app) {
   else if (run.phase === 'actEnd') view = { ...mountActPlate(app), kind: 'act' };
   else view = { ...mountSummary(app), kind: 'summary' };
   app.view = view;
+  // Each act has its own quiet loop; the title hums act 1's, and the summary is left to its closing chord.
+  app.sounds.setAct(!run ? 1 : view.kind === 'summary' ? 0 : run.act);
   if (run?.pick) openDeckViewer(app, { pick: run.pick.kind, source: run.pick.source });
+  if (view.kind === 'combat') maybeOpenBossIntro(app);
   if (run?.phase === 'victory') app.sound('victory');
   if (run?.phase === 'defeat') app.sound('defeat');
 }
@@ -194,7 +198,7 @@ function openSettings(app) {
   const refresh = () => { close(); openSettings(app); };
   veil.addEventListener('input', (event) => {
     const key = event.target.id?.replace('set-', '');
-    if (key) { s[key] = Number(event.target.value); saveSettings(s); }
+    if (key) { s[key] = Number(event.target.value); saveSettings(s); app.sounds.refreshMusic(); }
   });
   veil.addEventListener('click', (event) => {
     const what = event.target.closest('[data-do]')?.dataset.do;
