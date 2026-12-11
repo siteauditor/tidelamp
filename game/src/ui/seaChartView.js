@@ -3,14 +3,13 @@
 // glyph, the keeper's boat at the current island, a legend, and the boss drawn large at the far end.
 // Mouse: click a lit island. Keyboard: arrows or Tab cycle the lit islands, Enter rows there, 1-4 pick one.
 
-import { getEnemyDef, ENCOUNTERS } from '../data/enemyRoster.js';
+import { ACT_NAMES, getEnemyDef, ENCOUNTERS } from '../data/enemyRoster.js';
 import { reachableNodes } from '../run/runState.js';
 import { ROOM_GLYPHS, icon } from './inkIcons.js';
 import { figureMarkup } from './enemyArt.js';
 import { topBarMarkup } from './topBar.js';
 import { routeAhead } from '../run/seaChartGenerator.js';
 
-const ACT_NAMES = { 1: 'The Shallows', 2: 'The Drowned Bells', 3: 'The Murk' };
 const LEGEND = ['fight', 'elite', 'event', 'shop', 'rest', 'treasure'];
 const LEGEND_WORDS = { fight: 'Skirmish', elite: 'Elite', event: 'Unknown', shop: 'Market', rest: 'Rest', treasure: 'Wreck' };
 

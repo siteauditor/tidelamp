@@ -199,7 +199,7 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
 }
 .ledger .stat { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--size-18); }
 .ledger .stat .glyph { color: var(--coral-ink); }
-.ledger .stat.brass .glyph { color: var(--ink); }
+.ledger .stat.pearls .glyph { color: var(--ink); }
 .keepsake-row { display: flex; gap: 8px; align-items: center; }
 .route-strip {
   flex: 1;
@@ -217,7 +217,7 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
 .top-tabs { display: flex; gap: 8px; }
 .top-tabs .tab { height: 40px; padding: 0 8px 0 12px; }
 
-/* Keepsake token: a brass-rimmed disc stamped with its glyph */
+/* Keepsake token: an ink-rimmed disc stamped with its glyph */
 .keepsake {
   --edge: var(--edge-square);
   width: 32px;

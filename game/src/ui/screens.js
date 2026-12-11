@@ -1,9 +1,12 @@
-// The app: owns the run, sends every action through the run engine, autosaves, and shows the screen the run
-// is on (title, sea chart, combat, spoils, rest, summary) with overlays for the deck, the chart, the ship's
-// log, pause and settings. Combat events play back on the combat screen before the next screen opens.
+// The app: owns the run, sends every action through the run engine, autosaves at room entry, and shows the
+// screen the run is on (title, sea chart, combat, spoils, rest, market, unknown island, act plate, summary)
+// with overlays for the deck, card picks, the chart, the ship's log, pause and settings. Combat events play
+// back on the combat screen before the next screen opens.
 
 import { createRun, dispatchRun } from '../run/runState.js';
-import { loadRun, loadSettings, resetSave, saveRun, saveSettings } from '../core/saveRun.js';
+import { isCheckpoint, loadRun, loadSettings, resetSave, saveRun, saveSettings } from '../core/saveRun.js';
+import { mountMarket } from './marketScreen.js';
+import { mountActPlate, mountIslandEvent } from './islandEventScreen.js';
 import { createFxLayer, clearFx } from '../fx/damageNumbers.js';
 import { createSoundBoard } from '../audio/synthEffects.js';
 import { mountCombatScreen } from './combatScreen.js';
@@ -27,7 +30,7 @@ export function startTidelamp(stage, params) {
   app.unlockAudio = () => app.sounds.unlock();
   app.hasSave = () => loadRun() !== null;
   app.newRun = (seed = params.get('seed') ?? String(Date.now() % 1000000)) => {
-    app.run = createRun(seed, { roomTypes: ['fight', 'elite', 'rest'] });
+    app.run = createRun(seed);
     app.log = [];
     saveRun(app.run);
     show(app);
@@ -48,6 +51,7 @@ export function startTidelamp(stage, params) {
     }
   };
   app.command = (name) => command(app, name);
+  app.confirm = (title, text, yesLabel, onYes) => confirmDialog(app, title, text, yesLabel, onYes);
   app.openPile = (pile) => openDeckViewer(app, { pile });
   app.openDeck = (options = {}) => openDeckViewer(app, options);
   stage.addEventListener('pointerdown', () => app.unlockAudio());
@@ -64,7 +68,7 @@ function act(app, action) {
   const before = app.run.phase;
   const result = dispatchRun(app.run, action);
   app.run = result.run;
-  saveRun(app.run);
+  if (isCheckpoint(result.events)) saveRun(app.run);
   for (const event of result.events) {
     const line = describeEvent(app.run, event);
     if (line) app.log.push(line);
@@ -75,8 +79,11 @@ function act(app, action) {
     app.view.play(result.events);
     return;
   }
-  if (app.run.phase !== before || action.type === 'travel' || action.type === 'restUpgrade') show(app);
+  if (app.run.phase !== before || RERENDERS.has(action.type)) show(app);
 }
+
+/** Actions that change what the current screen shows without changing the run's phase. */
+const RERENDERS = new Set(['travel', 'restUpgrade', 'buyCard', 'buyKeepsake', 'buyRemoval', 'pickCard', 'cancelPick', 'eventChoice']);
 
 /** Replace the current screen with the one the run is on. */
 export function show(app) {
@@ -93,8 +100,12 @@ export function show(app) {
     view.kind = 'combat';
   } else if (run.phase === 'reward') view = { ...mountSpoils(app), kind: 'spoils' };
   else if (run.phase === 'rest') view = { ...mountRest(app), kind: 'rest' };
+  else if (run.phase === 'shop') view = { ...mountMarket(app), kind: 'market' };
+  else if (run.phase === 'event') view = { ...mountIslandEvent(app), kind: 'event' };
+  else if (run.phase === 'actEnd') view = { ...mountActPlate(app), kind: 'act' };
   else view = { ...mountSummary(app), kind: 'summary' };
   app.view = view;
+  if (run?.pick) openDeckViewer(app, { pick: run.pick.kind, source: run.pick.source });
   if (run?.phase === 'victory') app.sound('victory');
   if (run?.phase === 'defeat') app.sound('defeat');
 }
@@ -156,9 +167,14 @@ function openPause(app) {
 }
 
 function confirmAbandon(app) {
-  const { veil, close } = dialog(app, '<h2>Abandon this run?</h2><p>The lantern goes out and the run ends. This cannot be undone.</p>'
-    + '<div class="actions"><button class="tab danger" data-do="yes">Abandon<span class="key">Y</span></button><button class="tab" data-do="no">Keep rowing<span class="key">N</span></button></div>');
-  const decide = (yes) => { close(); if (yes) app.act({ type: 'abandon' }); };
+  confirmDialog(app, 'Abandon this run?', 'The lantern goes out and the run ends. This cannot be undone.', 'Abandon', () => app.act({ type: 'abandon' }));
+}
+
+/** Ask before a destructive step: Y does it, N or Esc keeps things as they are. */
+function confirmDialog(app, title, text, yesLabel, onYes) {
+  const { veil, close } = dialog(app, `<h2>${title}</h2><p>${text}</p>`
+    + `<div class="actions"><button class="tab danger" data-do="yes">${yesLabel}<span class="key">Y</span></button><button class="tab" data-do="no">Keep rowing<span class="key">N</span></button></div>`);
+  const decide = (yes) => { close(); if (yes) onYes(); };
   veil.addEventListener('click', (event) => { const button = event.target.closest('[data-do]'); if (button) decide(button.dataset.do === 'yes'); });
   app.overlay = { close, onKey: (key) => { if (key === 'y' || key === 'Y') decide(true); if (key === 'n' || key === 'N' || key === 'Escape') decide(false); return true; } };
 }

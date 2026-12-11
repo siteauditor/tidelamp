@@ -76,6 +76,8 @@ export const KEYWORDS = Object.freeze({
   Barnacled: 'Deals damage back for every hit taken.',
   Fogbound: 'Draw 1 fewer card next turn.',
   Ash: 'Pile of burnt cards. They return when the combat ends.',
+  'Hold the tide': 'The tide does not flip at the end of the next rounds. Cards can still turn it.',
+  Unplayable: 'Cannot be played. It can still be moored or burnt.',
 });
 
 /** A fresh, all-zero status record. */

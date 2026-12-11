@@ -1,5 +1,5 @@
 // Sound effects synthesized with WebAudio, no files: a paper flick for draws, a thump for plays, a struck hit,
-// a shell clack for Guard, a rising wash for the tide, a coin for brass, chords for victory and defeat.
+// a shell clack for Guard, a rising wash for the tide, a chime for pearls, a dull buzz for a refused purchase, chords for victory and defeat.
 // The audio context starts on the first input, as browsers require.
 
 const RECIPES = {
@@ -8,7 +8,8 @@ const RECIPES = {
   hit: { wave: 'square', from: 160, to: 60, length: 0.16, gain: 0.16, noise: 0.25 },
   guard: { wave: 'triangle', from: 520, to: 480, length: 0.1, gain: 0.12, noise: 0.12 },
   tide: { wave: 'sine', from: 180, to: 360, length: 0.45, gain: 0.12, noise: 0.18 },
-  brass: { wave: 'triangle', from: 1320, to: 1760, length: 0.14, gain: 0.1, noise: 0 },
+  pearls: { wave: 'triangle', from: 1320, to: 1760, length: 0.14, gain: 0.1, noise: 0 },
+  deny: { wave: 'square', from: 180, to: 140, length: 0.12, gain: 0.06, noise: 0 },
   deny: { wave: 'square', from: 140, to: 120, length: 0.09, gain: 0.08, noise: 0 },
   victory: { chord: [392, 494, 587, 784], length: 0.9, gain: 0.1 },
   defeat: { chord: [220, 208, 175], length: 1.1, gain: 0.1 },

@@ -7,7 +7,9 @@ import { getEnemyDef } from '../data/enemyRoster.js';
 import { getKeepsakeDef } from '../data/keepsakes.js';
 import { emptyStatuses } from '../data/statusRules.js';
 import { applyEffect, burnCard, drawCards, fireTrigger, isAlive } from './cardEffects.js';
-import { DRAW_PER_TURN, cardDefOf, createCombat, displayFrame, effectiveCost, enemyByUid, livingEnemies, removeFromZones } from './combatState.js';
+import {
+  DRAW_PER_TURN, cardDefOf, createCombat, displayFrame, effectiveCost, enemyByUid, livingEnemies, registerPower, removeFromZones,
+} from './combatState.js';
 import { loseHp } from './damageMath.js';
 import { chooseIntent, enterPhaseTwo, intentEffects } from './enemyIntents.js';
 import { endOfRoundTide } from './tideCycle.js';
@@ -194,10 +196,7 @@ function playCard(ctx, uid, target) {
   state.stats.cardsPlayed += 1;
   state.flags.cardsPlayedThisTurn += 1;
   emit(ctx, { type: 'play', uid, target, cost: cost === 'X' ? x : cost });
-  if (def.type === 'power') {
-    state.powers.push({ uid, id: state.cards[uid].id, up: state.cards[uid].up });
-    if (def.power?.always === 'bothTides') state.bothTides = true;
-  }
+  if (def.type === 'power') registerPower(state, uid);
   enqueueAll(ctx, def.fx ?? [], { source: 'player', chosen: target, cardUid: uid, x });
   if (def.type === 'attack') fireTrigger(ctx, 'onAttackPlayed');
   resolveQueue(ctx);

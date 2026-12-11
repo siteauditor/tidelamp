@@ -40,9 +40,9 @@ export function loseHp(fighter, amount) {
   return lost;
 }
 
-/** The HP a fighter would lose from `hits` hits of `perHit` damage, stopping once it is dead. */
-export function previewHpLoss(fighter, perHit, hits) {
-  let guard = fighter.guard;
+/** The HP a fighter would lose from `hits` hits of `perHit` damage, stopping once it is dead (`pierce` skips Guard). */
+export function previewHpLoss(fighter, perHit, hits, pierce = false) {
+  let guard = pierce ? 0 : fighter.guard;
   let hp = fighter.hp;
   for (let index = 0; index < hits && hp > 0; index += 1) {
     const blocked = Math.min(guard, perHit);

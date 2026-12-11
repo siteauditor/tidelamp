@@ -73,6 +73,124 @@
 .choice-screen .spoils { position: absolute; left: 24px; top: 128px; display: flex; gap: 16px; }
 .spoil { --edge: var(--edge-tab); height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-weight: 700; font-size: var(--size-18); }
 
+.choice-screen .spoils-title { top: 80px; }
+.choice-screen .spoils { top: 144px; }
+.choice-screen .choices { top: 224px; }
+
+/* Key caps outside tabs: the same inked block */
+.price-tag .key, .event-choice .key, .pick-key {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: var(--size-13);
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--corner);
+}
+
+/* Market */
+.market-screen { --lantern-x: 640px; --lantern-y: 330px; }
+.market-screen .market-title { top: 80px; }
+.market-screen .market-sub { top: 136px; }
+.market-screen .stalls { position: absolute; left: 0; right: 0; top: 184px; display: flex; justify-content: center; gap: 32px; }
+.stall { position: relative; width: 192px; display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; transition: transform var(--t-hover) var(--ease-move); }
+.stall:hover, .stall:focus-visible { transform: translateY(-8px); outline: none; }
+.stall .slot { width: 192px; height: 264px; }
+.stall.is-sold { cursor: default; transform: none; }
+.stall.is-sold .slot { opacity: 0.3; }
+.price-tag {
+  --edge: var(--edge-tab);
+  position: relative;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  font-weight: 700;
+  font-size: var(--size-18);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: var(--print-shadow);
+  border-radius: var(--corner);
+}
+.price-tag.is-short { color: var(--coral-ink); background: var(--paper-shade); box-shadow: none; }
+.price-tag.is-sold { color: var(--ink-soft); background: var(--paper-shade); box-shadow: none; }
+.market-screen .wares { position: absolute; left: 88px; right: 88px; top: 528px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.ware {
+  --edge: var(--edge-panel);
+  height: 136px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 8px 16px;
+  border: 0;
+  text-align: left;
+  font-family: var(--font-text);
+  cursor: pointer;
+  transition: transform var(--t-hover) var(--ease-move), box-shadow var(--t-hover) var(--ease-move);
+}
+.ware:hover, .ware:focus-visible { transform: translate(-3px, -3px); box-shadow: var(--print-shadow-lift); outline: none; }
+.ware:disabled { cursor: default; transform: none; background-color: var(--paper-shade); box-shadow: none; }
+.ware .keepsake { grid-row: 1 / 3; align-self: start; }
+.ware .ware-text { display: flex; flex-direction: column; gap: 4px; font-size: var(--size-15); line-height: 20px; }
+.ware .ware-text b { font-size: var(--size-18); line-height: 24px; }
+.ware .price-tag { justify-self: start; height: 32px; box-shadow: none; padding: 0; background: none; }
+.market-screen .footer, .event-screen .footer { position: absolute; left: 0; right: 0; bottom: 32px; display: flex; justify-content: center; }
+
+/* Unknown island */
+.event-screen { --lantern-x: 330px; --lantern-y: 400px; }
+.event-plate { --edge: var(--edge-panel); position: absolute; left: 88px; top: 136px; width: 400px; height: 480px; padding: 24px; }
+.event-plate .event-art { width: 352px; height: 384px; overflow: hidden; background: var(--teal); }
+.event-plate .event-art svg { display: block; width: 352px; height: 384px; }
+.event-plate .event-art .ink { fill: var(--ink); }
+.event-plate .event-art .lift { fill: var(--paper); }
+.event-plate .label { position: absolute; left: 24px; bottom: 24px; }
+.event-story { position: absolute; left: 552px; top: 136px; width: 640px; color: var(--paper); }
+.event-story h2 { margin: 0 0 16px; font-family: var(--font-display); font-weight: 400; font-size: var(--size-48); line-height: 56px; }
+.event-text { margin: 0 0 32px; font-size: var(--size-18); line-height: 28px; color: var(--paper-dim); }
+.event-choices { display: flex; flex-direction: column; gap: 16px; }
+.event-choice {
+  --edge: var(--edge-tab);
+  min-height: 72px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  text-align: left;
+  font-family: var(--font-text);
+  cursor: pointer;
+  transition: transform var(--t-hover) var(--ease-move), box-shadow var(--t-hover) var(--ease-move);
+}
+.event-choice:hover:not(:disabled), .event-choice:focus-visible { transform: translate(-3px, -3px); box-shadow: var(--print-shadow-lift); outline: none; }
+.event-choice:disabled { cursor: default; color: var(--ink-soft); background-color: var(--paper-shade); box-shadow: none; }
+.event-choice.is-picked { color: var(--ink); background-color: var(--amber); }
+.event-choice .choice-text { display: flex; flex-direction: column; gap: 2px; font-size: var(--size-15); line-height: 20px; }
+.event-choice .choice-text b { font-size: var(--size-18); line-height: 24px; }
+.event-outcome { margin: 24px 0 0; padding-left: 16px; border-left: 3px solid var(--amber); font-size: var(--size-18); line-height: 28px; }
+
+/* Act plate */
+.act-screen { --lantern-x: 640px; --lantern-y: 400px; }
+.act-sheet { --edge: var(--edge-sheet); position: absolute; left: 240px; top: 136px; width: 800px; padding: 32px 40px; }
+.act-sheet h2 { margin: 8px 0; font-family: var(--font-display); font-weight: 400; font-size: var(--size-48); line-height: 56px; }
+.act-sheet p { margin: 0; font-size: var(--size-18); line-height: 28px; }
+.act-ahead { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; margin: 24px 0; }
+.act-ahead .figure { width: 240px; height: 192px; }
+.act-ahead h3 { margin: 4px 0; font-family: var(--font-display); font-weight: 400; font-size: var(--size-32); line-height: 40px; }
+.act-sheet .actions { display: flex; gap: 16px; }
+
+/* Summary keepsakes and pick hints */
+.summary-keepsakes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.deck-viewer .grid .cell.is-pickable { cursor: pointer; }
+.deck-viewer .grid .cell.is-focus .card { outline: 2px dashed var(--amber); outline-offset: 4px; }
+.deck-viewer .pick-key { position: absolute; left: -6px; top: -8px; z-index: 2; }
+
 /* Rest */
 .rest-screen { --lantern-x: 640px; --lantern-y: 420px; }
 .rest-screen .options { position: absolute; left: 0; right: 0; top: 248px; display: flex; justify-content: center; gap: 48px; }

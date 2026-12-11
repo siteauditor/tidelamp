@@ -3,6 +3,11 @@
 import { getCardDef } from '../data/cardLibrary.js';
 import { getKeepsakeDef } from '../data/keepsakes.js';
 
+const ROOM_WORDS = {
+  fight: 'a skirmish', elite: 'an elite\'s lair', rest: 'a quiet island', shop: 'the floating market', event: 'unknown waters',
+  treasure: 'a wreck', boss: 'the beacon rock',
+};
+
 function nameOf(run, ref) {
   if (ref === 'player') return 'The keeper';
   return run.combat?.enemies.find((enemy) => enemy.uid === ref)?.name ?? 'An enemy';
@@ -33,7 +38,13 @@ export function describeEvent(run, event) {
     case 'cardAdded': return `Added ${getCardDef(event.id).name} to the deck.`;
     case 'upgrade': return `Upgraded to ${event.name}.`;
     case 'heal': return event.amount > 0 && !event.target ? `Mended ${event.amount} HP.` : null;
-    case 'enterRoom': return `Rowed to a ${event.room === 'fight' ? 'skirmish' : event.room}.`;
+    case 'hurt': return `Lost ${event.amount} HP.`;
+    case 'maxHp': return `Max HP ${event.amount > 0 ? 'rose' : 'fell'} by ${Math.abs(event.amount)}.`;
+    case 'pearls': return event.amount > 0 ? `Gained ${event.amount} pearls.` : `Spent ${-event.amount} pearls.`;
+    case 'cardRemoved': return `Cut ${getCardDef(event.id).name} from the deck.`;
+    case 'summon': return `${nameOf(run, event.uid)} joined the fight.`;
+    case 'actStart': return `<b>Act ${event.act}</b> begins.`;
+    case 'enterRoom': return `Rowed to ${ROOM_WORDS[event.room] ?? event.room}.`;
     default: return null;
   }
 }

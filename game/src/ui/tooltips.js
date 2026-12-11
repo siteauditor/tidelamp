@@ -11,12 +11,12 @@ import { stageCentre } from '../fx/damageNumbers.js';
 
 const DELAY = 250;
 const ROOMS = {
-  fight: ['Skirmish', 'A fight with the Murk\'s creatures. Win a card, and brass.'],
+  fight: ['Skirmish', 'A fight with the Murk\'s creatures. Win a card, and pearls.'],
   elite: ['Elite', 'A dangerous foe. Better cards and a keepsake.'],
   rest: ['Rest site', 'Mend 30% of your HP, or trim the wick to upgrade a card.'],
-  shop: ['Floating market', 'Buy cards and keepsakes with brass, or pay to remove a card.'],
+  shop: ['Floating market', 'Buy cards and keepsakes with pearls, or pay to remove a card.'],
   event: ['Unknown waters', 'Something drifts in the fog. Choose what to do.'],
-  treasure: ['Wreck', 'A sunken chest: a keepsake and some brass.'],
+  treasure: ['Wreck', 'A sunken chest: a keepsake and some pearls.'],
   boss: ['The Murk\'s heart', 'The act\'s boss waits at the beacon rock.'],
 };
 
@@ -96,7 +96,7 @@ export function tipFor(app, element) {
   }
   if (kind === 'energy' && combat) return slip('Energy', [`${combat.energy} of ${combat.maxEnergy} left. Each card costs energy; the lantern refills at the start of your turn.`]);
   if (kind === 'hp') return slip('Hit points', [`${run.hp} of ${run.maxHp}. At 0 the lantern goes out and the run ends.`]);
-  if (kind === 'brass') return slip('Brass', [`${run.brass} brass to spend at floating markets.`]);
+  if (kind === 'pearls') return slip('Pearls', [`${run.pearls} pearls to spend at floating markets and on the way.`]);
   if (kind === 'pile' && combat) {
     const words = { draw: ['Deck', 'cards left to draw. Shuffled from the discard when empty.'], discard: ['Discard', 'cards played or discarded this combat.'], exhaust: ['Ash', 'cards burnt this combat. They return when it ends.'] };
     return slip(words[id][0], [`${combat.zones[id].length} ${words[id][1]}`, 'Click to look through them.']);

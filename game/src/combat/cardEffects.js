@@ -1,7 +1,8 @@
-// How each effect resolves. One handler per op (attack, guard, status, draw, energy, turnTide, burnMoored,
-// recover, create, heal, loseHp, lockTide, summon, multiplyStatus); targeting; drawing with reshuffles and
-// the hand limit; burning; and trigger collection in the order the rules fix: powers in play order, then
-// keepsakes in acquisition order, then enemies left to right. Also the live numbers a card face shows.
+// How each effect resolves. One handler per op (attack, guard, status, multiplyStatus, brineBurst, heal,
+// loseHp, draw, energy, turnTide, lockTide, burnMoored, burnPile, burnHand, burnSelf, recover, create,
+// summon); conditions; targeting; drawing with reshuffles and the hand limit; burning; and trigger collection
+// in the order the rules fix: powers in play order, then keepsakes in acquisition order, then enemies left
+// to right. Also the live numbers a card face shows.
 
 import { emit, enqueueAll } from '../core/effectQueue.js';
 import { pickOne, shuffleInPlace } from '../core/seededRandom.js';
@@ -15,10 +16,17 @@ import {
   BOARD_LIMIT, HAND_LIMIT, addCardInstance, createEnemy, enemyByUid, fighterOf, livingEnemies, removeFromZones,
 } from './combatState.js';
 
-/** Resolve one queued effect. Effects whose Flow or Ebb condition does not hold are skipped. */
+/** Conditions an effect can name in `when`, checked as it resolves. */
+export const CONDITIONS = Object.freeze({
+  tideTurnedThisTurn: (state) => state.tideTurnsThisTurn > 0,
+  noGuard: (state) => state.player.guard === 0,
+});
+
+/** Resolve one queued effect. Effects whose Flow, Ebb or `when` condition does not hold are skipped. */
 export function applyEffect(ctx, effect) {
   const { state } = ctx;
   if (effect.tide && !tideBonusApplies(state, effect.tide, effect.source === 'player')) return;
+  if (effect.when && !CONDITIONS[effect.when](state)) return;
   const source = fighterOf(state, effect.source);
   if (!source || !isAlive(source)) return;
   const handler = HANDLERS[effect.op];
@@ -36,14 +44,23 @@ export function refOf(state, fighter) {
   return fighter === state.player ? 'player' : fighter.uid;
 }
 
-/** An effect's amount against a target, with per-count bonuses (Brine on the target, cards in Ash, tide turns). */
+/** What each `per` counts: Brine on the target, cards in Ash or hand, tide turns, Kindle, energy spent on X. */
+const PER_COUNTS = {
+  targetBrine: (state, effect, target) => target?.statuses?.brine ?? 0,
+  ash: (state) => state.zones.exhaust.length,
+  hand: (state) => state.zones.hand.length,
+  discard: (state) => state.zones.discard.length,
+  tideTurns: (state) => state.tideTurns,
+  tideTurnsThisTurn: (state) => state.tideTurnsThisTurn,
+  kindle: (state) => state.player.statuses.kindle,
+  X: (state, effect) => effect.x ?? 0,
+};
+
+/** An effect's amount against a target: its printed `n` plus `each` for every thing its `per` counts. */
 export function effectAmount(state, effect, target) {
-  let amount = effect.n ?? 0;
-  if (effect.per === 'targetBrine') amount += effect.each * (target?.statuses?.brine ?? 0);
-  if (effect.per === 'ash') amount += effect.each * state.zones.exhaust.length;
-  if (effect.per === 'tideTurns') amount += effect.each * state.tideTurns;
-  if (effect.per === 'discard') amount += effect.each * state.zones.discard.length;
-  return amount;
+  const amount = effect.n ?? 0;
+  if (!effect.per) return amount;
+  return amount + effect.each * PER_COUNTS[effect.per](state, effect, target);
 }
 
 /** How many hits an attack makes: X cards use the energy spent on them. */
@@ -75,8 +92,8 @@ export function resolveTargets(state, effect, source) {
 function strike(ctx, attacker, target, effect) {
   const { state } = ctx;
   const amount = attackHit(effectAmount(state, effect, target), attacker, target, state.tide);
-  const { blocked, lost } = absorbWithGuard(target, amount);
-  emit(ctx, { type: 'hit', source: refOf(state, attacker), target: refOf(state, target), amount, blocked, lost });
+  const { blocked, lost } = effect.pierce ? { blocked: 0, lost: loseHp(target, amount) } : absorbWithGuard(target, amount);
+  emit(ctx, { type: 'hit', source: refOf(state, attacker), target: refOf(state, target), amount, blocked, lost, pierce: Boolean(effect.pierce) });
   if (attacker === state.player) state.stats.damageDealt += lost;
   if (target === state.player) state.stats.damageTaken += lost;
   const thorns = target.statuses.barnacled;
@@ -118,9 +135,22 @@ const HANDLERS = {
   status(ctx, effect, source) {
     const targets = resolveTargets(ctx.state, effect, source);
     if (targets.length === 0) emit(ctx, { type: 'fizzle', op: 'status', reason: 'target gone' });
+    const bonus = effect.status === 'brine' && effect.source === 'player' ? ctx.state.passives.brineBonus ?? 0 : 0;
     for (const target of targets) {
-      target.statuses[effect.status] += effect.n;
-      emit(ctx, { type: 'status', target: refOf(ctx.state, target), status: effect.status, amount: effect.n });
+      const amount = effectAmount(ctx.state, effect, target) + (target === ctx.state.player ? 0 : bonus);
+      target.statuses[effect.status] += amount;
+      emit(ctx, { type: 'status', target: refOf(ctx.state, target), status: effect.status, amount });
+    }
+  },
+  brineBurst(ctx, effect, source) {
+    const targets = resolveTargets(ctx.state, effect, source);
+    if (targets.length === 0) emit(ctx, { type: 'fizzle', op: 'brineBurst', reason: 'target gone' });
+    for (const target of targets) {
+      for (let index = 0; index < (effect.times ?? 1) && isAlive(target); index += 1) {
+        const lost = loseHp(target, target.statuses.brine);
+        ctx.state.stats.damageDealt += lost;
+        emit(ctx, { type: 'hpLoss', target: refOf(ctx.state, target), amount: lost, cause: 'brine' });
+      }
     }
   },
   multiplyStatus(ctx, effect, source) {
@@ -145,13 +175,13 @@ const HANDLERS = {
     }
   },
   draw(ctx, effect) {
-    if (ctx.phaseStep === 'turnStart') ctx.state.drawBonus += effect.n;
+    if (banksForNextTurn(ctx)) ctx.state.drawBonus += effect.n;
     else drawCards(ctx, effect.n);
   },
   energy(ctx, effect) {
-    if (ctx.phaseStep === 'turnStart') ctx.state.energyBonus += effect.n;
+    if (banksForNextTurn(ctx)) ctx.state.energyBonus += effect.n;
     else ctx.state.energy += effect.n;
-    emit(ctx, { type: 'energy', amount: effect.n });
+    emit(ctx, { type: 'energy', amount: effect.n, banked: banksForNextTurn(ctx) });
   },
   turnTide(ctx) {
     const tide = flipTide(ctx.state);
@@ -172,16 +202,39 @@ const HANDLERS = {
     burnCard(ctx, uid);
     ctx.queue.unshift(...(effect.then ?? []).map((then) => ({ ...then, source: effect.source, chosen: effect.chosen })));
   },
-  recover(ctx) {
-    const { state } = ctx;
-    const uid = state.zones.discard.at(-1);
-    if (!uid || state.zones.hand.length >= HAND_LIMIT) {
-      emit(ctx, { type: 'fizzle', op: 'recover', reason: uid ? 'hand full' : 'discard empty' });
+  burnPile(ctx, effect) {
+    const pile = ctx.state.zones[effect.from];
+    const burnt = pile.slice(-(effect.n ?? 1)).reverse();
+    if (burnt.length === 0) {
+      emit(ctx, { type: 'fizzle', op: 'burnPile', reason: `${effect.from} empty` });
       return;
     }
-    state.zones.discard.pop();
-    state.zones.hand.push(uid);
-    emit(ctx, { type: 'recover', uid });
+    for (const uid of burnt) burnCard(ctx, uid);
+    ctx.queue.unshift(...(effect.then ?? []).map((then) => ({ ...then, source: effect.source, chosen: effect.chosen })));
+  },
+  burnHand(ctx, effect) {
+    const { state } = ctx;
+    const burnt = state.zones.hand.filter((uid) => uid !== state.moored);
+    for (const uid of burnt) burnCard(ctx, uid);
+    const follow = [];
+    for (let index = 0; index < burnt.length; index += 1) follow.push(...(effect.perCard ?? []));
+    ctx.queue.unshift(...follow.map((then) => ({ ...then, source: effect.source })));
+  },
+  burnSelf(ctx, effect) {
+    if (effect.cardUid && ctx.state.zones.hand.includes(effect.cardUid)) burnCard(ctx, effect.cardUid);
+  },
+  recover(ctx, effect) {
+    const { state } = ctx;
+    for (let index = 0; index < (effect.n ?? 1); index += 1) {
+      const uid = state.zones.discard.at(-1);
+      if (!uid || state.zones.hand.length >= HAND_LIMIT) {
+        emit(ctx, { type: 'fizzle', op: 'recover', reason: uid ? 'hand full' : 'discard empty' });
+        return;
+      }
+      state.zones.discard.pop();
+      state.zones.hand.push(uid);
+      emit(ctx, { type: 'recover', uid });
+    }
   },
   create(ctx, effect) {
     const { state } = ctx;
@@ -206,6 +259,11 @@ const HANDLERS = {
     }
   },
 };
+
+/** Draw and energy gained at turn start or during the enemy phase wait for the player's next turn. */
+function banksForNextTurn(ctx) {
+  return ctx.phaseStep === 'turnStart' || ctx.state.phase === 'enemy';
+}
 
 /** Draw `count` cards: reshuffle the discard when the draw pile empties; past the hand limit cards go to discard. */
 export function drawCards(ctx, count) {

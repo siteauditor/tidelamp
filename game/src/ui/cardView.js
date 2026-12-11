@@ -12,6 +12,9 @@ const ART_SUBJECTS = {
   oar: 'oar', shell: 'shell', bell: 'bell', wave: 'swell', spiral: 'spiral', moon: 'tideLow', flare: 'flame',
   crown: 'crown', flame: 'flame', barnacle: 'barnacled', beacon: 'beacon', drop: 'drop', hook: 'gaff', lamp: 'lantern',
   net: 'net', pool: 'pool', pump: 'pump', steam: 'steam', storm: 'storm', whip: 'whip', spark: 'kindle',
+  plank: 'plank', oil: 'flask', silt: 'silt', scar: 'scar', crest: 'swell', eddy: 'spiral', wall: 'wall', chest: 'treasure',
+  jar: 'saltCellar', rust: 'rusted', marsh: 'marsh', anchor: 'anchor', lantern: 'lantern',
+  pearl: 'pearls', kelp: 'marsh', stone: 'tideTable', hull: 'treasure', gull: 'feather',
 };
 
 /** Extra glyphs used only as card art subjects (24px grid, same family). */

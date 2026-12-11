@@ -1,7 +1,7 @@
 // Test fixtures: build a combat in an exact situation (hand, piles, enemies, tide, energy, statuses) without
 // going through random draws, then drive it with the same dispatcher the game uses.
 
-import { addCardInstance, createCombat } from '../../game/src/combat/combatState.js';
+import { addCardInstance, createCombat, registerPower } from '../../game/src/combat/combatState.js';
 import { chooseIntent } from '../../game/src/combat/enemyIntents.js';
 import { dispatchCombat } from '../../game/src/combat/turnFlow.js';
 import { createStreams } from '../../game/src/core/seededRandom.js';
@@ -45,8 +45,7 @@ export function setupCombat(options = {}) {
     const { id, up } = spec(entry);
     const uid = addCardInstance(state, id, up, false);
     state.zones.powers.push(uid);
-    state.powers.push({ uid, id, up });
-    if (id === 'kingTide') state.bothTides = true;
+    registerPower(state, uid);
   }
   state.enemies.forEach((enemy, index) => {
     if (enemyHp[index] !== undefined) {

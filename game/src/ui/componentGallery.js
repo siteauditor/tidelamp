@@ -4,6 +4,7 @@
 // keepsake tokens, a tooltip and the icon family.
 
 import { getCardDef } from '../data/cardLibrary.js';
+import { KEEPSAKE_IDS } from '../data/keepsakes.js';
 import { STATUS_IDS } from '../data/statusRules.js';
 import { createCardElement } from './cardView.js';
 import { intentFlagMarkup } from './intentFlag.js';
@@ -64,7 +65,7 @@ export function renderComponentGallery(stage) {
   chips.className = 'gallery-row chips';
   const statuses = Object.fromEntries(STATUS_IDS.map((id, index) => [id, index + 1]));
   chips.innerHTML = '<div class="status-row"></div>'
-    + `<div class="keepsake-row">${['tinLantern', 'tideTable', 'saltCellar', 'emberBox', 'corkFloat'].map((id) => keepsakeTokenMarkup(id)).join('')}</div>`
+    + `<div class="keepsake-row">${KEEPSAKE_IDS.map((id) => keepsakeTokenMarkup(id)).join('')}</div>`
     + `<div class="glyph-row">${GLYPH_NAMES.map((name) => icon(name)).join('')}</div>`;
   sheet.appendChild(chips);
   const row = chips.querySelector('.status-row');

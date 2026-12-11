@@ -1,16 +1,12 @@
-// The top bar: the keeper's ledger (HP, brass, keepsake tokens), the route strip of rooms ahead to the boss
+// The top bar: the keeper's ledger (HP, pearls, keepsake tokens), the route strip of rooms ahead to the boss
 // with act and floor, and the tabs for deck, chart, log and pause with their keys.
 
 import { getKeepsakeDef } from '../data/keepsakes.js';
 import { ROOM_GLYPHS, icon } from './inkIcons.js';
 
-const KEEPSAKE_GLYPHS = {
-  tinLantern: 'lantern', tideTable: 'tideTable', saltCellar: 'saltCellar', emberBox: 'emberBox', corkFloat: 'cork',
-};
-
 /** The glyph a keepsake token is stamped with. */
 export function keepsakeGlyph(id) {
-  return KEEPSAKE_GLYPHS[id] ?? getKeepsakeDef(id).glyph ?? 'brass';
+  return getKeepsakeDef(id).glyph;
 }
 
 /** A keepsake token; `spent` greys a used once-per-run keepsake, `count` shows a counter. */
@@ -21,7 +17,7 @@ export function keepsakeTokenMarkup(id, spent = false, count = null) {
 }
 
 /**
- * Markup for the top bar. `run` gives hp, maxHp, brass, keepsakes, usedOnce, act and floor; `route` the room
+ * Markup for the top bar. `run` gives hp, maxHp, pearls, keepsakes, usedOnce, act and floor; `route` the room
  * types from here to the boss (the first is where the keeper stands).
  */
 export function topBarMarkup(run, route, options = {}) {
@@ -34,7 +30,7 @@ export function topBarMarkup(run, route, options = {}) {
   const tabs = (options.tabs ?? ['deck', 'chart', 'log', 'pause']).map((tab) => TAB_MARKUP[tab](run)).join('');
   return '<div class="top-bar">'
     + `<div class="ledger paper inked"><span class="stat hp" data-tip="hp">${icon('heart')}<span>${run.hp}/${run.maxHp}</span></span>`
-    + `<span class="stat brass" data-tip="brass">${icon('brass')}<span>${run.brass}</span></span>`
+    + `<span class="stat pearls" data-tip="pearls">${icon('pearls')}<span>${run.pearls}</span></span>`
     + `<span class="keepsake-row">${keepsakes}</span></div>`
     + `<div class="route-strip"><span class="where label">Act ${run.act} · Floor ${run.floor}</span>${stops}</div>`
     + `<div class="top-tabs">${tabs}</div></div>`;

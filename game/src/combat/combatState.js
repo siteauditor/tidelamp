@@ -63,6 +63,7 @@ export function createCombat({ deck, keepsakes = [], hp, maxHp, maxEnergy = 3, e
     nextUid: 0,
     zones: { draw: [], hand: [], discard: [], exhaust: [], resolving: [], powers: [] },
     powers: [],
+    passives: {},
     moored: null,
     moorUsed: false,
     keepsakes: [...keepsakes],
@@ -89,6 +90,15 @@ export function addCardInstance(state, id, up = false, temp = true) {
   const uid = `c${state.nextUid}`;
   state.cards[uid] = { uid, id, up: Boolean(up), temp };
   return uid;
+}
+
+/** Put a played power into play: it joins the power list in play order and switches on any standing rule. */
+export function registerPower(state, uid) {
+  const card = state.cards[uid];
+  const def = getCardDef(card.id, card.up);
+  state.powers.push({ uid, id: card.id, up: card.up });
+  if (def.power?.always === 'bothTides') state.bothTides = true;
+  for (const [key, value] of Object.entries(def.power?.passive ?? {})) state.passives[key] = (state.passives[key] ?? 0) + value;
 }
 
 /** The (possibly upgraded) definition of a card instance. */

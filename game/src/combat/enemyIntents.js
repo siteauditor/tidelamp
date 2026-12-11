@@ -60,7 +60,7 @@ export function currentMove(enemy) {
 export function intentEffects(enemy) {
   const move = currentMove(enemy);
   const effects = [];
-  if (move.dmg) effects.push({ op: 'attack', n: move.dmg, hits: move.hits ?? 1, to: 'player' });
+  if (move.dmg) effects.push({ op: 'attack', n: move.dmg, hits: move.hits ?? 1, to: 'player', pierce: Boolean(move.pierce) });
   for (const effect of move.fx ?? []) effects.push(effect);
   return effects.map((effect) => ({ ...effect, source: enemy.uid }));
 }
@@ -76,12 +76,15 @@ export function intentKinds(move) {
  */
 export function previewIntent(state, enemy) {
   const move = currentMove(enemy);
-  const preview = { move: enemy.intent.move, kinds: intentKinds(move), damage: null, hits: 1, hpLoss: 0, guard: 0, note: null, next: null };
+  const preview = {
+    move: enemy.intent.move, kinds: intentKinds(move), damage: null, hits: 1, hpLoss: 0, guard: 0, note: null, next: null, pierce: Boolean(move.pierce),
+  };
   preview.guard = (move.fx ?? []).filter((effect) => effect.op === 'guard').reduce((sum, effect) => sum + (effect.n ?? 0), 0);
   if (move.dmg) {
     preview.damage = attackHit(move.dmg, enemy, state.player, state.tide);
     preview.hits = move.hits ?? 1;
-    preview.hpLoss = previewHpLoss(state.player, preview.damage, preview.hits);
+    preview.hpLoss = previewHpLoss(state.player, preview.damage, preview.hits, preview.pierce);
+    if (preview.pierce) preview.note = 'ignores Guard';
   }
   if (preview.kinds.includes('summon')) {
     const room = BOARD_LIMIT - livingEnemies(state).length;
@@ -89,7 +92,9 @@ export function previewIntent(state, enemy) {
   }
   if (move.next) {
     const nextMove = activeMoves(enemy)[move.next];
-    preview.next = { move: move.next, damage: attackHit(nextMove.dmg, enemy, state.player, forecastTide(state)), hits: nextMove.hits ?? 1 };
+    preview.next = {
+      move: move.next, damage: attackHit(nextMove.dmg, enemy, state.player, forecastTide(state)), hits: nextMove.hits ?? 1, pierce: Boolean(nextMove.pierce),
+    };
   }
   return preview;
 }
