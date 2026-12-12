@@ -80,20 +80,21 @@ function frame(layer, now) {
   for (const mote of layer.trails) if (now >= mote.born) drawMote(layer, mote, (now - mote.born) / (TRAIL_LIFE * speed));
   layer.particles = stepParticles(layer.particles, 16 / speed);
   drawParticles(context, layer.particles);
-  const life = NUMBER_LIFE * speed;
-  layer.numbers = layer.numbers.filter((number) => now - number.born < life);
-  for (const number of layer.numbers) drawNumber(layer, number, (now - number.born) / life);
+  layer.numbers = layer.numbers.filter((number) => now - number.born < NUMBER_LIFE * speed);
+  for (const number of layer.numbers) drawNumber(layer, number, (now - number.born) / speed);
   const busy = layer.numbers.length + layer.splashes.length + layer.slashes.length + layer.trails.length + layer.particles.length;
   if (busy > 0) requestAnimationFrame(layer.tick);
   else layer.running = false;
 }
 
-function drawNumber(layer, number, t) {
+/** A number `age` ms old (at normal speed): pops in to 1.3 over 120 ms, settles, holds at full strength while it
+ * drifts up, and fades over its last 260 ms. */
+function drawNumber(layer, number, age) {
   const { context } = layer;
-  // Pop in to 1.3, settle back to 1, then rise and fade.
-  const pop = t < 0.16 ? 0.5 + (t / 0.16) * 0.8 : t < 0.3 ? 1.3 - ((t - 0.16) / 0.14) * 0.3 : 1;
+  const pop = age < 120 ? 0.5 + (age / 120) * 0.8 : age < 230 ? 1.3 - ((age - 120) / 110) * 0.3 : 1;
+  const t = Math.min(1, age / NUMBER_LIFE);
   const rise = 48 * (1 - (1 - t) * (1 - t));
-  const alpha = t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;
+  const alpha = age > NUMBER_LIFE - NUMBER_FADE ? Math.max(0, (NUMBER_LIFE - age) / NUMBER_FADE) : 1;
   context.save();
   context.globalAlpha = alpha;
   context.translate(number.x, number.y - rise);
@@ -116,10 +117,11 @@ function drawNumber(layer, number, t) {
 /** An ink splash: a seeded star of blobs in the spot colour, thrown open fast and then fading. */
 function drawSplash(layer, splash, t) {
   const { context } = layer;
-  const grow = Math.min(1, t / 0.25);
+  const grow = Math.min(1, (t * SPLASH_LIFE) / 130);
   const scale = (splash.small ? 0.55 : 1) * (0.4 + 0.75 * (1 - (1 - grow) * (1 - grow)));
   context.save();
-  context.globalAlpha = t < 0.4 ? 0.85 : 0.85 * (1 - (t - 0.4) / 0.6);
+  // Thrown open in the first quarter, then it stays as a stain and soaks away.
+  context.globalAlpha = t < 0.5 ? 0.85 : 0.85 * (1 - (t - 0.5) / 0.5);
   context.translate(splash.x, splash.y);
   context.rotate((splash.seed % 12) * 0.5);
   context.scale(scale, scale);
@@ -193,8 +195,9 @@ export function stageCentre(stage, element, offsetY = 0) {
 }
 
 /** How long each mark stays up (ms), the motes in a trail, and the spot colour token behind each kind. */
-const NUMBER_LIFE = 760;
-const SPLASH_LIFE = 520;
+const NUMBER_LIFE = 1400;
+const NUMBER_FADE = 300;
+const SPLASH_LIFE = 1400;
 const SLASH_LIFE = 300;
 const TRAIL_LIFE = 420;
 const TRAIL_MOTES = 14;

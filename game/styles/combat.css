@@ -416,19 +416,19 @@
 .urn .u-band { stroke: var(--murk-light); stroke-width: 3; }
 .pile .count {
   position: absolute;
-  right: 6px;
-  top: 48px;
-  min-width: 28px;
-  height: 24px;
-  padding: 0 6px;
+  right: 2px;
+  top: 44px;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 7px;
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: var(--size-15);
+  font-size: var(--size-18);
   color: var(--paper);
   background: var(--ink);
   border: 1.5px solid var(--paper-dim);
-  border-radius: 12px;
+  border-radius: 15px;
 }
 .pile .label { position: absolute; left: 0; right: 0; top: 76px; text-align: center; color: var(--paper-dim); }
 .pile:hover .backs, .pile:hover .urn { transform: translateY(-3px); transition: transform var(--t-hover) var(--ease-move); }

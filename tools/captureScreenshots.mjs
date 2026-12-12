@@ -6,7 +6,7 @@
 // Starts its own static server on a free port and its own throwaway Chrome profile.
 
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -114,18 +114,36 @@ export class PageDriver {
     return box;
   }
 
+  /**
+   * Save the page as it is now. The frame is grabbed once, losslessly; a JPEG is then encoded from that same frame
+   * at falling quality until it fits, so a number or a splash in the air is never lost to a second, later grab.
+   */
   async shoot(file) {
-    let quality = 90;
-    for (;;) {
-      const format = file.endsWith('.png') ? 'png' : 'jpeg';
-      const { data } = await this.send('Page.captureScreenshot', { format, quality: format === 'jpeg' ? quality : undefined, clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT, scale: 1 } });
+    const { data } = await this.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT, scale: 1 } });
+    if (file.endsWith('.png')) {
       const bytes = Buffer.from(data, 'base64');
-      if (format === 'png' || bytes.length <= MAX_BYTES || quality <= 40) {
-        await writeFile(file, bytes);
-        return { bytes: bytes.length, quality };
-      }
-      quality -= 5;
+      await writeFile(file, bytes);
+      return { bytes: bytes.length, quality: null };
     }
+    const encoded = await this.evaluate(`(async () => {
+      const png = Uint8Array.from(atob(${JSON.stringify(data)}), (char) => char.charCodeAt(0));
+      const frame = await createImageBitmap(new Blob([png], { type: 'image/png' }));
+      const canvas = new OffscreenCanvas(frame.width, frame.height);
+      canvas.getContext('2d').drawImage(frame, 0, 0);
+      let quality = 90;
+      let blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: quality / 100 });
+      while (blob.size > ${MAX_BYTES} && quality > 40) {
+        quality -= 5;
+        blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: quality / 100 });
+      }
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let text = '';
+      for (let start = 0; start < bytes.length; start += 0x8000) text += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
+      return { base64: btoa(text), quality };
+    })()`);
+    const bytes = Buffer.from(encoded.base64, 'base64');
+    await writeFile(file, bytes);
+    return { bytes: bytes.length, quality: encoded.quality };
   }
 }
 
@@ -195,6 +213,7 @@ async function main() {
     } else {
       const only = option('--only');
       const extra = option('--query');
+      await mkdir(join(ROOT, option('--dir') ?? 'screenshots'), { recursive: true });
       for (const scene of scenes) {
         if (only && !scene.file.startsWith(only)) continue;
         await driver.open(`${base}${scene.url}${extra ? `${scene.url.includes('?') ? '&' : '?'}${extra}` : ''}`);

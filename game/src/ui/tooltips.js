@@ -21,6 +21,9 @@ export function installTooltips(app) {
     clearTimeout(timer);
     hideTip(app);
     if (!element) return;
+    // While a card is raised and aiming, the other cards in hand keep their keyword slips to themselves.
+    const handCard = element.closest('.hand .card');
+    if (handCard && !handCard.classList.contains('is-selected') && app.stage.querySelector('.hand .card.is-selected')) return;
     timer = setTimeout(() => {
       const html = tipFor(app, element);
       if (html) showTip(app, element, html);
