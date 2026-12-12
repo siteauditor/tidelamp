@@ -43,6 +43,17 @@
 .title-screen .hero { position: absolute; left: 696px; top: 232px; width: 480px; }
 .title-screen .hero .figure { width: 480px; height: 384px; }
 .title-screen .seed-line { position: absolute; left: 104px; bottom: 24px; color: var(--paper-dim); }
+/* Over the live sea: the logo and three tabs sit on a scrim that darkens the left of the view; the 3D keeper
+   replaces the paper one, and the logo's lamp gives off a little light */
+#stage.has-sea .title-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--scrim) 0%, var(--scrim-mid) 38%, var(--scrim-clear) 62%);
+}
+#stage.has-sea .title-screen .hero { display: none; }
+#stage.has-sea .title-screen .logo { text-shadow: 0 4px 24px var(--table-deep); }
+#stage.has-sea .title-screen .logo span { text-shadow: 0 0 32px var(--lantern-light), 0 4px 24px var(--table-deep); }
 
 /* Card reward and other choice screens */
 .choice-screen .choices {
@@ -52,9 +63,13 @@
   top: 200px;
   display: flex;
   justify-content: center;
-  gap: 48px;
+  gap: 32px;
 }
 .choice-screen .choice { position: relative; cursor: pointer; transition: transform var(--t-hover) var(--ease-move); }
+/* Three cards fanned over the water: the outer two tilt out and sit a little lower */
+.choice-screen .choice:nth-child(1):not(:only-child) { rotate: -6deg; translate: 0 20px; }
+.choice-screen .choice:nth-child(3) { rotate: 6deg; translate: 0 20px; }
+.choice-screen .choice:nth-child(2):last-child { rotate: 4deg; translate: 0 10px; }
 .choice-screen .choice:hover, .choice-screen .choice.is-focus { transform: translateY(-16px); }
 .choice-screen .choice.is-focus .card { outline: 2px dashed var(--amber); outline-offset: 6px; }
 .choice-screen .choice .card { transform: scale(1.25); transform-origin: 50% 0; }
@@ -219,50 +234,130 @@
 /* Deck viewer and pile viewer */
 .deck-viewer { position: absolute; inset: 0; z-index: 75; background: var(--veil-deep); animation: screen-in var(--t-screen) var(--ease-move); }
 .deck-viewer .screen-title, .deck-viewer .screen-sub { left: 0; right: 0; text-align: center; }
+/* A centred grid of cards at 0.85 scale (163 x 224), grouped by type under headings; it scrolls when the deck
+   outgrows the sheet, with the edges fading so a cut-off row reads as "more below". */
 .deck-viewer .grid {
   position: absolute;
   left: 24px;
   right: 24px;
-  top: 116px;
-  bottom: 8px;
-  padding-top: 12px;
+  top: 112px;
+  bottom: 0;
+  padding: 16px 8px 32px;
   align-content: start;
   display: grid;
-  grid-template-columns: repeat(8, 144px);
-  grid-auto-rows: 208px;
-  gap: 16px 12px;
+  grid-template-columns: repeat(6, 164px);
+  grid-auto-rows: auto;
+  gap: 20px 24px;
   justify-content: center;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-dim) transparent;
+  -webkit-mask: linear-gradient(to bottom, transparent 0, black 16px, black calc(100% - 40px), transparent 100%);
+  mask: linear-gradient(to bottom, transparent 0, black 16px, black calc(100% - 40px), transparent 100%);
 }
-.deck-viewer .grid .cell { position: relative; width: 144px; height: 198px; }
-.deck-viewer .grid .card { transform: scale(0.75); transform-origin: 0 0; }
-.deck-viewer .grid.is-dense { grid-template-columns: repeat(10, 111px); grid-auto-rows: 156px; gap: 8px; }
-.deck-viewer .grid.is-dense .cell { width: 111px; height: 153px; }
-.deck-viewer .grid.is-dense .card { transform: scale(0.58); }
-.deck-viewer .grid.is-denser { grid-template-columns: repeat(13, 88px); grid-auto-rows: 124px; gap: 8px; }
-.deck-viewer .grid.is-denser .cell { width: 88px; height: 122px; }
-.deck-viewer .grid.is-denser .card { transform: scale(0.46); }
+.deck-viewer .grid .cell { position: relative; width: 164px; height: 225px; }
+.deck-viewer .grid .card { transform: scale(0.85); transform-origin: 0 0; }
+.deck-viewer .grid .cell.is-stack::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: -5px;
+  width: 163px;
+  height: 224px;
+  border-radius: 7px;
+  background: var(--paper-shade);
+  box-shadow: inset 0 0 0 1.5px var(--ink), var(--cast-shadow);
+  transform: rotate(2.5deg);
+}
+.deck-viewer .grid .type-heading {
+  grid-column: 1 / -1;
+  margin: 8px 0 -8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--size-24);
+  line-height: 28px;
+  color: var(--paper);
+}
+.deck-viewer .grid .type-heading::after { content: ''; flex: 1; height: 1px; background: var(--paper-faint); }
+.deck-viewer .grid .type-heading::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--type-dot, var(--coral)); }
+.deck-viewer .grid .type-heading.skill { --type-dot: var(--teal); }
+.deck-viewer .grid .type-heading.power { --type-dot: var(--amber); }
+.deck-viewer .grid .type-heading.junk { --type-dot: var(--murk-light); }
+.deck-viewer .grid .type-heading .count { font-family: var(--font-text); font-weight: 700; font-size: var(--size-15); color: var(--paper-dim); }
 .deck-viewer .grid .copies {
   position: absolute;
-  right: -4px;
-  top: -8px;
+  right: -6px;
+  top: -10px;
   z-index: 2;
-  height: 24px;
-  padding: 0 6px;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
   font-weight: 700;
-  color: var(--paper);
-  background: var(--ink);
-  border-radius: var(--corner);
+  font-size: var(--size-15);
+  color: var(--ink);
+  background: var(--amber);
+  border-radius: 13px;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 .deck-viewer .close { position: absolute; right: 24px; top: 24px; }
 
 /* Summary */
-.summary-screen .sheet { --edge: var(--edge-sheet); position: absolute; left: 240px; top: 136px; width: 800px; padding: 32px 40px; }
-.summary-screen .sheet h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 400; font-size: var(--size-48); line-height: 56px; }
-.summary-screen .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
-.summary-screen .stats div { display: flex; flex-direction: column; }
-.summary-screen .stats b { font-size: var(--size-32); line-height: 40px; }
-.summary-screen .actions { display: flex; gap: 16px; }
+/* The summary: a page from the ship's log, ruled with a red margin line, laid over the sea. The run's numbers
+   are entered as ledger lines, then the keepsakes and a thumbnail of every card that crossed. */
+.summary-screen::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, var(--scrim-mid), var(--scrim)); }
+.summary-screen .log-sheet {
+  position: absolute;
+  left: 216px;
+  top: 80px;
+  width: 848px;
+  padding: 24px 40px 24px 72px;
+  color: var(--ink);
+  border-radius: 4px;
+  background-color: var(--paper);
+  background-image: var(--grain),
+    linear-gradient(to right, transparent 55px, var(--margin-rule) 55px, var(--margin-rule) 57px, transparent 57px),
+    repeating-linear-gradient(to bottom, transparent 0 27px, var(--ruled-line) 27px 28px),
+    linear-gradient(172deg, var(--paper-lit), var(--paper) 50%, var(--paper-shade));
+  box-shadow: var(--cast-shadow-lift);
+}
+.summary-screen .log-sheet > .label { color: var(--coral-ink); }
+.summary-screen .log-sheet.won > .label { color: var(--teal-ink); }
+.summary-screen .sheet h2 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 400; font-size: var(--size-48); line-height: 56px; }
+.summary-screen .sheet > p { margin: 0; font-size: var(--size-18); line-height: 28px; }
+.summary-screen .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin: 12px 0 8px; }
+.summary-screen .stats div { display: flex; align-items: baseline; gap: 8px; height: 28px; }
+.summary-screen .stats dt { font-size: var(--size-15); font-weight: 600; color: var(--ink-soft); }
+.summary-screen .stats div::after { content: ''; order: 1; flex: 1; border-bottom: 2px dotted var(--ink-hairline); }
+.summary-screen .stats dd { order: 2; margin: 0; font-family: var(--font-display); font-size: var(--size-24); line-height: 28px; }
+.summary-screen .summary-keepsakes { margin: 8px 0 0; min-height: 0; }
+.summary-screen .deck-heading { margin: 12px 0 8px; font-family: var(--font-display); font-weight: 400; font-size: var(--size-24); line-height: 28px; }
+.summary-screen .thumbs { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+.summary-screen .thumb { position: relative; width: 58px; height: 80px; }
+.summary-screen .thumb .card { transform: scale(0.3); transform-origin: 0 0; box-shadow: 0 6px 14px rgba(3, 8, 12, 0.45); }
+.summary-screen .thumb .copies {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  z-index: 2;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: var(--size-13);
+  color: var(--ink);
+  background: var(--amber);
+  border-radius: 9px;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.summary-screen .actions { display: flex; gap: 16px; margin-top: 20px; }
 
 /* Pause and settings */
 .settings-list { display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; align-items: center; margin-bottom: 24px; font-size: var(--size-18); }
@@ -301,6 +396,10 @@
 .boss-intro { display: flex; place-items: initial; align-items: center; gap: 40px; padding: 0 80px; background: var(--veil-deep); cursor: pointer; }
 .boss-intro .boss-figure { width: 600px; height: 480px; flex: none; animation: boss-rise calc(700ms * var(--speed)) var(--ease-move); }
 .boss-intro .boss-figure .figure { width: 100%; height: 100%; display: block; }
+/* On the sea the 3D boss rises in the left of the view; the paper cut-out keeps its place but is not drawn */
+#stage.has-sea .boss-intro { flex-direction: row-reverse; justify-content: flex-end; background: linear-gradient(to left, var(--scrim-clear) 0%, var(--scrim-clear) 36%, var(--scrim) 60%, var(--veil-deep) 100%); }
+#stage.has-sea .boss-intro .boss-figure { visibility: hidden; width: 520px; }
+#stage.has-sea.is-boss-intro .screen.combat { opacity: 0; transition: opacity var(--t-screen) linear; }
 .boss-intro .boss-words { width: 480px; color: var(--paper); animation: screen-in calc(500ms * var(--speed)) var(--ease-move) both; animation-delay: calc(200ms * var(--speed)); }
 .boss-intro .label { color: var(--coral); text-transform: uppercase; }
 .boss-intro h2 { margin: 8px 0 0; font-family: var(--font-display); font-weight: 400; font-size: var(--size-48); line-height: 56px; }

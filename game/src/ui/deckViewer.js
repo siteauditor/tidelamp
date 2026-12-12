@@ -1,6 +1,7 @@
-// The deck viewer: the run's deck (or one combat pile) laid out as cards, identical cards stacked with a count.
+// The deck viewer: the run's deck (or one combat pile) as a centred grid of cards at 0.85 scale, grouped by
+// type under small headings, identical cards stacked with a count; it scrolls when the deck outgrows it.
 // In pick mode a click or a number picks a card: to upgrade (rest site, events; hovering shows the upgraded
-// face) or to remove (the market's cutter, events). An event's pick cannot be put off: its price is paid.
+// face) or to remove (the market's cutter, events), in name order. An event's pick cannot be put off.
 
 import { canUpgrade, getCardDef } from '../data/cardLibrary.js';
 import { createCardElement, updateCardElement } from './cardView.js';
@@ -31,6 +32,8 @@ export function openDeckViewer(app, options = {}) {
     else groups.push({ ...entry, count: 1 });
   }
   groups.sort((a, b) => (options.pile === 'draw' || !options.pile ? a.id.localeCompare(b.id) : 0));
+  // Just looking: group by type (stable, so each type keeps the order above). Picking keeps name order.
+  if (!picking) groups.sort((a, b) => TYPE_ORDER.indexOf(getCardDef(a.id).type) - TYPE_ORDER.indexOf(getCardDef(b.id).type));
   const overlay = document.createElement('div');
   overlay.className = 'deck-viewer';
   const title = picking ? PICK_TITLES[options.pick] : PILE_TITLES[options.pile ?? 'deck'];
@@ -38,12 +41,17 @@ export function openDeckViewer(app, options = {}) {
     + (locked ? '' : `<button class="tab close" data-close>${icon('pause')}${picking ? 'Not now' : 'Close'}<span class="key">Esc</span></button>`)
     + '<div class="grid"></div>';
   const grid = overlay.querySelector('.grid');
-  // Every card stays on the sheet: past 24 cells the grid tightens to 10 columns, past 40 to 13.
-  const columns = groups.length > 40 ? 13 : groups.length > 24 ? 10 : 8;
-  if (columns > 8) grid.classList.add(columns === 13 ? 'is-denser' : 'is-dense');
+  const columns = COLUMNS;
+  let heading = null;
   groups.forEach((group, position) => {
+    const type = getCardDef(group.id).type;
+    if (!picking && type !== heading) {
+      heading = type;
+      const copies = groups.filter((other) => getCardDef(other.id).type === type).reduce((sum, other) => sum + other.count, 0);
+      grid.insertAdjacentHTML('beforeend', `<h3 class="type-heading ${type}"><span>${TYPE_WORDS[type]}</span><span class="count">${copies}</span></h3>`);
+    }
     const cell = document.createElement('div');
-    cell.className = 'cell';
+    cell.className = `cell${group.count > 1 ? ' is-stack' : ''}`;
     cell.dataset.position = String(position);
     const card = createCardElement(getCardDef(group.id, group.up));
     card.classList.add('static');
@@ -90,6 +98,7 @@ export function openDeckViewer(app, options = {}) {
       if (step) {
         focus = Math.max(0, Math.min(groups.length - 1, focus + step));
         grid.querySelectorAll('.cell').forEach((cell, position) => cell.classList.toggle('is-focus', position === focus));
+        grid.querySelector('.cell.is-focus')?.scrollIntoView({ block: 'nearest' });
         return true;
       }
       if ((key === 'Enter' || key === ' ') && focus >= 0) { pick(focus); return true; }
@@ -105,3 +114,8 @@ const PICK_TITLES = {
   remove: 'Choose a card to remove from your deck',
 };
 const PILE_TITLES = { deck: 'Your deck', draw: 'Draw pile (shown sorted)', discard: 'Discard pile', exhaust: 'Ash' };
+/** Cells per row at 0.85 scale. */
+const COLUMNS = 6;
+/** Types in the order they are grouped, and their headings. */
+const TYPE_ORDER = ['attack', 'skill', 'power', 'junk'];
+const TYPE_WORDS = { attack: 'Attacks', skill: 'Skills', power: 'Powers', junk: 'Flotsam' };

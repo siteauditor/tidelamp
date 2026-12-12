@@ -32,9 +32,10 @@ function openBossIntro(app, def) {
     + '<button class="tab accent big" data-do="face"><span>Row in</span><span class="key">Enter</span></button>'
     + '</div>';
   app.stage.appendChild(veil);
+  app.stage.classList.add('is-boss-intro');
   app.sound('tide');
   app.sea.setCamera('bossIntro');
-  const close = () => { veil.remove(); app.overlay = null; app.sea.setCamera('combat'); };
+  const close = () => { veil.remove(); app.overlay = null; app.stage.classList.remove('is-boss-intro'); app.sea.setCamera('combat'); };
   veil.addEventListener('click', close);
   app.overlay = { close, onKey: (key) => { if (key === 'Enter' || key === ' ' || key === 'Escape') close(); return true; } };
 }

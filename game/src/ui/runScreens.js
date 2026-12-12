@@ -71,7 +71,7 @@ export function mountSpoils(app) {
     const card = createCardElement(getCardDef(id));
     card.classList.add('static');
     slot.appendChild(card);
-    slot.insertAdjacentHTML('beforeend', `<span class="key-label label"><span class="tab-key">${index + 1}</span> to take</span>`);
+    slot.insertAdjacentHTML('beforeend', `<span class="key-label label">Take it · ${index + 1}</span>`);
     choices.appendChild(slot);
   });
   let focus = -1;
@@ -154,17 +154,37 @@ export function mountSummary(app) {
   const run = app.run;
   const won = run.phase === 'victory';
   const stats = run.stats;
-  const root = screen(app, 'summary-screen', `<div class="sheet paper inked"><span class="label">${won ? 'The Far Beacon burns again' : 'The lantern went out'}</span>`
+  const root = screen(app, 'summary-screen', `<div class="sheet log-sheet ${won ? 'won' : 'lost'}"><span class="label">${won ? 'The Far Beacon burns again' : 'The lantern went out'}</span>`
     + `<h2>${won ? 'Victory' : `Lost in act ${run.act}, floor ${run.floor}`}</h2>`
     + `<p>${won ? 'The Undertow sank back into the Deep, and the Far Beacon is lit for the first time in a hundred years.' : 'The Murk closes over the boat. Another keeper will take up the lamp.'}</p>`
+    + '<dl class="stats">'
+    + `<div><dt>Islands</dt><dd>${stats.floors}</dd></div><div><dt>Fights won</dt><dd>${stats.fights}</dd></div>`
+    + `<div><dt>Damage dealt</dt><dd>${stats.damageDealt}</dd></div><div><dt>Cards played</dt><dd>${stats.cardsPlayed}</dd></div>`
+    + `<div><dt>Turns</dt><dd>${stats.turns}</dd></div><div><dt>Keepsakes</dt><dd>${run.keepsakes.length}</dd></div>`
+    + `<div><dt>Cards in deck</dt><dd>${run.deck.length}</dd></div><div><dt>Seed</dt><dd>${run.seedLabel}</dd></div></dl>`
     + `<div class="summary-keepsakes">${run.keepsakes.map((id) => keepsakeTokenMarkup(id, run.usedOnce.includes(id))).join('')}</div>`
-    + '<div class="stats">'
-    + `<div><b>${stats.floors}</b><span class="label">Islands</span></div><div><b>${stats.fights}</b><span class="label">Fights won</span></div>`
-    + `<div><b>${stats.damageDealt}</b><span class="label">Damage dealt</span></div><div><b>${stats.cardsPlayed}</b><span class="label">Cards played</span></div>`
-    + `<div><b>${run.deck.length}</b><span class="label">Cards in deck</span></div><div><b>${run.keepsakes.length}</b><span class="label">Keepsakes</span></div>`
-    + `<div><b>${stats.turns}</b><span class="label">Turns</span></div><div><b>${run.seedLabel}</b><span class="label">Seed</span></div></div>`
+    + '<h3 class="deck-heading">The deck that crossed</h3><div class="thumbs"></div>'
     + '<div class="actions"><button class="tab accent big" data-do="new"><span>New run</span><span class="key">N</span></button>'
     + '<button class="tab big" data-do="title"><span>Title</span><span class="key">T</span></button></div></div>');
+  // Deck thumbnails: one small card per kind, by type then name, with a count for copies.
+  const kinds = [];
+  for (const card of run.deck) {
+    const found = kinds.find((kind) => kind.id === card.id && kind.up === card.up);
+    if (found) found.count += 1;
+    else kinds.push({ ...card, count: 1, def: getCardDef(card.id, card.up) });
+  }
+  const typeOrder = ['attack', 'skill', 'power', 'junk'];
+  kinds.sort((a, b) => typeOrder.indexOf(a.def.type) - typeOrder.indexOf(b.def.type) || a.def.name.localeCompare(b.def.name));
+  const thumbs = root.querySelector('.thumbs');
+  for (const kind of kinds) {
+    const cell = document.createElement('div');
+    cell.className = 'thumb';
+    const card = createCardElement(kind.def);
+    card.classList.add('static');
+    cell.appendChild(card);
+    if (kind.count > 1) cell.insertAdjacentHTML('beforeend', `<span class="copies">×${kind.count}</span>`);
+    thumbs.appendChild(cell);
+  }
   root.addEventListener('click', (event) => {
     const button = event.target.closest('[data-do]');
     if (button?.dataset.do === 'new') app.newRun();
