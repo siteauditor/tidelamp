@@ -11,7 +11,7 @@ import { createCardElement } from './cardView.js';
 import { intentFlagMarkup } from './intentFlag.js';
 import { GLYPH_NAMES, icon } from './inkIcons.js';
 import { figureMarkup, figureSpot } from './enemyArt.js';
-import { powerTokensMarkup, updatePlate, updateStatusRow } from './enemyView.js';
+import { plateMarkup, powerTokensMarkup, updatePlate, updateStatusRow } from './enemyView.js';
 import { tideGaugeMarkup, energyLanternMarkup } from './tideGauge.js';
 import { keepsakeTokenMarkup } from './topBar.js';
 
@@ -103,7 +103,7 @@ export function renderComponentGallery(stage) {
   table.className = 'gallery-row table';
   table.innerHTML = `<div class="g-gauges">${tideGaugeMarkup('high', 'low', 0)}${tideGaugeMarkup('low', 'high', 1)}</div>`
     + `<div class="g-lantern">${energyLanternMarkup(2, 3)}</div>`
-    + `<div class="g-plate"><div class="plate paper inked"><div class="title"><span class="name">Kelp Strangler</span><span class="traits"></span></div><div class="hp-row"><span class="guard-chip">${icon('shell')}<b></b></span><div class="hp-bar"><div class="fill"></div><div class="preview"></div><div class="number"></div></div></div><span class="lethal-tag">${icon('skull')}Lethal</span><div class="status-row"></div></div></div>`
+    + `<div class="g-plate">${plateMarkup('Kelp Strangler')}</div>`
     + `<div class="g-figures">${['wreckCrab', 'gullWraith', 'kelpStrangler', 'brineLeech', 'bellDiver'].map((id) => figureMarkup(id)).join('')}${figureMarkup('keeper', 'amber')}</div>`;
   sheet.appendChild(table);
   updatePlate(table.querySelector('.plate'), { hp: 19, maxHp: 28, guard: 6, statuses: { kindle: 2, brine: 3, soaked: 1, rusted: 0, barnacled: 0, fogbound: 0 } }, ['submerged']);

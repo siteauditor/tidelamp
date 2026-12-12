@@ -31,11 +31,12 @@ export function updateCardElement(element, def, options = {}) {
   if (def.unplayable) costElement.innerHTML = icon('drop');
   const nameElement = element.querySelector('.name');
   nameElement.textContent = def.name.replace(/\+$/, '');
+  nameElement.classList.toggle('is-long', def.name.length > LONG_NAME);
   const typeText = def.type === 'junk' ? CARD_TYPES.junk : `${CARD_TYPES[def.type]} · ${ARCHETYPES[def.arche] ?? ''}`;
   element.querySelector('.type-line .label').textContent = typeText;
   const mark = RARITY_MARKS[def.rarity];
   element.querySelector('.rarity-slot').innerHTML = mark
-    ? `<svg class="rarity" viewBox="0 0 16 16" aria-label="${def.rarity}"><path fill-rule="evenodd" d="${mark}"/></svg>` : '';
+    ? `<svg class="rarity ${def.rarity}" viewBox="0 0 16 16" aria-label="${def.rarity}"><path fill-rule="evenodd" d="${mark}"/></svg>` : '';
   element.querySelector('.rules').innerHTML = rulesMarkup(def, options.numbers, options.tides);
   element.setAttribute('aria-label', `${def.name}, cost ${cost ?? 'none'}, ${typeText}. ${plainRules(def, options.numbers)}`);
 }
@@ -162,6 +163,9 @@ const ART_GLYPHS = {
 };
 
 /** The stamped rarity marks (16px grid): a hollow square, a cut diamond, a star. */
+/** Names longer than this set a size smaller to fit the header band. */
+const LONG_NAME = 13;
+
 const RARITY_MARKS = {
   common: 'M2 2H14V14H2Z M4.5 4.5V11.5H11.5V4.5Z',
   uncommon: 'M8 1L15 8L8 15L1 8Z M8 4.5L4.5 8H8Z',

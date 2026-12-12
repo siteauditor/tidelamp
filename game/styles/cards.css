@@ -1,102 +1,129 @@
-/* The card: a letterpress card. Cost badge top left, name banner, art window in the type's spot colour,
-   type line with a stamped rarity mark, rules text with bold keywords. One accent per card: its type. */
+/* The card: a printed card on warm paper. A header band in the type's colour carries the name in cream; a
+   dark cost seal ringed in amber sits over the top-left corner; the art window has an inner vignette; a type
+   line with a rarity pip and a hairline rule sits over the rules text. The card floats, so it casts a soft
+   shadow rather than the hard print shadow buttons keep. */
 
 .card {
   --edge: var(--edge-card);
   --accent: var(--coral);
+  --band: var(--coral-ink);
   position: absolute;
   left: 0;
   top: 0;
   width: 192px;
   height: 264px;
-  padding: 8px;
   color: var(--ink);
   background-color: var(--paper);
-  background-image: var(--grain);
-  box-shadow: var(--print-shadow);
-  border-radius: var(--corner);
+  background-image: var(--grain), linear-gradient(172deg, var(--paper-lit) 0%, var(--paper) 46%, var(--paper-shade) 100%);
+  box-shadow: var(--cast-shadow);
+  border-radius: 8px;
   font-family: var(--font-text);
   transform-origin: 50% 100%;
   will-change: transform;
   cursor: pointer;
 }
-.card.skill { --accent: var(--teal); }
-.card.power { --accent: var(--amber); }
-.card.junk { --accent: var(--murk); }
+.card.skill { --accent: var(--teal); --band: var(--teal-ink); }
+.card.power { --accent: var(--amber); --band: var(--amber-ink); }
+.card.junk { --accent: var(--murk); --band: var(--murk); }
 
+/* The cost seal: an ink disc ringed in amber, sitting over the corner */
 .card .cost {
   position: absolute;
-  left: 8px;
-  top: 8px;
-  width: 40px;
-  height: 40px;
+  left: -8px;
+  top: -8px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   color: var(--paper);
-  background: var(--ink);
-  border-radius: var(--corner);
+  background: radial-gradient(circle at 36% 30%, var(--ink-lit) 0%, var(--ink) 72%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--amber), 0 4px 8px rgba(3, 8, 12, 0.5);
   font-weight: 700;
   font-size: var(--size-cost);
   line-height: 1;
-  box-shadow: 2px 2px 0 var(--accent);
 }
-.card .cost.up { color: var(--amber); }
 .card .cost.down { color: var(--amber); }
-.card .cost.none { font-size: var(--size-18); letter-spacing: 0.04em; }
+.card .cost.none { background: var(--murk); }
+.card .cost.none .glyph { width: 20px; height: 20px; }
 
+/* The header band */
 .card .name {
   position: absolute;
-  left: 56px;
-  right: 8px;
-  top: 8px;
-  height: 40px;
+  left: 6px;
+  right: 6px;
+  top: 6px;
+  height: 36px;
+  padding: 0 8px 0 40px;
   display: flex;
   align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--paper);
+  background: linear-gradient(to bottom, var(--band-lit, transparent), transparent 60%), var(--band);
+  border-radius: 5px 5px 2px 2px;
+  box-shadow: inset 0 -2px 0 rgba(3, 8, 12, 0.25);
   font-weight: 600;
   font-size: var(--size-card-name);
   line-height: 20px;
   letter-spacing: 0.01em;
 }
+.card .name.is-long { font-size: var(--size-15); }
 .card.upgraded .name::after {
   content: '+';
   margin-left: 2px;
   font-weight: 700;
-  color: var(--teal-ink);
+  color: var(--amber);
 }
 
+/* The art window, with an inner vignette */
 .card .art {
   position: absolute;
   left: 8px;
-  top: 56px;
+  top: 48px;
   width: 176px;
-  height: 96px;
+  height: 100px;
   overflow: hidden;
   background-color: var(--accent);
-  border-radius: var(--corner);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px var(--ink);
 }
-.card .art svg { display: block; width: 176px; height: 96px; }
+.card .art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 18px 2px rgba(10, 14, 18, 0.5);
+  background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(10, 14, 18, 0.28) 100%);
+}
+.card .art svg, .card .art img { display: block; width: 176px; height: 100px; object-fit: cover; }
 .card .art .ink { fill: var(--ink); }
 .card .art .lift { fill: var(--paper); }
 
+/* The type line with its rarity pip, over a hairline rule */
 .card .type-line {
   position: absolute;
-  left: 8px;
-  right: 8px;
-  top: 160px;
-  height: 16px;
+  left: 10px;
+  right: 10px;
+  top: 154px;
+  height: 20px;
+  padding-bottom: 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--ink-soft);
+  border-bottom: 1px solid var(--ink-hairline);
 }
-.card .type-line .label { font-size: var(--size-13); line-height: 16px; color: var(--ink); }
-.card .rarity { width: 16px; height: 16px; display: block; fill: var(--ink); }
+.card .type-line .label { font-size: var(--size-13); line-height: 16px; color: var(--ink-soft); }
+.card .rarity { width: 14px; height: 14px; display: block; fill: var(--ink-soft); }
+.card .rarity.uncommon { fill: var(--teal-ink); }
+.card .rarity.rare { fill: var(--amber); stroke: var(--ink); stroke-width: 1; }
 
 .card .rules {
   position: absolute;
-  left: 8px;
-  right: 8px;
-  top: 184px;
+  left: 10px;
+  right: 10px;
+  top: 180px;
   bottom: 8px;
   font-size: var(--size-15);
   line-height: 18px;
@@ -112,13 +139,31 @@
 .card .num.up { color: var(--teal-ink); font-weight: 700; }
 .card .num.down { color: var(--coral-ink); font-weight: 700; }
 
+/* A card drawn from the deck shows its back until it lands */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  background-color: var(--table-lit);
+  background-image: radial-gradient(circle at 50% 50%, var(--amber) 0 14px, var(--table-lit) 15px 20px, var(--amber) 21px 23px, transparent 24px),
+    repeating-linear-gradient(45deg, var(--paper-faint) 0 2px, transparent 2px 10px);
+  box-shadow: inset 0 0 0 6px var(--table-lit), inset 0 0 0 9px var(--amber);
+  transition: opacity calc(160ms * var(--speed)) linear calc(120ms * var(--speed));
+}
+.card.face-down::before { opacity: 1; transition: none; }
+
 /* States */
 .card.is-dim { filter: saturate(0.35) brightness(0.72); }
-.card.is-moored { box-shadow: 3px 3px 0 var(--amber); }
+.card.is-moored { box-shadow: 0 0 0 2px var(--amber), var(--cast-shadow); }
 .card .moor-tag {
   position: absolute;
   right: -8px;
   top: -12px;
+  z-index: 2;
   height: 24px;
   padding: 0 8px;
   display: flex;
@@ -148,9 +193,14 @@
   background: var(--paper-shade);
   border-radius: var(--corner);
 }
-.card.is-selected { box-shadow: var(--print-shadow-lift); }
+.card.is-selected { box-shadow: 0 0 0 2px var(--amber), 0 0 32px 8px var(--lantern-light), var(--cast-shadow-lift); }
 .card.is-focus { outline: 2px dashed var(--amber); outline-offset: 4px; }
 .card.is-shaking { animation: card-shake calc(240ms * var(--speed)) var(--ease-move); }
+
+/* In hand: a playable card has a thin warm edge; the hovered one lifts its shadow */
+.hand .card:not(.is-dim) { box-shadow: 0 0 0 1.5px var(--warm-edge), var(--cast-shadow); }
+.hand .card.is-hovered:not(.is-selected) { box-shadow: 0 0 0 2px var(--warm-edge), 0 0 18px 2px var(--lantern-light), var(--cast-shadow-lift); }
+.hand .card.is-selected { box-shadow: 0 0 0 2px var(--amber), 0 0 32px 8px var(--lantern-light), var(--cast-shadow-lift); }
 
 /* Small cards in reward rows, the deck viewer and the shop */
 .card.static { position: relative; }

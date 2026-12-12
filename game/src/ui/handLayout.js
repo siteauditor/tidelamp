@@ -26,6 +26,8 @@ export function cardPlacement(index, count, raised = -1) {
     } else {
       const distance = index - raised;
       x += Math.sign(distance) * SPREAD / Math.max(1, Math.abs(distance) * 0.75);
+      // Parted neighbours stay clear of the lantern on the left and the turn tabs on the right.
+      x = Math.min(Math.max(x, HAND_LEFT), HAND_RIGHT - CARD_WIDTH);
     }
   }
   return { x: Math.round(x), y: Math.round(y), rotate, scale, z };
@@ -52,7 +54,9 @@ export function cardIndexAt(x, y, count, raised = -1) {
 export const CARD_WIDTH = 192;
 export const CARD_HEIGHT = 264;
 const HAND_CENTRE_X = 592;
-const HAND_SPAN = 760;
+const HAND_SPAN = 816;
+const HAND_LEFT = 164;
+const HAND_RIGHT = 1036;
 const REST_TOP = 492;
 const LIFT_TOP = 452;
 const LIFT_SCALE = 1.15;

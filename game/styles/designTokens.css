@@ -69,6 +69,12 @@
   --cast-shadow: 0 10px 24px rgba(3, 8, 12, 0.55), 0 2px 6px rgba(3, 8, 12, 0.45);
   --cast-shadow-lift: 0 22px 40px rgba(3, 8, 12, 0.6), 0 6px 12px rgba(3, 8, 12, 0.45);
   --lantern-light: rgba(255, 196, 92, 0.55);
+  /* Card frame */
+  --paper-lit: #f7f0de;
+  --amber-ink: #8a5a12;
+  --ink-lit: #3b3934;
+  --ink-hairline: rgba(27, 26, 23, 0.35);
+  --warm-edge: rgba(255, 200, 110, 0.9);
 
   /* Type */
   --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif;

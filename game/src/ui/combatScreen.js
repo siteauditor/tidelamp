@@ -131,15 +131,18 @@ function renderHand(view, frame, event) {
       const card = state.cards[uid];
       element = createCardElement(getCardDef(card.id, card.up), { uid });
       element.style.transform = `translate(${PILE_POINTS.draw.x}px, ${PILE_POINTS.draw.y}px) rotate(-10deg) scale(0.3)`;
+      element.classList.add('face-down');
       handRoot.appendChild(element);
       view.cardEls.set(uid, element);
       element.getBoundingClientRect();
+      element.classList.remove('face-down');
     }
     const place = cardPlacement(index, frame.hand.length, raisedIndex);
     element.style.transform = placementTransform(place);
     element.style.zIndex = String(place.z);
     element.classList.toggle('is-moored', frame.moored === uid);
     element.classList.toggle('is-selected', view.selected === uid);
+    element.classList.toggle('is-hovered', view.hovered === uid);
     let tag = element.querySelector('.moor-tag');
     if (frame.moored === uid && !tag) element.insertAdjacentHTML('beforeend', `<span class="moor-tag">${icon('anchor')}Moored</span>`);
     if (frame.moored !== uid && tag) tag.remove();
