@@ -1,6 +1,8 @@
-// Fighter views: an enemy column (intent flag, paper cut-out figure, plate with name, HP bar and number,
-// Guard overlay, tide-trait marks and status chips) and the keeper's boat with its own plate. Elements are
-// created once per fighter and updated in place, so bars and chips animate between frames.
+// Fighter views: for each enemy a box standing where the stage says it stands (anchorOf, head to feet), with
+// its intent flag above the head, its paper cut-out figure (seen only on the flat table: on the sea the 3D
+// model stands there and the box only catches clicks) and, under the feet, a slim HP bar with the name above,
+// tide-trait marks and status chips inline, and Guard and lethal marks. The keeper's boat is built the same
+// way. Elements are created once per fighter and updated in place, so bars and chips animate between frames.
 
 import { STATUS_RULES, TRAIT_RULES } from '../data/statusRules.js';
 import { getEnemyDef } from '../data/enemyRoster.js';
@@ -37,7 +39,7 @@ export function updateEnemyElement(element, enemy, state) {
 export function updatePlate(plate, fighter, traits = []) {
   const ratio = Math.max(0, fighter.hp) / fighter.maxHp;
   plate.querySelector('.hp-bar .fill').style.transform = `scaleX(${ratio})`;
-  plate.querySelector('.hp-bar .number').textContent = `${Math.max(0, fighter.hp)}/${fighter.maxHp}`;
+  plate.querySelector('.number').textContent = `${Math.max(0, fighter.hp)}/${fighter.maxHp}`;
   const guard = plate.querySelector('.guard-chip');
   guard.classList.toggle('has-guard', fighter.guard > 0);
   guard.querySelector('b').textContent = fighter.guard > 0 ? String(fighter.guard) : '';
@@ -66,8 +68,25 @@ export function updateStatusRow(row, statuses) {
 export function createKeeperElement() {
   const element = document.createElement('div');
   element.className = 'keeper';
-  element.innerHTML = `<div class="power-row" aria-label="Powers in play"></div>${figureMarkup('keeper', 'amber')}${plateMarkup('The keeper')}`;
+  element.dataset.uid = 'keeper';
+  element.innerHTML = `<div class="power-row" aria-label="Powers in play"></div><div class="figure-slot">${figureMarkup('keeper', 'amber')}</div>${plateMarkup('The keeper')}`;
   return element;
+}
+
+/** Stand a fighter's box where the stage puts it: head to feet, centred on the feet. */
+export function placeFighter(element, head, feet) {
+  if (!head.visible || !feet.visible) {
+    element.style.visibility = 'hidden';
+    return;
+  }
+  element.style.visibility = '';
+  const height = Math.max(48, feet.y - head.y);
+  const key = `${Math.round(feet.x)},${Math.round(head.y)},${Math.round(height)}`;
+  if (element.dataset.spot === key) return;
+  element.dataset.spot = key;
+  element.style.left = `${Math.round(feet.x)}px`;
+  element.style.top = `${Math.round(head.y)}px`;
+  element.style.height = `${Math.round(height)}px`;
 }
 
 /** Update the keeper's plate from the player fighter, and the powers in play (one token per card, ×N for copies). */
@@ -108,14 +127,13 @@ export function showHpPreview(plate, fighter, hpLoss) {
   plate.classList.toggle('is-lethal', after === 0);
 }
 
-/** Plate markup shared by enemies and the keeper. */
-function plateMarkup(name, displayName = false) {
-  return '<div class="plate paper inked">'
-    + `<div class="title"><span class="name${displayName ? ' display' : ''}">${name}</span><span class="traits"></span></div>`
+/** The slim HP bar shared by enemies and the keeper: name with trait marks and status chips, then the bar. */
+export function plateMarkup(name, displayName = false) {
+  return '<div class="plate">'
+    + `<div class="title"><span class="name${displayName ? ' display' : ''}">${name}</span><span class="traits"></span><span class="status-row"></span></div>`
     + `<div class="hp-row"><span class="guard-chip">${icon('shell')}<b></b></span>`
-    + '<div class="hp-bar"><div class="fill"></div><div class="preview"></div><div class="number"></div></div></div>'
-    + `<span class="lethal-tag">${icon('skull')}Lethal</span>`
-    + '<div class="status-row"></div></div>';
+    + '<div class="hp-bar"><div class="fill"></div><div class="preview"></div></div><span class="number"></span></div>'
+    + `<span class="lethal-tag">${icon('skull')}Lethal</span></div>`;
 }
 
 /** Status chips always appear in this order, so a chip never jumps when another arrives. */

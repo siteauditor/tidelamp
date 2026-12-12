@@ -10,7 +10,7 @@ import { tideBonusApplies } from '../combat/tideCycle.js';
 import { getCardDef } from '../data/cardLibrary.js';
 import { routeAhead } from '../run/seaChartGenerator.js';
 import { createCardElement, updateCardElement } from './cardView.js';
-import { createEnemyElement, createKeeperElement, showHpPreview, updateEnemyElement, updateKeeperElement } from './enemyView.js';
+import { createEnemyElement, createKeeperElement, placeFighter, showHpPreview, updateEnemyElement, updateKeeperElement } from './enemyView.js';
 import { cardPlacement, placementTransform } from './handLayout.js';
 import { energyLanternMarkup, tideGaugeFor } from './tideGauge.js';
 import { keepsakeTokenIn, topBarMarkup } from './topBar.js';
@@ -24,18 +24,18 @@ import { attachHandInteraction } from './handInteraction.js';
 export function mountCombatScreen(app) {
   const root = document.createElement('div');
   root.className = 'screen combat';
-  root.innerHTML = `<div class="top-slot"></div><div class="tide-slot"></div><div class="keeper-slot"></div><div class="enemy-row"></div>`
+  root.innerHTML = '<div class="fighters"></div><div class="hud-scrim"></div><div class="top-slot"></div><div class="tide-slot"></div>'
     + '<div class="energy-slot"></div>'
-    + `<button class="pile deck" data-pile="draw" data-tip="pile:draw"><span class="row"><span class="label">Deck</span>${icon('deck')}</span><span class="count"></span></button>`
-    + `<button class="pile discard" data-pile="discard" data-tip="pile:discard"><span class="row"><span class="label">Discard</span>${icon('discard')}</span><span class="count"></span></button>`
-    + `<button class="pile ash" data-pile="exhaust" data-tip="pile:exhaust"><span class="row"><span class="label">Ash</span>${icon('ash')}</span><span class="count"></span></button>`
-    + `<button class="tab moor-button" data-action="moor" style="position:absolute;left:1024px;top:544px;width:232px;justify-content:space-between">${icon('anchor')}<span>Moor card</span><span class="key">M</span></button>`
+    + `<button class="pile deck" data-pile="draw" data-tip="pile:draw" aria-label="Deck">${cardBackStack(3, 'neat')}<span class="count"></span><span class="label">Deck</span></button>`
+    + `<button class="pile discard" data-pile="discard" data-tip="pile:discard" aria-label="Discard">${cardBackStack(3, 'loose')}<span class="count"></span><span class="label">Discard</span></button>`
+    + `<button class="pile ash" data-pile="exhaust" data-tip="pile:exhaust" aria-label="Ash">${ASH_URN}<span class="count"></span><span class="label">Ash</span></button>`
+    + `<button class="tab moor-button" data-action="moor">${icon('anchor')}<span>Moor</span><span class="key">M</span></button>`
     + `<button class="tab accent big end-turn" data-action="endTurn"><span>End turn</span><span class="key">E</span></button>`
     + '<div class="hand"></div><svg class="target-line" viewBox="0 0 1280 800"><path d=""/><path class="head" d=""/></svg>'
-    + '<div class="turn-banner paper inked"><div class="display"></div><div class="label"></div></div>';
+    + '<div class="turn-banner"><div class="display"></div><div class="label"></div></div>';
   app.stage.appendChild(root);
   const keeper = createKeeperElement();
-  root.querySelector('.keeper-slot').appendChild(keeper);
+  root.querySelector('.fighters').appendChild(keeper);
 
   const view = {
     root, app, keeper, cardEls: new Map(), enemyEls: new Map(), frame: null, playback: null,
@@ -48,6 +48,7 @@ export function mountCombatScreen(app) {
   app.sea.enterCombat(combat(view));
   view.interaction = attachHandInteraction(view);
   renderLive(view);
+  followAnchors(view);
   view.tips = attachFirstCombatTips(view);
   view.onKey = (key) => view.tips.onKey(key);
   return view;
@@ -55,6 +56,23 @@ export function mountCombatScreen(app) {
 
 function combat(view) {
   return view.app.run.combat;
+}
+
+/** Every frame while the screen is up, stand each fighter's box where the stage shows that fighter. */
+function followAnchors(view) {
+  const sea = view.app.sea;
+  const step = () => {
+    if (!view.root.isConnected) return;
+    placeFighter(view.keeper, sea.anchorOf('keeper', 'head'), sea.anchorOf('keeper', 'feet'));
+    for (const [uid, element] of view.enemyEls) placeFighter(element, sea.anchorOf(uid, 'head'), sea.anchorOf(uid, 'feet'));
+    requestAnimationFrame(step);
+  };
+  step();
+}
+
+/** A small stack of designed card backs: squared up for the deck, scattered for the discard. */
+function cardBackStack(count, style) {
+  return `<span class="backs ${style}">${Array.from({ length: count }, (unused, index) => `<span class="card-back" style="--i:${index}"></span>`).join('')}</span>`;
 }
 
 /** Draw a frame: fighters, piles, energy, tide and the hand, as the engine saw them at one instant. */
@@ -71,15 +89,14 @@ export function renderFrame(view, frame, event = null) {
   root.querySelector('.pile.discard .count').textContent = frame.counts.discard;
   root.querySelector('.pile.ash .count').textContent = frame.counts.exhaust;
   updateKeeperElement(view.keeper, frame.player, frame.powers);
-  const row = root.querySelector('.enemy-row');
+  const row = root.querySelector('.fighters');
   const shownState = { ...state, tide: frame.tide, player: { ...state.player, ...frame.player } };
   for (const enemy of frame.enemies) {
     let element = view.enemyEls.get(enemy.uid);
     if (!element) {
       element = createEnemyElement(enemy);
       view.enemyEls.set(enemy.uid, element);
-      const index = frame.enemies.indexOf(enemy);
-      row.insertBefore(element, row.children[index] ?? null);
+      row.appendChild(element);
     }
     const full = state.enemies.find((candidate) => candidate.uid === enemy.uid) ?? enemy;
     updateEnemyElement(element, { ...full, ...enemy }, shownState);
@@ -278,4 +295,11 @@ const BEATS = {
 };
 
 /** Where cards fly to and from on the stage: the three piles and the middle of the table. */
-const PILE_POINTS = { draw: { x: 40, y: 700 }, discard: { x: 1040, y: 700 }, exhaust: { x: 1160, y: 700 }, table: { x: 560, y: 260 } };
+const PILE_POINTS = { draw: { x: 24, y: 720 }, discard: { x: 1040, y: 690 }, exhaust: { x: 1170, y: 690 }, table: { x: 560, y: 260 } };
+
+/** The ash urn: a lidded clay urn, its body in murk with an inked rim. */
+const ASH_URN = '<svg class="urn" viewBox="0 0 64 72" aria-hidden="true">'
+  + '<path class="u-body" d="M20 14 H44 L46 22 C58 30 58 56 46 64 H18 C6 56 6 30 18 22 Z"/>'
+  + '<path class="u-lid" d="M18 8 H46 V14 H18 Z M28 2 H36 V8 H28 Z"/>'
+  + '<path class="u-band" d="M12 38 H52"/>'
+  + '</svg>';

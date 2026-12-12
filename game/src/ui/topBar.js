@@ -1,7 +1,9 @@
-// The top bar: the keeper's ledger (HP, pearls, keepsake tokens), the route strip of rooms ahead to the boss
-// with act and floor, and the tabs for deck, chart, log and pause with their keys.
+// The top bar, printed straight onto a dark scrim over the sea: the keeper's ledger (heart and HP, pearls,
+// keepsake tokens) at the left; the act's name over a route strip of the rooms ahead to the boss in the middle
+// (click it for the chart); three icon tabs for the deck, the ship's log and pause at the right.
 
 import { getKeepsakeDef } from '../data/keepsakes.js';
+import { ACT_NAMES } from '../data/enemyRoster.js';
 import { ROOM_GLYPHS, icon } from './inkIcons.js';
 
 /**
@@ -22,12 +24,13 @@ export function topBarMarkup(run, route, options = {}) {
     const link = position > 0 && shown[position - 1] ? '<span class="link"></span>' : '';
     return `${link}<span class="stop ${stop.room}${here}" data-tip="room:${stop.room}">${icon(ROOM_GLYPHS[stop.room] ?? 'gaff')}</span>`;
   }).join('');
-  const tabs = (options.tabs ?? ['deck', 'chart', 'log', 'pause']).map((tab) => TAB_MARKUP[tab](run)).join('');
+  const tabs = (options.tabs ?? ['deck', 'log', 'pause']).map((tab) => TAB_MARKUP[tab](run)).join('');
+  const where = `Act ${run.act} · ${ACT_NAMES[run.act]}${run.floor > 0 ? ` · Floor ${run.floor}` : ''}`;
   return '<div class="top-bar">'
-    + `<div class="ledger paper inked"><span class="stat hp" data-tip="hp">${icon('heart')}<span>${run.hp}/${run.maxHp}</span></span>`
+    + `<div class="ledger"><span class="stat hp" data-tip="hp">${icon('heart')}<span>${run.hp}/${run.maxHp}</span></span>`
     + `<span class="stat pearls" data-tip="pearls">${icon('pearls')}<span>${run.pearls}</span></span>`
     + `<span class="keepsake-row">${keepsakes}</span></div>`
-    + `<div class="route-strip"><span class="where label">Act ${run.act} · ${run.floor > 0 ? `Floor ${run.floor}` : 'The harbour'}</span>${stops}</div>`
+    + `<button class="route-strip" data-action="chart" aria-label="${where}. Open the sea chart"><span class="where label">${where}</span><span class="stops">${stops}</span></button>`
     + `<div class="top-tabs">${tabs}</div></div>`;
 }
 
@@ -54,9 +57,10 @@ const KEEPSAKE_SLOTS = 6;
 /** Route stops the strip shows before it skips to the boss. */
 const ROUTE_STOPS = 5;
 
+/** The icon tabs at the right of the bar; the chart opens from the route strip. */
 const TAB_MARKUP = {
-  deck: (run) => `<button class="tab" data-action="deck" aria-label="Deck, ${run.deck.length} cards">${icon('deck')}${run.deck.length}<span class="key">D</span></button>`,
-  chart: () => `<button class="tab" data-action="chart" aria-label="Sea chart">${icon('chart')}<span class="key">C</span></button>`,
-  log: () => `<button class="tab" data-action="log" aria-label="Ship's log">${icon('log')}<span class="key">L</span></button>`,
-  pause: () => `<button class="tab" data-action="pause" aria-label="Pause">${icon('pause')}<span class="key">Esc</span></button>`,
+  deck: (run) => `<button class="tab icon-tab" data-action="deck" data-tip="tab:deck" aria-label="Deck, ${run.deck.length} cards">${icon('deck')}<span class="badge">${run.deck.length}</span></button>`,
+  chart: () => `<button class="tab icon-tab" data-action="chart" data-tip="tab:chart" aria-label="Sea chart">${icon('chart')}</button>`,
+  log: () => `<button class="tab icon-tab" data-action="log" data-tip="tab:log" aria-label="Ship's log">${icon('log')}</button>`,
+  pause: () => `<button class="tab icon-tab" data-action="pause" data-tip="tab:pause" aria-label="Pause">${icon('pause')}</button>`,
 };

@@ -4,69 +4,88 @@
 
 .combat { --lantern-x: 232px; --lantern-y: 300px; }
 
-/* Tide gauge: a tide-table slip with the water level, the current tide and the forecast */
-.tide-gauge {
-  --edge: var(--edge-panel);
+/* Tide tag: a small paper tag hung by the tide pole, with an eyelet, a water well, the tide's name, which
+   bonuses are active and what comes next. A floating panel, so a soft cast shadow. */
+.tide-tag {
   position: absolute;
   left: 24px;
   top: 88px;
-  width: 384px;
-  height: 64px;
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  align-items: center;
-  padding: 0 16px 0 8px;
+  width: 216px;
+  padding: 8px 12px 8px 40px;
+  display: block;
+  box-shadow: var(--cast-shadow);
+  border-radius: 4px 12px 12px 4px;
+  z-index: 21;
 }
-.tide-gauge .well {
-  position: relative;
-  width: 48px;
-  height: 48px;
+.tide-tag .eyelet {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--table-deep);
+}
+.tide-tag .well {
+  position: absolute;
+  left: 10px;
+  top: 28px;
+  bottom: 10px;
+  width: 14px;
   overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
   background: var(--paper-shade);
-  border-radius: var(--corner);
 }
-.tide-gauge .water {
+.tide-tag .water {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 48px;
+  height: 100%;
   background: var(--teal);
   transform-origin: 50% 100%;
   transition: transform var(--t-tide) var(--ease-move);
 }
-.tide-gauge.low .water { transform: scaleY(0.33); }
-.tide-gauge .well .glyph { position: absolute; left: 12px; top: 12px; color: var(--ink); }
-.tide-gauge .now { display: flex; align-items: baseline; gap: 8px; }
-.tide-gauge .now .display { font-size: var(--size-32); line-height: 32px; }
-.tide-gauge .now .label { color: var(--ink-soft); }
-.tide-gauge .next { display: flex; align-items: center; gap: 4px; font-size: var(--size-15); color: var(--ink); }
-.tide-gauge .next .glyph { width: 16px; height: 16px; }
-.tide-gauge.is-flipping .water { transition-duration: var(--t-tide); }
+.tide-tag.low .water { transform: scaleY(0.3); }
+.tide-tag .words { display: flex; flex-direction: column; }
+.tide-tag .display { font-family: var(--font-display); font-size: var(--size-24); line-height: 28px; }
+.tide-tag .active { font-weight: 700; font-size: var(--size-13); letter-spacing: var(--label-spacing); text-transform: uppercase; color: var(--teal-ink); }
+.tide-tag.low .active { color: var(--murk); }
+.tide-tag .next { display: flex; align-items: center; gap: 4px; font-size: var(--size-13); color: var(--ink-soft); }
+.tide-tag .next .glyph { width: 14px; height: 14px; }
 
-/* The keeper */
-.keeper {
+/* Fighters: boxes standing where the stage shows each fighter, head to feet (set inline from anchorOf). The
+   paper figure fills the box on the flat table; on the sea it turns invisible and the box only takes clicks. */
+.fighters { position: absolute; inset: 0; }
+.keeper, .enemy {
+  --w: 200px;
   position: absolute;
-  left: 40px;
-  top: 216px;
-  width: 256px;
+  width: var(--w);
+  margin-left: calc(var(--w) / -2);
 }
-.keeper .figure { width: 256px; height: 205px; display: block; }
-.keeper .plate { margin-top: 0; }
+.keeper { --w: 232px; }
+.figure-slot { position: absolute; inset: 0; }
+.figure-slot .figure { width: 100%; height: 100%; display: block; }
+#stage.has-sea .figure-slot { opacity: 0; }
+.keeper .plate, .enemy .plate { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); }
+.keeper .power-row { left: 50%; transform: translateX(-50%); }
 
 /* First-combat tips: a slip between the keeper's plate and the hand, and an amber ring on what it explains */
 .tip-slip {
   --edge: var(--edge-slip);
   position: absolute;
-  left: 256px;
-  top: 472px;
+  left: 304px;
+  top: 420px;
   width: 560px;
   padding: 8px 16px;
   display: none;
   grid-template-columns: 1fr auto;
   column-gap: 16px;
   align-items: center;
-  z-index: 8;
+  z-index: 50;
+  box-shadow: var(--cast-shadow);
   color: var(--ink);
 }
 .tip-slip.is-shown { display: grid; animation: screen-in var(--t-screen) var(--ease-move); }
@@ -76,7 +95,7 @@
 .is-tip-target { outline: 3px solid var(--amber); outline-offset: 4px; }
 
 /* Powers in play: amber-stamped chips above the boat, one per card, ×N for copies */
-.power-row { position: absolute; left: 0; top: -40px; display: flex; gap: 8px; height: 32px; }
+.power-row { position: absolute; left: 0; bottom: calc(100% + 8px); display: flex; gap: 8px; height: 32px; }
 .power-token {
   height: 32px;
   display: inline-flex;
@@ -103,55 +122,43 @@
 .figure .fig-lamp { fill: var(--amber); }
 
 /* Enemies */
-.enemy-row {
-  position: absolute;
-  left: 336px;
-  right: 24px;
-  top: 88px;
-  height: 384px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 16px;
-}
-.enemy {
-  position: relative;
-  width: 200px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: transform var(--t-play) var(--ease-move), opacity var(--t-screen) linear;
-}
-.enemy .figure { width: 200px; height: 160px; display: block; }
-.enemy.boss { width: 288px; }
-.enemy.boss .figure { width: 240px; height: 192px; }
-.enemy.is-target .plate { box-shadow: 3px 3px 0 var(--amber); }
+.enemy { transition: transform var(--t-play) var(--ease-move), opacity var(--t-screen) linear; cursor: pointer; }
+.enemy.boss { --w: 272px; }
+.enemy .intent-slot { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-24px); }
 .enemy.is-target .figure .fig-outline path { stroke: var(--amber); }
+.enemy.is-target .plate .name { color: var(--amber); }
+.enemy.is-target .plate .hp-bar { box-shadow: 0 0 0 2px var(--amber); }
 .enemy.is-dead { opacity: 0; pointer-events: none; }
-.enemy.is-lunging { transform: translateX(-32px); transition-duration: calc(160ms * var(--speed)); }
-.enemy.is-hit { animation: enemy-hit calc(200ms * var(--speed)) var(--ease-move); }
+#stage:not(.has-sea) .enemy.is-lunging { transform: translateX(-32px); transition-duration: calc(160ms * var(--speed)); }
+#stage:not(.has-sea) .enemy.is-hit { animation: enemy-hit calc(200ms * var(--speed)) var(--ease-move); }
 
+/* The slim HP bar under a fighter's feet: name with trait marks and status chips above, then Guard, the bar
+   and the number. Printed straight onto the scene in paper colour, with a dark halo to read over the sea. */
 .plate {
-  --edge: var(--edge-plate);
-  width: 200px;
-  padding: 8px;
+  width: 192px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+  color: var(--paper);
+  text-shadow: 0 1px 2px var(--table-deep), 0 0 6px var(--table-deep);
 }
-.plate .title { display: flex; align-items: center; justify-content: space-between; height: 24px; }
-.plate .title .name { font-weight: 600; font-size: var(--size-18); line-height: 24px; white-space: nowrap; overflow: hidden; }
-.boss .plate .title .name, .plate .title .name.display { font-family: var(--font-display); font-weight: 400; font-size: var(--size-24); }
-.boss .plate { width: 288px; }
-.plate .traits { display: flex; gap: 4px; color: var(--murk); }
+.plate .title { display: flex; align-items: center; gap: 6px; min-height: 20px; }
+.plate .title .name { font-weight: 600; font-size: var(--size-15); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.boss .plate { width: 256px; }
+.boss .plate .title .name, .plate .title .name.display { font-family: var(--font-display); font-weight: 400; font-size: var(--size-24); line-height: 28px; }
+.plate .traits { display: flex; gap: 2px; color: var(--murk-light); }
+.plate .traits .glyph { width: 16px; height: 16px; }
+.plate .status-row { margin-left: auto; min-height: 0; }
 
-.hp-row { display: flex; align-items: center; gap: 8px; height: 24px; }
+.hp-row { display: flex; align-items: center; gap: 6px; height: 20px; }
+.hp-row .number { min-width: 48px; font-weight: 700; font-size: var(--size-15); line-height: 20px; text-align: right; }
 .hp-bar {
   position: relative;
   flex: 1;
-  height: 24px;
-  background: var(--ink);
-  border-radius: var(--corner);
+  height: 10px;
+  background: var(--table-deep);
+  border-radius: 5px;
+  box-shadow: 0 0 0 1.5px var(--paper-dim);
   overflow: hidden;
 }
 .hp-bar .fill {
@@ -172,19 +179,10 @@
   opacity: 0;
 }
 .hp-bar.is-previewing .preview { opacity: 1; animation: preview-blink calc(700ms * var(--speed)) steps(2) infinite; }
-.hp-bar .number {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: var(--size-15);
-  color: var(--paper);
-  letter-spacing: 0.04em;
-}
 .guard-chip {
-  height: 24px;
-  min-width: 40px;
+  height: 20px;
+  min-width: 36px;
+  text-shadow: none;
   padding: 0 4px;
   display: none;
   align-items: center;
@@ -210,13 +208,16 @@
   background: var(--coral-ink);
   border-radius: var(--corner);
   position: absolute;
-  right: 8px;
-  top: -16px;
+  right: 0;
+  bottom: calc(100% + 4px);
+  text-shadow: none;
 }
 .lethal-tag .glyph { width: 16px; height: 16px; }
 .plate.is-lethal .lethal-tag { display: inline-flex; }
 
-.status-row { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; }
+.status-row { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; text-shadow: none; }
+.plate .status-chip { height: 20px; font-size: var(--size-13); }
+.plate .status-chip .glyph { width: 20px; height: 20px; padding: 3px; }
 .status-chip {
   --chip: var(--murk);
   height: 24px;
@@ -307,57 +308,136 @@
   border-radius: var(--corner);
 }
 
-/* Energy lantern and piles */
+/* The bottom scrim: the sea darkens toward the hand so the HUD reads */
+.hud-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 300px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--scrim) 0%, var(--scrim-mid) 45%, var(--scrim-clear) 100%);
+}
+
+/* Energy: a drawn lantern holding the number; its glass and its light follow the energy left (--glow) */
 .energy-lantern {
-  --edge: var(--edge-square);
   position: absolute;
   left: 24px;
-  top: 560px;
-  width: 112px;
-  height: 120px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  top: 512px;
+  width: 120px;
+  height: 168px;
+  z-index: 2;
   color: var(--ink);
-  background-color: var(--amber);
 }
-.energy-lantern .label { color: var(--ink); }
-.energy-lantern .value { font-weight: 700; font-size: var(--size-48); line-height: 48px; }
-.energy-lantern .value small { font-size: var(--size-24); }
-.energy-lantern .glyph { width: 24px; height: 24px; }
-.energy-lantern.is-empty { background-color: var(--paper-shade); }
+.energy-lantern::before {
+  content: '';
+  position: absolute;
+  left: -60px;
+  top: -40px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lantern-light) 0%, var(--lantern-fade) 65%);
+  opacity: var(--glow);
+  transition: opacity var(--t-tide) var(--ease-move);
+  pointer-events: none;
+}
+.lantern-body { position: absolute; inset: 0; width: 120px; height: 168px; overflow: visible; }
+.lantern-body .l-ring { fill: none; stroke: var(--ink); stroke-width: 4; }
+.lantern-body .l-frame { fill: var(--ink); stroke: var(--paper-dim); stroke-width: 1.5; }
+.lantern-body .l-glass { fill: var(--amber); stroke: none; opacity: calc(0.25 + var(--glow) * 0.75); }
+.lantern-body .l-bars { fill: none; stroke: var(--ink); stroke-width: 4; }
+.lantern-body .l-shine { stroke: var(--paper); stroke-width: 3; stroke-linecap: round; opacity: 0.6; }
+.energy-lantern .value {
+  position: absolute;
+  left: 30px;
+  top: 52px;
+  width: 60px;
+  text-align: center;
+  font-weight: 700;
+  font-size: var(--size-48);
+  line-height: 56px;
+  color: var(--ink);
+}
+.energy-lantern .value small { font-size: var(--size-18); }
+.energy-lantern .label { position: absolute; left: 0; right: 0; top: 152px; text-align: center; color: var(--paper-dim); }
+.energy-lantern.is-empty .value { color: var(--paper); }
+.energy-lantern.is-empty .l-glass { fill: var(--table-lit); opacity: 1; }
 .energy-lantern.is-pulse { animation: chip-pop calc(240ms * var(--speed)) var(--ease-pop); }
 
+/* Piles: the deck a squared stack of card backs, the discard a looser pile, the ash a small urn; counts on
+   ink badges. They are objects, not panels. */
 .pile {
-  --edge: var(--edge-tab);
   position: absolute;
-  width: 112px;
-  height: 88px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  width: 96px;
+  height: 92px;
+  padding: 0;
   border: 0;
-  text-align: left;
+  background: none;
   font-family: var(--font-text);
-  color: var(--ink);
-  background-color: var(--paper);
-  background-image: var(--grain);
-  box-shadow: var(--print-shadow);
-  border-radius: var(--corner);
+  color: var(--paper);
   cursor: pointer;
 }
-.pile:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.pile .backs { position: absolute; left: 20px; top: 0; width: 56px; height: 76px; }
+.card-back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 52px;
+  height: 72px;
+  border-radius: 4px;
+  background-color: var(--table-lit);
+  background-image: repeating-linear-gradient(45deg, var(--paper-faint) 0 2px, transparent 2px 8px);
+  box-shadow: inset 0 0 0 3px var(--table-lit), inset 0 0 0 5px var(--amber), var(--cast-shadow);
+}
+.card-back::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 28px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 3px var(--table-lit), 0 0 0 5px var(--amber);
+}
+.backs.neat .card-back { transform: translate(calc(var(--i) * 2px), calc(var(--i) * -3px)); }
+.backs.loose .card-back:nth-child(1) { transform: translate(-6px, 2px) rotate(-9deg); }
+.backs.loose .card-back:nth-child(2) { transform: translate(6px, -2px) rotate(7deg); }
+.backs.loose .card-back:nth-child(3) { transform: translate(0, -4px) rotate(-2deg); }
+.pile .urn { position: absolute; left: 20px; top: 4px; width: 56px; height: 64px; filter: drop-shadow(0 6px 8px rgba(3, 8, 12, 0.6)); }
+.urn .u-body { fill: var(--murk); stroke: var(--ink); stroke-width: 2.5; }
+.urn .u-lid { fill: var(--ink); stroke: var(--murk-light); stroke-width: 1.5; }
+.urn .u-band { stroke: var(--murk-light); stroke-width: 3; }
+.pile .count {
+  position: absolute;
+  right: 6px;
+  top: 48px;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: var(--size-15);
+  color: var(--paper);
+  background: var(--ink);
+  border: 1.5px solid var(--paper-dim);
+  border-radius: 12px;
+}
+.pile .label { position: absolute; left: 0; right: 0; top: 76px; text-align: center; color: var(--paper-dim); }
+.pile:hover .backs, .pile:hover .urn { transform: translateY(-3px); transition: transform var(--t-hover) var(--ease-move); }
+.pile:hover .label { color: var(--paper); }
 .pile:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
-.pile .count { font-weight: 700; font-size: var(--size-32); line-height: 32px; }
-.pile .row { display: flex; align-items: center; justify-content: space-between; }
-.pile.deck { left: 24px; top: 696px; }
-.pile.discard { left: 1024px; top: 696px; }
-.pile.ash { left: 1144px; top: 696px; }
+.pile.deck { left: 36px; top: 704px; }
+.pile.discard { left: 1040px; top: 700px; }
+.pile.ash { left: 1160px; top: 700px; }
 
-.end-turn { position: absolute; left: 1024px; top: 608px; width: 232px; justify-content: space-between; }
+/* End turn: the one amber tab with a print shadow; Moor a smaller paper tab above it */
+.end-turn { position: absolute; left: 1048px; top: 616px; width: 208px; justify-content: space-between; }
 .end-turn.is-ready { animation: end-pulse calc(1100ms * var(--speed)) var(--ease-move) infinite; }
+.moor-button { position: absolute; left: 1096px; top: 564px; height: 36px; padding: 0 16px; font-size: var(--size-15); }
+.moor-button .glyph { width: 18px; height: 18px; }
 
 /* The hand */
 .hand { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; pointer-events: none; }
@@ -368,19 +448,23 @@
 .target-line path { fill: none; stroke: var(--amber); stroke-width: 4; stroke-dasharray: 12 8; }
 .target-line .head { fill: var(--amber); stroke: none; }
 
+/* Turn banner: the turn's name in large display type across the water, the tide under it, on a dark band */
 .turn-banner {
-  --edge: var(--edge-slip);
   position: absolute;
-  left: 448px;
-  top: 312px;
-  width: 384px;
-  padding: 16px 24px;
+  left: 0;
+  right: 0;
+  top: 248px;
+  padding: 16px 0;
   text-align: center;
   z-index: 60;
   pointer-events: none;
   opacity: 0;
+  color: var(--paper);
+  background: linear-gradient(to right, var(--scrim-clear), var(--scrim) 30%, var(--scrim) 70%, var(--scrim-clear));
 }
-.turn-banner .display { font-size: var(--size-48); line-height: 48px; }
+.turn-banner .display { font-family: var(--font-display); font-size: var(--size-48); line-height: 56px; }
+.turn-banner .label { color: var(--amber); }
+.turn-banner.low .label { color: var(--murk-light); }
 .turn-banner.is-shown { animation: banner calc(1100ms * var(--speed)) var(--ease-move) forwards; }
 
 .combat-tip {

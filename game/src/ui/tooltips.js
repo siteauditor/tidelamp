@@ -82,6 +82,7 @@ export function tipFor(app, element) {
     return slip(`${ids.length} more keepsakes`, ids.map((pouched) => `<b>${getKeepsakeDef(pouched).name}</b>. ${getKeepsakeDef(pouched).text}`));
   }
   if (kind === 'room') return slip(ROOMS[id]?.[0] ?? id, [ROOMS[id]?.[1] ?? '']);
+  if (kind === 'tab') return slip(TABS[id][0], [TABS[id][1]]);
   if (kind === 'intent' && combat) {
     const enemy = combat.enemies.find((candidate) => candidate.uid === element.closest('.enemy')?.dataset.uid);
     if (enemy?.intent) return slip(enemy.name, [describeIntent(previewIntent(combat, enemy))]);
@@ -114,6 +115,14 @@ export function tipFor(app, element) {
 
 /** Milliseconds the pointer rests on something before its tip shows. */
 const DELAY = 250;
+
+/** The top bar's icon tabs: what each opens, and its key. */
+const TABS = {
+  deck: ['Your deck', 'Every card you carry. Key D.'],
+  chart: ['Sea chart', 'The act\'s islands and your route. Key C.'],
+  log: ['Ship\'s log', 'What happened this fight, turn by turn. Key L.'],
+  pause: ['Pause', 'Settings, controls, or abandon the run. Key Esc.'],
+};
 
 /** Each chart room's name and what waits there. */
 const ROOMS = {

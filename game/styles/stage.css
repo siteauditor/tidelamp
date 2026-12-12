@@ -285,29 +285,34 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
 }
 .slider:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
 
-/* Top bar: the keeper's ledger strip along the table edge */
+/* Top bar: printed straight onto a dark scrim that fades into the sea; no box around anything */
 .top-bar {
   position: absolute;
-  left: 24px;
-  right: 24px;
-  top: 16px;
-  height: 48px;
-  display: flex;
-  align-items: center;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 112px;
+  padding: 16px 24px 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
   gap: 16px;
   z-index: 20;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--scrim) 0%, var(--scrim-mid) 48%, var(--scrim-clear) 100%);
 }
+.top-bar > * { pointer-events: auto; }
 .ledger {
-  --edge: var(--edge-tab);
-  height: 48px;
+  height: 40px;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 0 16px;
+  justify-self: start;
+  color: var(--paper);
 }
-.ledger .stat { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--size-18); }
-.ledger .stat .glyph { color: var(--coral-ink); }
-.ledger .stat.pearls .glyph { color: var(--ink); }
+.ledger .stat { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--size-18); text-shadow: 0 1px 2px var(--table-deep); }
+.ledger .stat .glyph { width: 24px; height: 24px; color: var(--coral); }
+.ledger .stat.pearls .glyph { color: var(--paper); }
 .keepsake-row { display: flex; gap: 8px; align-items: center; }
 .keepsake.pouch { background-color: var(--paper); font-weight: 700; font-size: var(--size-15); font-variant-numeric: tabular-nums; }
 .keepsake.is-firing { animation: keepsake-fire calc(480ms * var(--speed)) var(--ease-pop); }
@@ -316,22 +321,58 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
   35% { transform: translateY(-6px) scale(1.18); }
   100% { transform: translateY(0) scale(1); }
 }
+/* The act's name over the route ahead: round nodes with their room glyph, the current one ringed in amber,
+   the boss a larger coral node at the end. Clicking it opens the chart. */
 .route-strip {
-  flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--paper);
+  font: inherit;
+  cursor: pointer;
 }
-.route-strip .where { margin-right: 8px; color: var(--paper-dim); white-space: nowrap; }
+.route-strip .where { color: var(--paper-dim); white-space: nowrap; text-shadow: 0 1px 2px var(--table-deep); }
+.route-strip .stops { display: flex; align-items: center; gap: 6px; }
+.route-strip .stop {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--paper);
+  background: var(--table-deep);
+  box-shadow: 0 0 0 1.5px var(--paper-dim);
+}
+.route-strip .stop .glyph { width: 16px; height: 16px; }
+.route-strip .stop.is-here { color: var(--ink); background: var(--amber); box-shadow: 0 0 0 2px var(--table-deep), 0 0 0 4px var(--amber); }
+.route-strip .stop.boss { width: 32px; height: 32px; color: var(--paper); background: var(--coral-ink); box-shadow: 0 0 0 2px var(--coral); }
+.route-strip .stop.boss .glyph { width: 20px; height: 20px; }
+.route-strip .link { width: 12px; height: 2px; background: var(--paper-dim); }
 .route-strip .link.is-gap { width: 24px; height: 0; background: none; border-top: 2px dotted var(--paper-dim); }
-.route-strip .stop { width: 24px; height: 24px; color: var(--paper-dim); }
-.route-strip .stop.is-here { color: var(--amber); }
-.route-strip .link { width: 16px; height: 2px; background: var(--paper-dim); }
-.route-strip .stop.boss { width: 32px; height: 32px; color: var(--coral); }
-.top-tabs { display: flex; gap: 8px; }
-.top-tabs .tab { height: 40px; padding: 0 8px 0 12px; }
+.route-strip:hover .where { color: var(--paper); }
+.route-strip:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
+.top-tabs { display: flex; gap: 8px; justify-self: end; }
+.icon-tab { position: relative; width: 48px; height: 40px; padding: 0; justify-content: center; }
+.icon-tab .glyph { width: 24px; height: 24px; }
+.icon-tab .badge {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: var(--size-13);
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 10px;
+}
 
 /* Keepsake token: an ink-rimmed disc stamped with its glyph */
 .keepsake {
