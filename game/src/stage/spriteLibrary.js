@@ -36,6 +36,10 @@ export function createSpriteLibrary(renderer) {
     const entry = { kind, info, texture, aspect: texture.image.width / texture.image.height, poses: {} };
     entries.set(kind, entry);
     version += 1;
+    if (spec.normalUrl) {
+      const normal = await load(spec.normalUrl, false);
+      if (normal && !disposed) entry.poses.normal = normal;
+    }
     for (const pose of spec.poses ?? []) {
       const suffix = pose === 'normal' ? 'n' : pose;
       const poseTexture = await load(new URL(`../../${base}${kind}_${suffix}.webp`, import.meta.url).href, pose !== 'normal');

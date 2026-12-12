@@ -63,7 +63,8 @@ export function unitsPerPixel(distance) {
 
 const keeperSpot = groundAt(196, 456);
 // the tide pole stands in the water just past the boat's bow, clear of the interface's left column
-const poleSpot = groundAt(388, 470);
+// (x 430 keeps it off the Far Beacon's bearing at x 388, where the two would read as one tower)
+const poleSpot = groundAt(430, 470);
 export const POLE_TOP_Y = 316;
 export const POLE_FOOT_Y = 470;
 const moonDirection = directionAt(472, 148);

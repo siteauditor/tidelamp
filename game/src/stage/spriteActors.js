@@ -15,11 +15,18 @@ varying vec2 vUv;
 varying float vWorldY;
 varying vec3 vWorld;
 varying float vLampSide;
+varying vec3 vRight;
+varying vec3 vUp;
+varying vec3 vFacing;
 void main() {
   vUv = uv;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorldY = world.y;
   vWorld = world.xyz;
+  // the plane's own axes in the world, for a normal pass rendered in camera space (x right, y up, z out)
+  vRight = normalize(modelMatrix[0].xyz);
+  vUp = normalize(modelMatrix[1].xyz);
+  vFacing = normalize(modelMatrix[2].xyz);
   // which way the lantern lies across the picture: +1 to its right, -1 to its left
   vec3 right = normalize(vec3(modelMatrix[0].x, 0.0, modelMatrix[0].z) + 1e-5);
   vec3 toLamp = uLampPos - world.xyz;
@@ -45,10 +52,15 @@ uniform vec3 uLampPos;
 uniform vec3 uLampColor;
 uniform float uLampLevel;
 uniform float uSelfLamp;
+uniform sampler2D uNormalMap;
+uniform float uHasNormal;
 varying vec2 vUv;
 varying float vWorldY;
 varying vec3 vWorld;
 varying float vLampSide;
+varying vec3 vRight;
+varying vec3 vUp;
+varying vec3 vFacing;
 void main() {
   vec4 c = texture2D(uMap, vUv);
   if (uPose > 0.0) c = mix(c, texture2D(uPoseMap, vUv), uPose);
@@ -61,8 +73,18 @@ void main() {
   c.rgb *= mix(1.0, mix(0.5, 1.06, uLampLevel), uSelfLamp);
   vec3 toLamp = uLampPos - vWorld;
   float fall = uLampLevel / (1.0 + dot(toLamp, toLamp) * 0.006);
-  float side = clamp(0.5 + 0.5 * vLampSide * (vUv.x * 2.0 - 1.0), 0.0, 1.0);
-  c.rgb += uLampColor * fall * side * side * c.a * 0.3 * (1.0 - 0.6 * uSelfLamp);
+  if (uHasNormal > 0.5) {
+    // a normal pass: light each surface from where the lantern really is, with its energy
+    vec3 n = normalize(texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0);
+    vec3 L = normalize(toLamp);
+    vec3 l = vec3(dot(L, vRight), dot(L, vUp), dot(L, vFacing));
+    float lit = max(dot(n, l), 0.0);
+    float rim = pow(1.0 - max(n.z, 0.0), 2.0) * lit;
+    c.rgb += (c.rgb * 1.4 + c.a * 0.06) * uLampColor * fall * (lit * 0.9 + rim * 1.6) * (1.0 - 0.5 * uSelfLamp);
+  } else {
+    float side = clamp(0.5 + 0.5 * vLampSide * (vUv.x * 2.0 - 1.0), 0.0, 1.0);
+    c.rgb += uLampColor * fall * side * side * c.a * 0.3 * (1.0 - 0.6 * uSelfLamp);
+  }
   // just above the water the body is wet and darker, and it fades into the sea instead of cutting
   float above = vWorldY - uWaterY;
   c.rgb *= mix(1.0, 0.72, uWet * smoothstep(0.25, 0.0, above));
@@ -102,9 +124,11 @@ export function updateSpriteShared(tint, waterY, lampPos, lampColor, lampLevel) 
 export function createSpriteMaterial(texture, selfLamp = 0) {
   const uniforms = UniformsUtils.merge([UniformsLib.fog, {
     uPose: { value: 0 }, uFlash: { value: 0 }, uOpacity: { value: 1 }, uWet: { value: 1 }, uSelfLamp: { value: selfLamp },
+    uHasNormal: { value: 0 },
   }]);
   uniforms.uMap = { value: texture };
   uniforms.uPoseMap = { value: texture };
+  uniforms.uNormalMap = { value: texture };
   uniforms.uTint = { value: shared.tint };
   uniforms.uWaterY = shared.waterY;
   uniforms.uLampPos = shared.lampPos;
@@ -115,6 +139,15 @@ export function createSpriteMaterial(texture, selfLamp = 0) {
     side: DoubleSide, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
     blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
   });
+}
+
+/** Light the sprite from its normal pass once that has loaded (it can land after the picture). */
+function useNormalPass(material, entry) {
+  const normal = entry.poses.normal;
+  if (normal && material.uniforms.uNormalMap.value !== normal) {
+    material.uniforms.uNormalMap.value = normal;
+    material.uniforms.uHasNormal.value = 1;
+  }
 }
 
 /**
@@ -170,6 +203,7 @@ export function buildSpriteModel(entry, view) {
     tick(time, state) {
       const root = group.parent?.parent;
       faceCamera(mesh, view.camera, root ? root.rotation.y : 0);
+      useNormalPass(material, entry);
       // swap to the attack or hit picture while those moments last, when they exist
       const want = state.hurt > 0.25 && entry.poses.hit ? 'hit' : state.lunge > 0.2 && entry.poses.attack ? 'attack' : null;
       if (want !== pose) {
@@ -216,6 +250,7 @@ export function attachKeeperSprite(keeper, entry, view, widthUnits) {
     mesh, material,
     update(state) {
       faceCamera(mesh, view.camera, keeper.group.rotation.y);
+      useNormalPass(material, entry);
       mesh.rotation.z = state.roll;
       const want = state.hurt > 0.25 && entry.poses.hit ? 'hit' : state.flare > 0.4 && entry.poses.attack ? 'attack' : null;
       material.uniforms.uPoseMap.value = want ? entry.poses[want] : entry.texture;
