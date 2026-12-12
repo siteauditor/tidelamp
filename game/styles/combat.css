@@ -75,6 +75,9 @@
 #stage.has-sea .keeper .plate { top: auto; bottom: calc(100% + 4px); }
 #stage.has-sea .keeper .power-row { bottom: calc(100% + 56px); }
 #stage.has-sea .enemy .plate { top: calc(100% - 12px); }
+/* A boss's plate is wider (its name and a row of statuses share one line) and sits on its submerged base, so its
+   bar stays above the hand */
+#stage.has-sea .enemy.boss .plate { top: calc(100% - 36px); }
 
 /* First-combat tips: a slip between the keeper's plate and the hand, and an amber ring on what it explains */
 .tip-slip {
@@ -149,7 +152,7 @@
 /* A name is never cut: when statuses crowd it, their chips wrap onto a line of their own */
 .plate .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 20px; }
 .plate .title .name { flex: 0 0 auto; font-weight: 600; font-size: var(--size-15); line-height: 20px; white-space: nowrap; }
-.boss .plate { width: 256px; }
+.boss .plate { width: 320px; }
 .boss .plate .title .name, .plate .title .name.display { font-family: var(--font-display); font-weight: 400; font-size: var(--size-24); line-height: 28px; }
 .plate .traits { display: flex; gap: 2px; color: var(--murk-light); }
 .plate .traits .glyph { width: 16px; height: 16px; }
