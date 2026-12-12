@@ -115,7 +115,7 @@ Phase 5
 - Nothing.
 
 ## Submissions
-- None yet.
+- 2026-12-12 15:50:15 UTC: entry 1, submission 01a26af2-9f46-75fb-852c-340356adc81e, "Tidelamp", commit 3911ea9 as a source bundle with the transcript bundle (STAGE and INTERFACE sessions; the ASSET lane declared over the size cap), signed by the anchor's wallet. Receipt checks passed (wallet, fee, form, signature, source bundle). Judged in the final at 16:00 UTC; `makefun rounds best-roguelike-deckbuilder-game-20261211-1600` shows the rank once published.
 
 ## Next
 1. Once the fee is paid: `fee show`, then bundle, check and submit HEAD with `--repo-url https://github.com/siteauditor/tidelamp --keypair ../makefun-keypair.json --bundle ../transcripts.tar.gz --title Tidelamp`; poll status until passed. `check` reads a beacon-rooted history as a source-bundle entry (repo_public and repo_readme skip); the kit's rules allow either route, so if the site refuses the URL route, `--source .` with the same keypair enters the same commit. Judging is in blind rounds (next at 04:00 UTC Dec 12, then later ones and the final at 16:00): an entry graded before a round's cutoff gets that round's result. The build holds every phase, so one submission stands for submissions 1 to 4; submit again only if something changes. Must be in before 14:00 UTC Dec 12 (feature freeze 13:00, deadline 16:00).
