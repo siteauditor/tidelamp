@@ -75,6 +75,19 @@
   --ink-lit: #3b3934;
   --ink-hairline: rgba(27, 26, 23, 0.35);
   --warm-edge: rgba(255, 200, 110, 0.9);
+  /* Sea chart parchment */
+  --parchment: #e9d8ae;
+  --parchment-lit: #f3e7c8;
+  --parchment-deep: #cdb07c;
+  --parchment-edge: #4a3620;
+  --parchment-burn: rgba(104, 66, 24, 0.45);
+  --land: #d9c08a;
+  --land-dark: #b89a64;
+  --shallows: rgba(44, 125, 120, 0.13);
+  --shallows-deep: rgba(44, 125, 120, 0.07);
+  /* Ruled log paper */
+  --ruled-line: rgba(44, 125, 120, 0.16);
+  --margin-rule: rgba(213, 80, 61, 0.45);
 
   /* Type */
   --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
