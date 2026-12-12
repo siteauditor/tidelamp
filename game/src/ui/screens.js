@@ -16,7 +16,7 @@ import { mountRest, mountSpoils, mountSummary, mountTitle } from './runScreens.j
 import { openDeckViewer } from './deckViewer.js';
 import { installKeyboardControls } from './keyboardControls.js';
 import { installTooltips } from './tooltips.js';
-import { describeEvent } from './shipLog.js';
+import { logMarkup, recordEvents } from './shipLog.js';
 
 /** Start the game in the stage. `params` are the page's query parameters. */
 export function startTidelamp(stage, params) {
@@ -70,11 +70,7 @@ function act(app, action) {
   const result = dispatchRun(app.run, action);
   app.run = result.run;
   if (isCheckpoint(result.events)) saveRun(app.run);
-  for (const event of result.events) {
-    const line = describeEvent(app.run, event);
-    if (line) app.log.push(line);
-  }
-  app.log = app.log.slice(-40);
+  recordEvents(app.log, app.run, result.events);
   if (app.run.phase === 'combat' || (before === 'combat' && app.view?.kind === 'combat')) {
     if (app.view?.kind !== 'combat') show(app);
     app.view.play(result.events);
@@ -137,13 +133,19 @@ function toggleChart(app) {
   };
 }
 
+/** The ship's log (L) as a centred page over the table: this fight's turns, newest first. */
 function toggleLog(app) {
   const open = app.stage.querySelector('.ship-log');
-  if (open) { open.remove(); return; }
-  const panel = document.createElement('div');
-  panel.className = 'ship-log paper inked';
-  panel.innerHTML = `<span class="label">Ship's log</span><ol>${app.log.slice(-14).reverse().map((line) => `<li>${line}</li>`).join('') || '<li>Calm water. Nothing to record yet.</li>'}</ol>`;
-  app.stage.appendChild(panel);
+  if (open) { app.overlay?.close?.(); return; }
+  if (app.overlay) return;
+  const veil = document.createElement('div');
+  veil.className = 'veil ship-log';
+  veil.innerHTML = `<div class="dialog log-page paper inked"><h2>Ship's log</h2>${logMarkup(app.log)}`
+    + '<div class="actions"><button class="tab" data-do="close">Close</button></div></div>';
+  app.stage.appendChild(veil);
+  const close = () => { veil.remove(); app.overlay = null; };
+  veil.addEventListener('click', (event) => { if (event.target === veil || event.target.closest('[data-do="close"]')) close(); });
+  app.overlay = { close, onKey: (key) => { if (key === 'l' || key === 'L' || key === 'Escape') close(); return true; } };
 }
 
 function dialog(app, html) {
@@ -157,10 +159,12 @@ function dialog(app, html) {
 
 function openPause(app) {
   if (app.overlay) { app.overlay.close(); return; }
-  const { veil, close } = dialog(app, '<h2>Paused</h2><p>The boat drifts while you think.</p><div class="actions" style="flex-direction:column;align-items:flex-start">'
-    + '<button class="tab accent" data-do="resume">Resume<span class="key">Esc</span></button>'
-    + '<button class="tab" data-do="settings">Settings<span class="key">S</span></button>'
-    + `<button class="tab danger" data-do="abandon"${app.run ? '' : ' disabled'}>Abandon run<span class="key">A</span></button></div>`);
+  const controls = CONTROLS.map(([keys, what]) => `<li>${keys.map((key) => `<span class="key">${key}</span>`).join('')}<span>${what}</span></li>`).join('');
+  const { veil, close } = dialog(app, '<h2>Paused</h2><div class="pause-body"><div class="actions pause-actions">'
+    + '<button class="tab accent" data-do="resume">Resume</button>'
+    + '<button class="tab" data-do="settings">Settings</button>'
+    + `<button class="tab danger" data-do="abandon"${app.run ? '' : ' disabled'}>Abandon run</button></div>`
+    + `<ul class="controls-list" aria-label="Controls">${controls}</ul></div>`);
   const run = (what) => {
     if (what === 'resume') close();
     if (what === 'settings') { close(); openSettings(app); }
@@ -185,31 +189,51 @@ function confirmDialog(app, title, text, yesLabel, onYes) {
 
 function openSettings(app) {
   const s = app.settings;
+  const slider = (key, label) => `<label for="set-${key}">${label}</label>`
+    + `<input class="slider" id="set-${key}" type="range" min="0" max="1" step="0.1" value="${s[key]}" style="--fill:${Math.round(s[key] * 100)}%">`;
+  const toggle = (what, label, on, words = ['On', 'Off']) => `<span>${label}</span>`
+    + `<button class="toggle" role="switch" aria-checked="${on}" data-do="${what}"><span class="track"><span class="knob"></span></span><span class="state">${on ? words[0] : words[1]}</span></button>`;
   const { veil, close } = dialog(app, '<h2>Settings</h2><div class="settings-list">'
-    + `<label for="set-master">Master volume</label><input id="set-master" type="range" min="0" max="1" step="0.1" value="${s.master}">`
-    + `<label for="set-effects">Effects volume</label><input id="set-effects" type="range" min="0" max="1" step="0.1" value="${s.effects}">`
-    + `<label for="set-music">Music volume</label><input id="set-music" type="range" min="0" max="1" step="0.1" value="${s.music}">`
-    + `<span>Animation speed</span><button class="tab" data-do="fast">${s.fast ? 'Fast' : 'Normal'}<span class="key">F</span></button>`
-    + `<span>Screen shake</span><button class="tab" data-do="shake">${s.shake ? 'On' : 'Off'}</button>`
-    + `<span>Reduced motion</span><button class="tab" data-do="motion">${s.reducedMotion ? 'On' : 'Off'}</button>`
-    + '<span>Fullscreen</span><button class="tab" data-do="fullscreen">Toggle</button>'
+    + slider('master', 'Master volume') + slider('effects', 'Effects volume') + slider('music', 'Music volume')
+    + toggle('fast', 'Fast animations', Boolean(s.fast), ['Fast', 'Normal'])
+    + toggle('shake', 'Screen shake', Boolean(s.shake))
+    + toggle('motion', 'Reduced motion', Boolean(s.reducedMotion))
+    + toggle('fullscreen', 'Fullscreen', Boolean(document.fullscreenElement))
     + '<span>Saved data</span><button class="tab danger" data-do="reset">Reset save</button></div>'
-    + '<div class="actions"><button class="tab accent" data-do="close">Done<span class="key">Esc</span></button></div>');
-  const refresh = () => { close(); openSettings(app); };
+    + '<div class="actions"><button class="tab accent" data-do="close">Done</button></div>');
+  const flip = (button, on, words = ['On', 'Off']) => {
+    button.setAttribute('aria-checked', String(on));
+    button.querySelector('.state').textContent = on ? words[0] : words[1];
+  };
+  const toggleFast = () => {
+    s.fast = !s.fast;
+    applySettings(app);
+    saveSettings(s);
+    flip(veil.querySelector('[data-do="fast"]'), s.fast, ['Fast', 'Normal']);
+  };
   veil.addEventListener('input', (event) => {
     const key = event.target.id?.replace('set-', '');
-    if (key) { s[key] = Number(event.target.value); saveSettings(s); app.sounds.refreshMusic(); }
+    if (!key) return;
+    s[key] = Number(event.target.value);
+    event.target.style.setProperty('--fill', `${Math.round(s[key] * 100)}%`);
+    saveSettings(s);
+    app.sounds.refreshMusic();
   });
   veil.addEventListener('click', (event) => {
-    const what = event.target.closest('[data-do]')?.dataset.do;
-    if (what === 'fast') { s.fast = !s.fast; applySettings(app); saveSettings(s); refresh(); }
-    if (what === 'shake') { s.shake = !s.shake; saveSettings(s); refresh(); }
-    if (what === 'motion') { s.reducedMotion = !s.reducedMotion; applySettings(app); saveSettings(s); refresh(); }
-    if (what === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
-    if (what === 'reset') { resetSave(); close(); app.showTitle(); }
+    const button = event.target.closest('[data-do]');
+    const what = button?.dataset.do;
+    if (what === 'fast') toggleFast();
+    if (what === 'shake') { s.shake = !s.shake; saveSettings(s); flip(button, s.shake); }
+    if (what === 'motion') { s.reducedMotion = !s.reducedMotion; applySettings(app); saveSettings(s); flip(button, s.reducedMotion); }
+    if (what === 'fullscreen') {
+      const on = !document.fullscreenElement;
+      if (on) document.documentElement.requestFullscreen?.(); else document.exitFullscreen();
+      flip(button, on);
+    }
+    if (what === 'reset') { close(); confirmDialog(app, 'Reset the save?', 'The run in progress and every setting are wiped. This cannot be undone.', 'Reset', () => { resetSave(); app.showTitle(); }); }
     if (what === 'close') close();
   });
-  app.overlay = { close, onKey: (key) => { if (key === 'Escape') close(); if (key === 'f' || key === 'F') { s.fast = !s.fast; applySettings(app); saveSettings(s); refresh(); } return true; } };
+  app.overlay = { close, onKey: (key) => { if (key === 'Escape') close(); if (key === 'f' || key === 'F') toggleFast(); return true; } };
 }
 
 /** Apply speed and motion settings to the page. */
@@ -220,3 +244,17 @@ export function applySettings(app) {
   document.documentElement.classList.toggle('reduced-motion', Boolean(s.reducedMotion));
   app.fx.speed = s.speed;
 }
+
+/** The pause menu's controls list: the keys, then what they do. */
+const CONTROLS = [
+  [['1', '9'], 'raise a card'],
+  [['←', '→'], 'choose a target'],
+  [['Enter'], 'play the raised card'],
+  [['M'], 'moor a card'],
+  [['E'], 'end the turn'],
+  [['D'], 'deck'],
+  [['C'], 'sea chart'],
+  [['L'], 'ship\'s log'],
+  [['F'], 'fast animations'],
+  [['Esc'], 'pause'],
+];

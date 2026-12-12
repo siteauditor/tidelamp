@@ -290,6 +290,22 @@
 .intent-flag.charging .cloth { --flag: var(--amber); }
 .intent-flag .extra { display: flex; gap: 2px; margin-left: 4px; }
 .intent-flag .extra .glyph { width: 20px; height: 20px; }
+/* What a debuff, buff or summon does, in words, on an ink tag under the cloth */
+.intent-flag .caption {
+  position: absolute;
+  left: 12px;
+  top: 50px;
+  z-index: 1;
+  height: 20px;
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: var(--size-13);
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--corner);
+}
 
 /* Energy lantern and piles */
 .energy-lantern {

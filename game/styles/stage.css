@@ -136,6 +136,9 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
   background: var(--ink);
   border-radius: var(--corner);
 }
+/* Key caps show only where a keeper looks for them: on End turn and in the pause menu's controls list. */
+.key, .key-hint { display: none !important; }
+.end-turn .key, .controls-list .key { display: inline-grid !important; }
 .tab.big { height: 56px; padding: 0 24px; font-size: var(--size-18); }
 .tab.accent { --edge-colour: var(--ink); background-color: var(--amber); }
 .tab.accent:disabled { background-color: var(--paper-shade); }
@@ -172,12 +175,99 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
 }
 .dialog {
   --edge: var(--edge-sheet);
-  width: 560px;
+  width: max-content;
+  min-width: 320px;
+  max-width: 520px;
   padding: 32px 40px;
 }
-.dialog h2 { margin: 0 0 16px; font-family: var(--font-display); font-weight: 400; font-size: var(--size-32); line-height: 40px; }
+/* The ornament under every dialog title: a hairline with an inked diamond at its middle */
+.dialog h2 {
+  position: relative;
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink-soft);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--size-32);
+  line-height: 40px;
+}
+.dialog h2::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
 .dialog p { margin: 0 0 16px; font-size: var(--size-18); line-height: 24px; }
-.dialog .actions { display: flex; gap: 16px; margin-top: 24px; }
+.dialog .actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+
+/* A real switch: a track with a sliding knob, its word beside it */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.toggle .track {
+  position: relative;
+  width: 48px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper-shade);
+  transition: background-color var(--t-hover) var(--ease-move);
+}
+.toggle .knob {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform var(--t-hover) var(--ease-move);
+}
+.toggle[aria-checked='true'] .track { background: var(--teal); }
+.toggle[aria-checked='true'] .knob { transform: translateX(24px); background: var(--paper); }
+.toggle .state { min-width: 48px; text-align: left; }
+.toggle:focus-visible .track { outline: 2px dashed var(--amber); outline-offset: 3px; }
+
+/* A real slider: an inked groove, a teal fill up to the thumb, a round paper thumb */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 192px;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--teal) var(--fill, 50%), var(--paper-shade) var(--fill, 50%));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.slider:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
 
 /* Top bar: the keeper's ledger strip along the table edge */
 .top-bar {

@@ -1,12 +1,38 @@
-// The ship's log (L): recent events written as short lines, newest first, so a busy turn can be read back.
+// The ship's log (L): this fight's events as short lines grouped by turn, newest turn and newest line first,
+// so a busy turn can be read back. A new fight starts a clean page.
 
 import { getCardDef } from '../data/cardLibrary.js';
 import { getKeepsakeDef } from '../data/keepsakes.js';
 
+/** Write a batch of events into the log (an array of { title, lines } groups, oldest first). */
+export function recordEvents(log, run, events) {
+  for (const event of events) {
+    if (event.type === 'combatStart') log.splice(0, log.length, { title: 'The fight begins', lines: [] });
+    if (event.type === 'turn') {
+      log.push({ title: `Turn ${event.turn} · ${event.tide} tide`, lines: [] });
+      continue;
+    }
+    const line = describeEvent(run, event);
+    if (!line) continue;
+    if (log.length === 0) log.push({ title: run.phase === 'combat' ? 'Earlier in this fight' : 'Ashore', lines: [] });
+    const group = log[log.length - 1];
+    group.lines.push(line);
+    if (group.lines.length > 24) group.lines.shift();
+  }
+  if (log.length > 12) log.splice(0, log.length - 12);
+}
+
+/** The log page's markup: groups newest first, each group's lines newest first. */
+export function logMarkup(log) {
+  const groups = log.filter((group) => group.lines.length > 0 || group.title.startsWith('Turn')).reverse();
+  if (groups.length === 0) return '<p class="log-empty">Calm water. Nothing to record yet.</p>';
+  return `<div class="log-groups">${groups.map((group) => `<section class="log-group"><h3 class="label">${group.title}</h3>`
+    + `<ol>${[...group.lines].reverse().map((line) => `<li>${line}</li>`).join('') || '<li class="quiet">Nothing yet.</li>'}</ol></section>`).join('')}</div>`;
+}
+
 /** One log line for an event, or null for events not worth a line. */
 export function describeEvent(run, event) {
   switch (event.type) {
-    case 'turn': return `<b>Turn ${event.turn}</b>, ${event.tide} tide.`;
     case 'play': return `Played <b>${cardName(run, event.uid)}</b>.`;
     case 'hit': return event.lost > 0
       ? `${nameOf(run, event.source)} hit ${nameOf(run, event.target).replace('The keeper', 'the keeper')} for <b>${event.lost}</b>${event.blocked ? ` (${event.blocked} blocked)` : ''}.`

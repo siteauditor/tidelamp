@@ -218,12 +218,15 @@
 
 /* Deck viewer and pile viewer */
 .deck-viewer { position: absolute; inset: 0; z-index: 75; background: var(--veil-deep); animation: screen-in var(--t-screen) var(--ease-move); }
+.deck-viewer .screen-title, .deck-viewer .screen-sub { left: 0; right: 0; text-align: center; }
 .deck-viewer .grid {
   position: absolute;
   left: 24px;
   right: 24px;
-  top: 120px;
-  bottom: 16px;
+  top: 116px;
+  bottom: 8px;
+  padding-top: 12px;
+  align-content: start;
   display: grid;
   grid-template-columns: repeat(8, 144px);
   grid-auto-rows: 208px;
@@ -263,12 +266,35 @@
 
 /* Pause and settings */
 .settings-list { display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; align-items: center; margin-bottom: 24px; font-size: var(--size-18); }
-.settings-list input[type=range] { width: 192px; accent-color: var(--teal); }
+.settings-list input[type=range] { width: 192px; }
+.settings-list > button { justify-self: start; }
 
 /* Ship's log */
-.ship-log { --edge: var(--edge-panel); position: absolute; right: 24px; top: 80px; width: 320px; max-height: 480px; padding: 16px; z-index: 66; overflow: hidden; }
-.ship-log ol { margin: 8px 0 0; padding: 0; list-style: none; font-size: var(--size-15); line-height: 20px; }
-.ship-log li + li { border-top: 1px solid var(--ink-faint); padding-top: 4px; margin-top: 4px; }
+/* Ship's log: a centred page, this fight's turns newest first */
+.ship-log .log-page { width: 480px; }
+.log-groups { max-height: 480px; overflow: hidden; display: flex; flex-direction: column; gap: 16px; }
+.log-group h3 { margin: 0 0 4px; color: var(--ink-soft); }
+.log-group ol { margin: 0; padding: 0; list-style: none; font-size: var(--size-15); line-height: 20px; }
+.log-group li + li { border-top: 1px solid var(--ink-faint); padding-top: 4px; margin-top: 4px; }
+.log-group .quiet, .log-empty { color: var(--ink-soft); }
+
+/* Pause: the three choices beside the controls list */
+.pause-body { display: flex; gap: 40px; align-items: flex-start; }
+.pause-actions { flex-direction: column; align-items: stretch; margin-top: 0; }
+.controls-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: var(--size-15); }
+.controls-list li { display: flex; align-items: center; gap: 4px; }
+.controls-list li > span:last-child { margin-left: 8px; }
+.controls-list .key {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  place-items: center;
+  font-size: var(--size-13);
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--corner);
+}
 
 /* Gallery sheet */
 /* Boss intro: the boss cut out large on the left, its name and warning on the right */
