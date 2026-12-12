@@ -71,6 +71,10 @@
 #stage.has-sea .figure-slot { opacity: 0; }
 .keeper .plate, .enemy .plate { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); }
 .keeper .power-row { left: 50%; transform: translateX(-50%); }
+/* On the sea the boat rides low, close to the hand: its bar hangs above the keeper's head instead */
+#stage.has-sea .keeper .plate { top: auto; bottom: calc(100% + 4px); }
+#stage.has-sea .keeper .power-row { bottom: calc(100% + 56px); }
+#stage.has-sea .enemy .plate { top: calc(100% - 12px); }
 
 /* First-combat tips: a slip between the keeper's plate and the hand, and an amber ring on what it explains */
 .tip-slip {
@@ -445,8 +449,18 @@
 .hand .card.is-dragging { transition: none; z-index: 40; }
 
 .target-line { position: absolute; inset: 0; pointer-events: none; z-index: 45; overflow: visible; }
-.target-line path { fill: none; stroke: var(--amber); stroke-width: 4; stroke-dasharray: 12 8; }
-.target-line .head { fill: var(--amber); stroke: none; }
+/* The targeting arc: a dotted line of lantern light from the raised card to the foe, an arrowhead at the end */
+.target-line { filter: drop-shadow(0 0 6px var(--lantern-light)); }
+.target-line path { fill: none; stroke: var(--amber); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.1 14; animation: target-march calc(900ms * var(--speed)) linear infinite; }
+.target-line .head { fill: var(--amber); stroke: var(--ink); stroke-width: 1.5; animation: none; }
+@keyframes target-march { to { stroke-dashoffset: -14.1; } }
+
+/* Intent flags bob gently above the heads, each a little out of step with its neighbour */
+.enemy .intent-slot .intent-flag { animation: flag-bob 2400ms ease-in-out infinite; }
+.enemy:nth-child(odd) .intent-slot .intent-flag { animation-delay: -800ms; }
+.enemy:nth-child(3n) .intent-slot .intent-flag { animation-delay: -1600ms; }
+@keyframes flag-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-1.5deg); } }
+.reduced-motion .enemy .intent-slot .intent-flag, .reduced-motion .target-line path { animation: none; }
 
 /* Turn banner: the turn's name in large display type across the water, the tide under it, on a dark band */
 .turn-banner {

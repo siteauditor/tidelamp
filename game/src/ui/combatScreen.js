@@ -16,7 +16,7 @@ import { energyLanternMarkup, tideGaugeFor } from './tideGauge.js';
 import { keepsakeTokenIn, topBarMarkup } from './topBar.js';
 import { attachFirstCombatTips } from './firstCombatTips.js';
 import { icon } from './inkIcons.js';
-import { popNumber, stageCentre } from '../fx/damageNumbers.js';
+import { cardTrail, popNumber, slashAt, stageCentre } from '../fx/damageNumbers.js';
 import { shakeScreen } from '../fx/screenShake.js';
 import { attachHandInteraction } from './handInteraction.js';
 
@@ -112,6 +112,11 @@ function renderHand(view, frame, event) {
     view.cardEls.delete(uid);
     const goingTo = event?.uid === uid && event.type === 'burn' ? 'exhaust' : event?.uid === uid && event.type === 'play' ? 'table' : 'discard';
     const point = PILE_POINTS[goingTo];
+    if (goingTo === 'table') {
+      const from = stageCentre(view.app.stage, element);
+      const target = event.target ? view.app.sea.anchorOf(event.target, 'center') : null;
+      cardTrail(view.app.fx, from, target?.visible ? target : { x: point.x + 96, y: point.y + 132 });
+    }
     element.style.zIndex = 35;
     element.style.transform = `translate(${point.x}px, ${point.y}px) rotate(${goingTo === 'table' ? 0 : 8}deg) scale(${goingTo === 'table' ? 0.9 : 0.3})`;
     element.style.opacity = goingTo === 'table' ? '1' : '0';
@@ -233,13 +238,17 @@ function applyEvent(view, event) {
   if (event.frame) renderFrame(view, event.frame, event);
   const { app } = view;
   app.sea.combatEvent(event, combat(view));
+  // Marks land where the stage shows the fighter (its centre anchor), else on its element.
   const at = (ref, offset = -20) => {
+    const anchor = app.sea.anchorOf(ref === 'player' ? 'keeper' : ref, 'center');
+    if (anchor?.visible) return { x: anchor.x, y: anchor.y + offset };
     const element = fighterElement(view, ref);
     return element ? stageCentre(app.stage, element, offset) : null;
   };
   if (event.type === 'hit') {
     const point = at(event.target);
     if (point) popNumber(app.fx, point.x, point.y, event.lost > 0 ? event.lost : event.blocked > 0 ? 'Blocked' : 0, event.lost > 0 ? 'damage' : 'blocked');
+    if (point && event.lost > 0) slashAt(app.fx, point.x, point.y + 20);
     if (event.target === 'player' && event.lost > 0) shakeScreen(view.root, event.lost / 14, app.settings);
     const enemy = view.enemyEls.get(event.target);
     if (enemy) restartClass(enemy, 'is-hit');
@@ -262,13 +271,15 @@ function applyEvent(view, event) {
     }
   } else if (event.type === 'turn') {
     const banner = view.root.querySelector('.turn-banner');
-    banner.querySelector('.display').textContent = `Turn ${event.turn}`;
-    banner.querySelector('.label').textContent = event.tide === 'high' ? 'High tide · Flow bonuses' : 'Low tide · Ebb bonuses';
+    banner.querySelector('.display').textContent = event.tide === 'high' ? 'High tide' : 'Low tide';
+    banner.querySelector('.label').textContent = `Turn ${event.turn} · ${event.tide === 'high' ? 'Flow' : 'Ebb'} lines are live`;
+    banner.classList.toggle('low', event.tide !== 'high');
     restartClass(banner, 'is-shown');
   } else if (event.type === 'phaseTwo') {
     const banner = view.root.querySelector('.turn-banner');
     banner.querySelector('.display').textContent = event.name;
     banner.querySelector('.label').textContent = 'The second phase';
+    banner.classList.remove('low');
     restartClass(banner, 'is-shown');
   } else if (event.type === 'keepsake' && event.hook) {
     const token = keepsakeTokenIn(view.root, event.id);

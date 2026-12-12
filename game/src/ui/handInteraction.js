@@ -89,8 +89,9 @@ export function attachHandInteraction(view) {
     const hand = state().zones.hand;
     const place = cardPlacement(hand.indexOf(uid), hand.length, hand.indexOf(uid));
     const start = { x: place.x + 96 * place.scale, y: place.y + 8 };
+    const anchor = view.target ? app.sea.anchorOf(view.target, 'center') : null;
     const targetElement = view.target ? view.enemyEls.get(view.target)?.querySelector('.figure') : null;
-    const end = targetElement ? stageCentre(app.stage, targetElement) : pointer;
+    const end = anchor?.visible ? anchor : targetElement ? stageCentre(app.stage, targetElement) : pointer;
     const control = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 140 };
     path.setAttribute('d', `M${start.x} ${start.y} Q${control.x} ${control.y} ${end.x} ${end.y}`);
     const angle = Math.atan2(end.y - control.y, end.x - control.x);
