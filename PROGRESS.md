@@ -1,6 +1,9 @@
 # Tidelamp progress
 
 ## Now
+- 2026-12-12 05:00 UTC, final pass started in two lanes in this folder: STAGE (a lit 3D sea under every screen, game/src/stage/) and INTERFACE (ui, fx, styles, index.html, capture, README, this file). They meet only at game/src/stage/stageApi.js.
+- Safety: tag `pre-overhaul` at e05b7d7 (pushed). No submission exists yet: the entry fee is still unpaid at 04:57 UTC, and the site refuses every entry until it is paid (a refused one still counts against the limits), so the build cannot be banked yet.
+- 04:54:04 UTC: 65 tracked files vanished from disk in one sweep and seaChart.css was cut to one comment line, before either lane had written anything. Neither lane did it. All 66 paths were restored from HEAD e05b7d7 (= origin/main); nothing was lost.
 - 2026-12-11 23:40 UTC, every phase done and the three section 6 gates green, well ahead of plan: every enemy has its own figure, boss intro, a loop per act, powers on the table, first-combat tips; the fourth shot is the act 3 boss reached by a whole keyboard-driven run; whole runs by keys alone and by mouse alone with zero console errors. Every submission waits on the entry fee (still unpaid at 23:26 UTC).
 
 ## How to bundle and check on this machine
