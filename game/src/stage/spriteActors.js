@@ -198,6 +198,8 @@ export function buildSpriteModel(entry, view) {
     width: entry.aspect,
     mode: 'stand',
     hover: entry.info.hover,
+    // a picture whose figure fills only part of the frame (a moth over its falling dust) can be drawn larger
+    scaleBoost: entry.info.scale ?? 1,
     eyes: [],
     setFlash(value) { material.uniforms.uFlash.value = value * 0.85; },
     tick(time, state) {

@@ -67,7 +67,7 @@ export function createFoeAnimator({ sea, tide, seed, sprites, view }) {
       const classScale = actor.model.sprite
         ? scaleFor(actor.model.height, slot.spritePixels, slot.distance)
         : scaleFor(actor.model.height, slot.pixels, slot.distance, actor.model.width, CLASS_MAX_WIDTH[slot.sizeClass]);
-      actor.scale = classScale * (actor.model.sprite ? 0.97 + (actor.wobble - 0.93) * 0.43 : actor.wobble);
+      actor.scale = classScale * (actor.model.sprite ? (0.97 + (actor.wobble - 0.93) * 0.43) * actor.model.scaleBoost : actor.wobble);
       if (!actor.placed) {
         actor.root.position.copy(slot.feet);
         actor.placed = true;

@@ -2,6 +2,21 @@
 // missing file reaches the console; without a plate the real-time sky, islands and beacon stand in. Keys are the
 // file names without .webp: act<N>_sky, act<N>_far, act<N>_mid, fore_left, fore_right. Per entry, all optional:
 //   horizon: fraction of the image height, from the top, where the sea's horizon (or the waterline) sits
-//   moon: [u, v] of the moon in a sky plate; the real-time glow and the glitter path are put under it
+//   moon: [u, v] of the moon in a sky plate; the strip turns so it stands on the real moon, the real-time glow
+//     is laid over it, and without a horizon given the moon's elevation places the horizon too
 //   arc: degrees of the view the plate spans (sky, far and mid wrap round the camera)
-export const PLATES = {};
+const SKY = { moon: [0.38, 0.35] };
+
+export const PLATES = {
+  act1_sky: SKY,
+  act1_far: { horizon: 0.97 },
+  act1_mid: { horizon: 0.91 },
+  act2_sky: SKY,
+  act2_far: { horizon: 0.97 },
+  act2_mid: { horizon: 0.93 },
+  act3_sky: SKY,
+  act3_far: { horizon: 0.97 },
+  act3_mid: { horizon: 0.93 },
+  fore_left: {},
+  fore_right: {},
+};

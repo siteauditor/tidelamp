@@ -15,16 +15,18 @@ const DEG = Math.PI / 180;
 // its horizon on the stage's horizon at 40%. The manifest can say otherwise per plate.
 // radius in metres, arc in degrees, horizon row, haze toward the fog, share of the parallax, draw order
 const LAYERS = {
-  sky: { radius: 1300, arc: 62, horizon: 0.58, haze: 0, follow: 0.8, order: -20, base: 1.5 },
-  far: { radius: 620, arc: 63, horizon: 0.58, haze: 0.18, follow: 0.55, order: -16, base: -0.4 },
-  mid: { radius: 150, arc: 65, horizon: 0.58, haze: 0.05, follow: 0.25, order: -15, base: -0.3 },
+  sky: { radius: 1300, arc: 60, horizon: 0.58, haze: 0, follow: 0.8, order: -20, base: 1.5 },
+  far: { radius: 620, arc: 60, horizon: 0.58, haze: 0.18, follow: 0.55, order: -16, base: -0.4 },
+  mid: { radius: 150, arc: 60, horizon: 0.58, haze: 0.05, follow: 0.25, order: -15, base: -0.3 },
 };
 const FORE_WIDTH = 0.46;
 
 const VERTEX = /* glsl */ `
+uniform float uFlip;
 varying vec2 vUv;
 void main() {
-  vUv = vec2(1.0 - uv.x, uv.y);
+  // a strip of cylinder is seen from inside, so its u runs backwards; a flat plate is seen from the front
+  vUv = vec2(mix(uv.x, 1.0 - uv.x, uFlip), uv.y);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
@@ -36,6 +38,7 @@ uniform float uHaze;
 uniform vec3 uHazeColor;
 uniform float uBias;
 uniform float uEdge;
+uniform float uTopFade;
 uniform vec3 uTint;
 varying vec2 vUv;
 void main() {
@@ -44,6 +47,8 @@ void main() {
   c.rgb = mix(c.rgb, uHazeColor * c.a, uHaze);
   // the ends of a strip fade out, so a turned camera never meets a hard edge
   float edge = smoothstep(0.0, uEdge, vUv.x) * smoothstep(1.0, 1.0 - uEdge, vUv.x);
+  // and a sky plate melts into the real-time sky above it, for views that look higher than combat
+  if (uTopFade > 0.0) edge *= smoothstep(1.0, 1.0 - uTopFade, vUv.y);
   c *= uOpacity * edge;
   gl_FragColor = c;
   #include <tonemapping_fragment>
@@ -57,7 +62,8 @@ function plateMaterial() {
   return new ShaderMaterial({
     uniforms: {
       uMap: { value: null }, uOpacity: { value: 0 }, uHaze: { value: 0 }, uHazeColor: { value: new Color() },
-      uBias: { value: 0 }, uEdge: { value: 0.05 }, uTint: { value: new Color(1, 1, 1) },
+      uBias: { value: 0 }, uEdge: { value: 0.05 }, uTint: { value: new Color(1, 1, 1) }, uFlip: { value: 1 },
+      uTopFade: { value: 0 },
     },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -84,6 +90,7 @@ export function createPlates({ renderer, camera, parallax, onChange }) {
   // bearings run clockwise from -z, so a camera turned by yaw looks along bearing -yaw
   const combatBearing = -layout.combatPose.yaw;
   const moonBearing = Math.atan2(layout.moonDirection.x, -layout.moonDirection.z);
+  const moonElevation = Math.asin(layout.moonDirection.clone().normalize().y);
 
   const loadFrom = (url) => new Promise((resolve) => {
     loader.load(url, (texture) => {
@@ -106,6 +113,7 @@ export function createPlates({ renderer, camera, parallax, onChange }) {
     mesh.renderOrder = spec.order;
     mesh.frustumCulled = false;
     mesh.visible = false;
+    if (key === 'sky') mesh.material.uniforms.uTopFade.value = 0.22;
     const holder = new Group();
     holder.position.set(centre.x, 0, centre.z);
     holder.add(mesh);
@@ -118,6 +126,7 @@ export function createPlates({ renderer, camera, parallax, onChange }) {
     const mesh = new Mesh(new PlaneGeometry(1, 1), plateMaterial());
     mesh.material.depthTest = false;
     mesh.material.uniforms.uEdge.value = 0;
+    mesh.material.uniforms.uFlip.value = 0;
     mesh.renderOrder = 60;
     mesh.frustumCulled = false;
     mesh.visible = false;
@@ -130,7 +139,12 @@ export function createPlates({ renderer, camera, parallax, onChange }) {
     const { spec } = layer;
     const aspect = texture.image.width / texture.image.height;
     const arc = (info.arc ?? spec.arc) * DEG;
-    const horizon = info.horizon ?? spec.horizon;
+    let horizon = info.horizon ?? spec.horizon;
+    // a sky plate that says where its moon is, and not where its horizon is, is placed so its moon stands
+    // exactly where the real moon is: the moon's elevation fixes the horizon row
+    if (layer.key === 'sky' && Array.isArray(info.moon) && info.horizon === undefined) {
+      horizon = info.moon[1] + Math.tan(moonElevation) * aspect / arc;
+    }
     const height = (spec.radius * arc) / aspect;
     let bearing = combatBearing;
     let moonDir = null;

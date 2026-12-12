@@ -22,8 +22,9 @@ const CLASS_PIXELS = { small: 150, medium: 190, large: 236, boss: 290 };
 // a large picture comes to about 320 and a boss to about 400.
 export const SPRITE_PIXELS = { small: 204, medium: 224, large: 262, boss: 330 };
 const SPRITE_MIN = 200;
-const FRONT_FEET = 440;
-const BACK_FEET = 404;
+// at high water; foes afloat ride down with the tide, about 30 px at low water
+const FRONT_FEET = 430;
+const BACK_FEET = 396;
 const BACK_SHRINK = 0.92;
 
 function makeCamera(pose) {
@@ -61,7 +62,8 @@ export function unitsPerPixel(distance) {
   return (2 * distance * Math.tan((FOV / 2) * Math.PI / 180)) / STAGE_HEIGHT;
 }
 
-const keeperSpot = groundAt(196, 456);
+// at high water; low water drops the boat about 30 px, which keeps its waterline above 58% of the stage
+const keeperSpot = groundAt(196, 430);
 // the tide pole stands in the water just past the boat's bow, clear of the interface's left column
 // (x 430 keeps it off the Far Beacon's bearing at x 388, where the two would read as one tower)
 const poleSpot = groundAt(430, 470);
