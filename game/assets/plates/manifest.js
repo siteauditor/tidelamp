@@ -9,14 +9,15 @@ const SKY = { moon: [0.38, 0.35] };
 
 export const PLATES = {
   act1_sky: SKY,
-  act1_far: { horizon: 0.97 },
-  act1_mid: { horizon: 0.91 },
+  // each waterline sits at or above where the plate's islands end, so their bases go under the sea
+  act1_far: { horizon: 0.88 },
+  act1_mid: { horizon: 0.84 },
   act2_sky: SKY,
-  act2_far: { horizon: 0.97 },
-  act2_mid: { horizon: 0.93 },
+  act2_far: { horizon: 0.88 },
+  act2_mid: { horizon: 0.86 },
   act3_sky: SKY,
-  act3_far: { horizon: 0.97 },
-  act3_mid: { horizon: 0.93 },
+  act3_far: { horizon: 0.88 },
+  act3_mid: { horizon: 0.86 },
   fore_left: {},
   fore_right: {},
 };

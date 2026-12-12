@@ -9,25 +9,25 @@ const PRESETS = {
   low: {
     level: 'low', pixelRatio: 1, minPixelRatio: 1, shadows: false, shadowSize: 0, lanternShadow: false, shadowRadius: 0,
     post: false, bloom: false, grain: false, bloomLevels: 0, msaa: 0,
-    seaRings: 180, seaSpokes: 128, seaWaves: 4, fragmentWaves: 3,
+    seaRings: 180, seaSpokes: 128, seaWaves: 4, fragmentWaves: 4,
     particles: 0.5, lightCones: false, reflection: false, clouds: 2,
   },
   medium: {
     level: 'medium', pixelRatio: 1.5, minPixelRatio: 1, shadows: true, shadowSize: 1024, lanternShadow: false, shadowRadius: 3,
     post: true, bloom: true, grain: false, bloomLevels: 4, msaa: 4,
-    seaRings: 280, seaSpokes: 192, seaWaves: 6, fragmentWaves: 4,
+    seaRings: 280, seaSpokes: 192, seaWaves: 6, fragmentWaves: 6,
     particles: 1, lightCones: false, reflection: false, clouds: 3,
   },
   high: {
     level: 'high', pixelRatio: 2, minPixelRatio: 1, shadows: true, shadowSize: 2048, lanternShadow: true, shadowRadius: 4,
     post: true, bloom: true, grain: true, bloomLevels: 5, msaa: 4,
-    seaRings: 400, seaSpokes: 256, seaWaves: 7, fragmentWaves: 5,
+    seaRings: 400, seaSpokes: 256, seaWaves: 7, fragmentWaves: 8,
     particles: 1, lightCones: true, reflection: true, clouds: 4,
   },
   ultra: {
     level: 'ultra', pixelRatio: 3, minPixelRatio: 3, shadows: true, shadowSize: 4096, lanternShadow: true, shadowRadius: 6,
     post: true, bloom: true, grain: true, bloomLevels: 6, msaa: 2,
-    seaRings: 640, seaSpokes: 384, seaWaves: 8, fragmentWaves: 6,
+    seaRings: 640, seaSpokes: 384, seaWaves: 8, fragmentWaves: 10,
     particles: 4, lightCones: true, reflection: true, clouds: 5,
   },
 };

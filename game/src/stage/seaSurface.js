@@ -136,7 +136,7 @@ void main() {
   float dist = length(toEye);
   vec3 V = toEye / dist;
   // the normal: the swell, then finer waves and ripples that fade with distance so the far sea stays calm
-  float detail = 1.0 / (1.0 + dist * 0.035);
+  float detail = 1.0 / (1.0 + dist * 0.014);
   vec3 n = vec3(0.0, 1.0, 0.0);
   float far = 1.0 - smoothstep(120.0, 700.0, length(vWorld.xz - cameraPosition.xz));
   // the swell reads more strongly in the shading near the camera, so its long rolls show under the boat
@@ -155,19 +155,19 @@ void main() {
     float fi = float(i);
     float ang = 0.7 + fi * 2.39996 + uSeed * 0.01;
     vec2 d = vec2(cos(ang), sin(ang));
-    float k = 6.2831 / (1.3 - fi * 0.17);
-    float amp = 0.012 / (1.0 + fi * 0.5) * (0.6 + 0.4 * uCalm);
+    float k = 6.2831 / (1.3 - fi * 0.11);
+    float amp = 0.018 / (1.0 + fi * 0.4) * (0.6 + 0.4 * uCalm);
     float f = k * dot(d, vWorld.xz) - sqrt(9.8 * k) * uTime + fi * 1.7;
     n.xz -= d * k * amp * cos(f) * detail;
   }
-  float nearDetail = 1.0 - smoothstep(4.0, 40.0, dist);
+  float nearDetail = 1.0 - smoothstep(4.0, 70.0, dist);
   for (int i = 0; i < 4; i++) {
     float fi = float(i);
     float ang = 2.1 + fi * 1.9 + uSeed * 0.02;
     vec2 d = vec2(cos(ang), sin(ang));
     float k = 6.2831 / (0.55 - fi * 0.08);
     float f = k * dot(d, vWorld.xz) - sqrt(9.8 * k) * uTime + fi * 2.3;
-    n.xz -= d * k * 0.0026 * cos(f) * nearDetail * (0.5 + 0.5 * uCalm);
+    n.xz -= d * k * 0.0034 * cos(f) * nearDetail * (0.5 + 0.5 * uCalm);
   }
   // rings that run out from everything sitting in the water, and the dark patch right under it
   float contact = 0.0;
@@ -242,7 +242,7 @@ void main() {
     float ring = smoothstep(f.z + 0.55, f.z, d) * smoothstep(f.z - 0.5, f.z + 0.05, d + 0.25);
     foam = max(foam, ring * f.w * smoothstep(0.3, 0.7, foamNoise + 0.2));
   }
-  foam = max(foam, smoothstep(0.55, 0.95, vCrest * 3.0 + foamNoise * 0.4) * 0.35 * uCalm);
+  foam = max(foam, smoothstep(0.45, 0.9, vCrest * 3.0 + foamNoise * 0.4) * 0.45 * uCalm);
   // long foam streaks laid down the wind, drifting slowly
   vec2 wind = uWaveA[0].xy;
   vec2 rowSpace = vec2(dot(vWorld.xz, vec2(-wind.y, wind.x)) * 0.9, dot(vWorld.xz, wind) * 0.07 + uTime * 0.02);
