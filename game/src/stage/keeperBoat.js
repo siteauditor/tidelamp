@@ -230,9 +230,18 @@ export function createKeeper() {
     anchors: { head: headAnchor, centre: centreAnchor, feet: feetAnchor },
     length: LENGTH,
     /** A blow lands on the boat: it rolls away and flashes. */
-    hit(strength) { motion.rollVelocity += 1.6 * strength; motion.hurt = Math.max(motion.hurt, strength); },
+    hit(strength) {
+      motion.rollVelocity += 1.6 * strength;
+      motion.hurt = Math.max(motion.hurt, strength);
+      keeperParts.sprite?.play?.('hit');
+    },
     /** A card is played: the lantern flares, and attacks thrust the oar. */
-    cardPlayed(isAttack) { motion.flare = 1; if (isAttack) motion.thrust = 1; },
+    cardPlayed(isAttack) {
+      motion.flare = 1;
+      if (isAttack) { motion.thrust = 1; keeperParts.sprite?.play?.('attack'); }
+    },
+    /** The run is lost: the rendered keeper's flame gutters out. */
+    defeat() { keeperParts.sprite?.play?.('death'); },
     /** `waterY` is the height of the water under the boat, tide and swell included. */
     update(time, dt, surface, lanternLevel, waterY) {
       // float on the swell: height and a tilt that follows the wave normal, plus the rolling from blows
@@ -266,6 +275,7 @@ export function createKeeper() {
         spriteState.roll = tiltZ * 0.5 + motion.roll * 0.25;
         spriteState.hurt = motion.hurt;
         spriteState.flare = motion.flare;
+        spriteState.time = time;
         keeperParts.sprite.update(spriteState);
       }
       return motion.flare;

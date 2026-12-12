@@ -19,6 +19,7 @@ import { createSeaReflection } from './seaReflection.js';
 import { createPlates } from './plateLayers.js';
 import { createParticles } from './stageParticles.js';
 import { attachKeeperSprite, updateSpriteShared } from './spriteActors.js';
+import { createEffects } from './stageEffects.js';
 import { unitsPerPixel } from './stageLayout.js';
 import { paletteFor, mixPalettes } from './actPalettes.js';
 import { presetFor, guessLevel, createFrameWatch, levelBelow, QUALITY_LEVELS } from './qualityPresets.js';
@@ -58,6 +59,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   const mirror = createSeaReflection(renderer);
   const eye = { camera: rig.camera };
   const foes = createFoeAnimator({ sea, tide, seed: seedNumber, sprites, view: eye });
+  const effects = createEffects({ renderer, view: eye });
   const post = createPost(renderer);
 
   keeper.group.position.copy(layout.keeperSpot);
@@ -76,7 +78,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
     },
   });
   plates.setAct(act);
-  scene.add(sky.group, plates.group, sea.mesh, tide.group, pieces.group, keeper.group, foes.group, particles.group, ...lights.nodes);
+  scene.add(sky.group, plates.group, sea.mesh, tide.group, pieces.group, keeper.group, foes.group, particles.group, effects.group, ...lights.nodes);
 
   const state = {
     lantern: 1, mode: 'combat', mood: screenMood('combat'), moodTarget: screenMood('combat'),
@@ -175,6 +177,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
     keeper.lanternNode.getWorldPosition(lanternWorld);
     updateSpriteShared(palette.spriteTint, tide.level, lanternWorld, palette.lantern, lights.lanternLevel * flicker * lights.lanternBoost);
     foes.update(now, dt, time);
+    effects.update(now);
     pieces.setBeacon(state.mood.beacon);
     pieces.update(time);
     sea.update(time, lanternWorld, lights.lanternLevel * flicker, tide.level, tide.foamPulse);
@@ -301,6 +304,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
       pieces.dispose();
       plates.dispose();
       particles.dispose();
+      effects.dispose();
       post.dispose();
       scene.traverse((o) => { o.geometry?.dispose?.(); });
       view.dispose();
@@ -308,21 +312,47 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   };
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const isKeeper = (id) => id === 'keeper' || id === 'player';
+  const fxFeet = new Vector3();
+  const fxHead = new Vector3();
+
+  /** Play an effect on an actor: pinned at its water point, or at the middle of a figure hanging in the air. */
+  function effectOn(name, id, options = {}) {
+    if (isKeeper(id)) {
+      keeper.anchors.feet.getWorldPosition(fxFeet);
+      keeper.anchors.head.getWorldPosition(fxHead);
+      effects.play(name, fxFeet, Math.max(0.6, fxHead.y - fxFeet.y), options);
+      return;
+    }
+    const actor = foes.actors.get(id);
+    if (!actor) return;
+    // a foe that has just been set up has no measured size yet: its body's height at its scale stands in
+    const size = actor.size ?? actor.model.height * actor.scale;
+    const flying = Boolean(actor.model.hover) || actor.model.mode === 'fly';
+    fxFeet.copy(actor.root.position);
+    if (flying) fxFeet.y += size * 0.5;
+    else if (actor.size === undefined) fxFeet.y = tide.level;
+    effects.play(name, fxFeet, size, { ...options, onBody: flying });
+  }
 
   function playEvent(event, payload) {
     const now = performance.now();
     const id = payload.id;
     switch (event) {
       case 'spawn':
+        effectOn('splash', id, { delay: 120 });
         return foes.spawn(id, now);
       case 'attack':
-        if (id === 'keeper' || id === 'player') { keeper.cardPlayed(true); return wait(220); }
+        if (isKeeper(id)) { keeper.cardPlayed(true); return wait(220); }
         return foes.lunge(id, now);
       case 'hit': {
         const amount = Number(payload.amount) || 0;
-        if (id === 'keeper' || id === 'player') {
+        // a blow the guard swallows whole shows the guard; a heavy or killing one lands as an impact
+        const fx = amount <= 0 ? 'guard' : amount >= 12 || payload.lethal ? 'impact' : isKeeper(id) ? 'impact' : 'slash';
+        effectOn(fx, id);
+        if (isKeeper(id)) {
           keeper.hit(Math.min(1, 0.3 + amount / 14));
-          if (amount >= 8) rig.kick(Math.min(1, amount / 18));
+          if (amount >= 8) { rig.kick(Math.min(1, amount / 18)); effectOn('splash', id, { delay: 60 }); }
         } else {
           foes.hurt(id, amount);
           if (amount >= 14 || payload.lethal) rig.kick(0.35);
@@ -330,12 +360,26 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
         return wait(EVENT_IMPACT_MS.hit);
       }
       case 'guard':
+        effectOn('guard', id);
+        return wait(EVENT_IMPACT_MS.guard);
       case 'status':
-        return wait(EVENT_IMPACT_MS[event]);
+        if (/burn|kindle|ember|scorch|flame/i.test(String(payload.status ?? ''))) effectOn('ember', id);
+        return wait(EVENT_IMPACT_MS.status);
       case 'death':
+        effectOn('death', id);
+        effectOn('splash', id, { delay: 420 });
         return foes.remove(id, now, false);
-      case 'tideFlip':
+      case 'tideFlip': {
+        // the turning water surges past the boat and every foe that stands in it
+        effectOn('surge', 'keeper');
+        let delay = 0;
+        for (const actor of foes.actors.values()) {
+          if (actor.sinkStart >= 0 || actor.model.hover || actor.model.mode === 'fly') continue;
+          delay += 110;
+          effectOn('surge', actor.id, { delay });
+        }
         return tide.set(payload.tide === 'low' ? 'low' : 'high', true, now);
+      }
       case 'cardPlayed':
         keeper.cardPlayed(Boolean(payload.target));
         return wait(EVENT_IMPACT_MS.cardPlayed);
@@ -344,6 +388,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
         return wait(EVENT_IMPACT_MS.victory);
       case 'defeat':
         state.lantern = 0;
+        keeper.defeat();
         return wait(EVENT_IMPACT_MS.defeat);
       default:
         return Promise.resolve();

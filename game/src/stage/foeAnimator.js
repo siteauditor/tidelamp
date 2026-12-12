@@ -112,6 +112,7 @@ export function createFoeAnimator({ sea, tide, seed, sprites, view }) {
       const actor = actors.get(id);
       if (!actor || actor.sinkStart >= 0) return Promise.resolve();
       actor.lungeStart = now;
+      actor.model.play?.('attack', now);
       return new Promise((resolve) => setTimeout(resolve, IMPACT_MS));
     },
     /** A hit: recoil and flash, harder for bigger blows. */
@@ -121,6 +122,7 @@ export function createFoeAnimator({ sea, tide, seed, sprites, view }) {
       const strength = Math.min(1, 0.35 + (amount ?? 4) / 16);
       actor.hurt = Math.max(actor.hurt, strength);
       actor.flash = 1;
+      if (actor.sinkStart < 0) actor.model.play?.('hit', performance.now());
     },
     /** Sink a foe and drop it; resolves on the first impact of the sinking. */
     remove(id, now, instantly) {
@@ -133,6 +135,7 @@ export function createFoeAnimator({ sea, tide, seed, sprites, view }) {
       }
       if (actor.sinkStart < 0) actor.sinkStart = now;
       actor.flash = Math.max(actor.flash, 0.8);
+      actor.model.play?.('death', now);
       layoutAll();
       return new Promise((resolve) => setTimeout(resolve, 420));
     },
@@ -195,7 +198,8 @@ export function createFoeAnimator({ sea, tide, seed, sprites, view }) {
         let sink = 0;
         if (actor.sinkStart >= 0) {
           const t = Math.min(1, (now - actor.sinkStart) / SINK_MS);
-          sink = easeInOut(t);
+          // an animated body plays most of its death before the water takes it
+          sink = easeInOut(model.animated ? Math.max(0, (t - 0.35) / 0.65) : t);
           if (t >= 1) {
             group.remove(root);
             actors.delete(actor.id);
@@ -230,7 +234,7 @@ export function createFoeAnimator({ sea, tide, seed, sprites, view }) {
         // breathing and size
         const breathe = 1 + Math.sin(time * 1.25 + actor.phase) * (model.sprite ? 0.015 : 0.022);
         model.group.scale.set(actor.scale * (model.sprite ? 2 - breathe : 1), actor.scale * breathe, actor.scale);
-        model.tick(time + actor.phase, { lunge: Math.max(0, lunge), hurt: actor.hurt });
+        model.tick(time + actor.phase, { lunge: Math.max(0, lunge), hurt: actor.hurt, now });
         if (model.setFlash) model.setFlash(actor.flash);
         else actor.skin.userData.flash.value = actor.flash;
         actor.eyes.color.copy(actor.eyeBase).multiplyScalar(1 + actor.flash * 1.5 - sink * 0.9);
