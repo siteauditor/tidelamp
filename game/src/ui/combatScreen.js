@@ -312,7 +312,8 @@ const BEATS = {
 const PILE_POINTS = { draw: { x: 24, y: 720 }, discard: { x: 1040, y: 690 }, exhaust: { x: 1170, y: 690 }, table: { x: 560, y: 260 } };
 
 /** The ash urn: a lidded clay urn, its body in murk with an inked rim. */
-const ASH_URN = '<svg class="urn" viewBox="0 0 64 72" aria-hidden="true">'
+const ASH_URN = '<img class="urn urn-art" src="./assets/hud/urn.webp" alt="" draggable="false" onerror="this.remove()">'
+  + '<svg class="urn" viewBox="0 0 64 72" aria-hidden="true">'
   + '<path class="u-body" d="M20 14 H44 L46 22 C58 30 58 56 46 64 H18 C6 56 6 30 18 22 Z"/>'
   + '<path class="u-lid" d="M18 8 H46 V14 H18 Z M28 2 H36 V8 H28 Z"/>'
   + '<path class="u-band" d="M12 38 H52"/>'

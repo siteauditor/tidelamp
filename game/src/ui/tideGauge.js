@@ -27,12 +27,18 @@ export function tideGaugeFor(state) {
 export function energyLanternMarkup(energy, max) {
   const fraction = max > 0 ? Math.max(0, Math.min(1, energy / max)) : 0;
   return `<div class="energy-lantern${energy === 0 ? ' is-empty' : ''}" data-tip="energy" style="--glow:${fraction.toFixed(2)}" aria-label="Energy ${energy} of ${max}">`
+    + LANTERN_ART
     + LANTERN_SVG
+    + '<span class="lantern-flame" aria-hidden="true"></span>'
     + `<span class="value">${energy}<small>/${max}</small></span><span class="label">Energy</span></div>`;
 }
 
 /** The tag's heading for each tide. */
 const TIDE_WORD = { high: 'High tide', low: 'Low tide' };
+
+/** The lantern, painted (game/assets/hud/lantern.webp), with its flame a flipbook over the glass. Should the
+ *  picture fail to load it removes itself and the drawn lantern below shows instead. */
+const LANTERN_ART = '<img class="lantern-art" src="./assets/hud/lantern.webp" alt="" draggable="false" onerror="this.remove()">';
 
 /** The lantern, drawn: hanging ring, cap, a glass chamber between four bars, and a weighted base. */
 const LANTERN_SVG = '<svg class="lantern-body" viewBox="0 0 120 168" aria-hidden="true">'

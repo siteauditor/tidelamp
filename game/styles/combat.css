@@ -373,6 +373,45 @@
 .energy-lantern.is-empty .l-glass { fill: var(--table-lit); opacity: 1; }
 .energy-lantern.is-pulse { animation: chip-pop calc(240ms * var(--speed)) var(--ease-pop); }
 
+/* The painted lantern (assets/hud/lantern.webp, 76x150 here) replaces the drawn one while it loads; its glass
+   spans x 33..87 and y 62..127 of the box. The flame is an 8-frame flipbook (4 x 2 cells of 34x46) burning as
+   bright as the energy left, and out at none; the count sits on the glass in paper with an ink edge. */
+.energy-lantern .lantern-art { position: absolute; left: 22px; top: 0; width: 76px; height: 150px; pointer-events: none; user-select: none; }
+.energy-lantern .lantern-art ~ .lantern-body { display: none; }
+.energy-lantern .lantern-flame {
+  position: absolute;
+  left: 46px;
+  top: 89px;
+  width: 28px;
+  height: 38px;
+  background: url("../assets/hud/flame.webp") 0 0 / 400% 200% no-repeat;
+  opacity: calc(0.35 + var(--glow) * 0.65);
+  animation: lantern-flicker 0.9s steps(1, end) infinite;
+  pointer-events: none;
+}
+@keyframes lantern-flicker {
+  0% { background-position: 0 0; }
+  12.5% { background-position: 33.333% 0; }
+  25% { background-position: 66.667% 0; }
+  37.5% { background-position: 100% 0; }
+  50% { background-position: 0 100%; }
+  62.5% { background-position: 33.333% 100%; }
+  75% { background-position: 66.667% 100%; }
+  87.5% { background-position: 100% 100%; }
+  100% { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .energy-lantern .lantern-flame { animation: none; } }
+.energy-lantern .lantern-art ~ .value {
+  left: 30px;
+  top: 50px;
+  width: 60px;
+  font-size: var(--size-48);
+  color: var(--paper);
+  text-shadow: 0 0 2px var(--ink), 0 1px 2px var(--ink), 0 0 10px rgba(3, 8, 12, 0.75);
+}
+.energy-lantern.is-empty .lantern-flame { opacity: 0; }
+.energy-lantern.is-empty .lantern-art { filter: saturate(0.5) brightness(0.72); }
+
 /* Piles: the deck a squared stack of card backs, the discard a looser pile, the ash a small urn; counts on
    ink badges. They are objects, not panels. */
 .pile {
@@ -409,11 +448,21 @@
   background: var(--amber);
   box-shadow: 0 0 0 3px var(--table-lit), 0 0 0 5px var(--amber);
 }
+/* The painted card back (assets/hud/cardback.webp) over the drawn one. */
+.card-back {
+  width: 50px;
+  height: 76px;
+  background: url("../assets/hud/cardback.webp") center / 100% 100% no-repeat, var(--table-lit);
+  box-shadow: var(--cast-shadow);
+}
+.card-back::after { display: none; }
 .backs.neat .card-back { transform: translate(calc(var(--i) * 2px), calc(var(--i) * -3px)); }
 .backs.loose .card-back:nth-child(1) { transform: translate(-6px, 2px) rotate(-9deg); }
 .backs.loose .card-back:nth-child(2) { transform: translate(6px, -2px) rotate(7deg); }
 .backs.loose .card-back:nth-child(3) { transform: translate(0, -4px) rotate(-2deg); }
 .pile .urn { position: absolute; left: 20px; top: 4px; width: 56px; height: 64px; filter: drop-shadow(0 6px 8px rgba(3, 8, 12, 0.6)); }
+.pile .urn-art { left: 24px; top: 2px; width: 48px; height: 72px; object-fit: contain; user-select: none; }
+.pile .urn-art ~ svg.urn { display: none; }
 .urn .u-body { fill: var(--murk); stroke: var(--ink); stroke-width: 2.5; }
 .urn .u-lid { fill: var(--ink); stroke: var(--murk-light); stroke-width: 1.5; }
 .urn .u-band { stroke: var(--murk-light); stroke-width: 3; }
