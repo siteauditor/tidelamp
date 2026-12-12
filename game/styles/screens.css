@@ -84,6 +84,17 @@
   align-items: center;
   color: var(--paper-dim);
 }
+/* Over the sea the label is a small ink tag, so moonlight on the water never swallows it */
+#stage.has-sea .choice-screen .choice .key-label {
+  top: 360px;
+  padding: 4px 12px;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--veil-deep);
+  border: 1px solid var(--ink-hairline);
+  border-radius: 4px;
+  box-shadow: var(--cast-shadow);
+}
 .choice-screen .footer { position: absolute; left: 0; right: 0; bottom: 48px; display: flex; justify-content: center; gap: 24px; }
 .choice-screen .spoils { position: absolute; left: 24px; top: 128px; display: flex; gap: 16px; }
 .spoil { --edge: var(--edge-tab); height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-weight: 700; font-size: var(--size-18); }
