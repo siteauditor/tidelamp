@@ -10,7 +10,7 @@ export function tideGaugeMarkup(tide, next, lock = 0) {
   const forecast = lock > 0
     ? `${icon('anchor')}Held ${lock} more round${lock === 1 ? '' : 's'}`
     : `${icon('forecast')}${next === 'high' ? 'High' : 'Low'} next round`;
-  return `<div class="tide-gauge tide-tag paper ${tide}" data-tip="tide">`
+  return `<div class="tide-gauge tide-sign paper ${tide}" data-tip="tide">`
     + '<span class="eyelet"></span>'
     + `<div class="well"><div class="water"></div></div>`
     + `<div class="words"><span class="display">${TIDE_WORD[tide]}</span>`

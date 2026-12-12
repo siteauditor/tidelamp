@@ -6,7 +6,7 @@
 
 /* Tide tag: a small paper tag hung by the tide pole, with an eyelet, a water well, the tide's name, which
    bonuses are active and what comes next. A floating panel, so a soft cast shadow. */
-.tide-tag {
+.tide-sign {
   position: absolute;
   left: 24px;
   top: 88px;
@@ -17,7 +17,7 @@
   border-radius: 4px 12px 12px 4px;
   z-index: 21;
 }
-.tide-tag .eyelet {
+.tide-sign .eyelet {
   position: absolute;
   left: 10px;
   top: 10px;
@@ -27,7 +27,7 @@
   border: 2px solid var(--ink);
   background: var(--table-deep);
 }
-.tide-tag .well {
+.tide-sign .well {
   position: absolute;
   left: 10px;
   top: 28px;
@@ -38,7 +38,7 @@
   border-radius: 2px;
   background: var(--paper-shade);
 }
-.tide-tag .water {
+.tide-sign .water {
   position: absolute;
   left: 0;
   right: 0;
@@ -48,13 +48,13 @@
   transform-origin: 50% 100%;
   transition: transform var(--t-tide) var(--ease-move);
 }
-.tide-tag.low .water { transform: scaleY(0.3); }
-.tide-tag .words { display: flex; flex-direction: column; }
-.tide-tag .display { font-family: var(--font-display); font-size: var(--size-24); line-height: 28px; }
-.tide-tag .active { font-weight: 700; font-size: var(--size-13); letter-spacing: var(--label-spacing); text-transform: uppercase; color: var(--teal-ink); }
-.tide-tag.low .active { color: var(--murk); }
-.tide-tag .next { display: flex; align-items: center; gap: 4px; font-size: var(--size-13); color: var(--ink-soft); }
-.tide-tag .next .glyph { width: 14px; height: 14px; }
+.tide-sign.low .water { transform: scaleY(0.3); }
+.tide-sign .words { display: flex; flex-direction: column; }
+.tide-sign .display { font-family: var(--font-display); font-size: var(--size-24); line-height: 28px; }
+.tide-sign .active { font-weight: 700; font-size: var(--size-13); letter-spacing: var(--label-spacing); text-transform: uppercase; color: var(--teal-ink); }
+.tide-sign.low .active { color: var(--murk); }
+.tide-sign .next { display: flex; align-items: center; gap: 4px; font-size: var(--size-13); color: var(--ink-soft); }
+.tide-sign .next .glyph { width: 14px; height: 14px; }
 
 /* Fighters: boxes standing where the stage shows each fighter, head to feet (set inline from anchorOf). The
    paper figure fills the box on the flat table; on the sea it turns invisible and the box only takes clicks. */
@@ -81,7 +81,7 @@
   --edge: var(--edge-slip);
   position: absolute;
   left: 304px;
-  top: 420px;
+  top: 494px;
   width: 560px;
   padding: 8px 16px;
   display: none;
@@ -146,8 +146,9 @@
   color: var(--paper);
   text-shadow: 0 1px 2px var(--table-deep), 0 0 6px var(--table-deep);
 }
-.plate .title { display: flex; align-items: center; gap: 6px; min-height: 20px; }
-.plate .title .name { font-weight: 600; font-size: var(--size-15); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A name is never cut: when statuses crowd it, their chips wrap onto a line of their own */
+.plate .title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 20px; }
+.plate .title .name { flex: 0 0 auto; font-weight: 600; font-size: var(--size-15); line-height: 20px; white-space: nowrap; }
 .boss .plate { width: 256px; }
 .boss .plate .title .name, .plate .title .name.display { font-family: var(--font-display); font-weight: 400; font-size: var(--size-24); line-height: 28px; }
 .plate .traits { display: flex; gap: 2px; color: var(--murk-light); }

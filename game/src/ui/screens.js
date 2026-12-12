@@ -18,6 +18,7 @@ import { installKeyboardControls } from './keyboardControls.js';
 import { installTooltips } from './tooltips.js';
 import { logMarkup, recordEvents } from './shipLog.js';
 import { createStageBridge } from './stageBridge.js';
+import { setBakedArt } from './cardView.js';
 
 /** Start the game in the stage. `params` are the page's query parameters. */
 export function startTidelamp(stage, params) {
@@ -30,6 +31,10 @@ export function startTidelamp(stage, params) {
   applySettings(app);
   app.sea = createStageBridge(app);
   app.sea.onModeChange(() => app.view?.relayout?.());
+  // Rendered card art, for the ids its folder lists; without the list every card keeps its drawn linocut.
+  import('../../assets/cards/manifest.js')
+    .then(({ BAKED_CARDS }) => setBakedArt(Array.isArray(BAKED_CARDS) ? BAKED_CARDS : [], (id, width, height) => app.sea.renderProp(id, width, height), stage))
+    .catch(() => {});
   app.sound = (name) => app.sounds.play(name);
   app.unlockAudio = () => app.sounds.unlock();
   app.hasSave = () => loadRun() !== null;
@@ -90,6 +95,7 @@ export function show(app) {
   app.overlay?.close?.();
   app.overlay = null;
   for (const element of app.stage.querySelectorAll('.screen, .veil, .deck-viewer, .ship-log')) element.remove();
+  app.stage.classList.remove('is-viewing', 'is-boss-intro');
   clearFx(app.fx);
   const run = app.run;
   let view;

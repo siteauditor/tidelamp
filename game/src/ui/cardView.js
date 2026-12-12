@@ -12,11 +12,53 @@ export function createCardElement(def, options = {}) {
   const element = document.createElement('div');
   element.className = 'card inked';
   if (options.uid) element.dataset.uid = options.uid;
+  element.dataset.cardId = def.id;
   element.innerHTML = `<div class="cost"></div><div class="name"></div><div class="art">${cardArtMarkup(def)}</div>`
     + '<div class="type-line"><span class="label"></span><span class="rarity-slot"></span></div><div class="rules"></div>';
+  paintBakedArt(element.querySelector('.art'), def.id);
   updateCardElement(element, def, options);
   return element;
 }
+
+/**
+ * Rendered card art: the ids with a picture in game/assets/cards/<id>.webp (that folder's manifest), and the
+ * stage's renderer of a card's prop for when a picture fails to load. Set once at start, then laid into the
+ * cards already on `root`; until then, and under a picture while it loads, every card shows its drawn linocut.
+ */
+export function setBakedArt(ids, renderProp = null, root = null) {
+  bakedArt = new Set(ids);
+  propRenderer = renderProp;
+  for (const card of root?.querySelectorAll('.card[data-card-id]') ?? []) {
+    const artWindow = card.querySelector('.art');
+    if (artWindow && !artWindow.querySelector('.baked')) paintBakedArt(artWindow, card.dataset.cardId);
+  }
+}
+
+let bakedArt = new Set();
+let propRenderer = null;
+
+/** Lay the baked picture (or, failing that, the stage's rendered prop) over the linocut in an art window. */
+function paintBakedArt(artWindow, id) {
+  if (!bakedArt.has(id)) return;
+  const picture = document.createElement('img');
+  picture.alt = '';
+  picture.decoding = 'async';
+  picture.className = 'baked';
+  picture.addEventListener('error', () => {
+    picture.remove();
+    const canvas = propRenderer?.(id, ART_WIDTH, ART_HEIGHT);
+    if (canvas) {
+      canvas.className = 'baked';
+      artWindow.appendChild(canvas);
+    }
+  }, { once: true });
+  picture.src = `./assets/cards/${id}.webp`;
+  artWindow.appendChild(picture);
+}
+
+/** The art window's size in stage pixels. */
+const ART_WIDTH = 176;
+const ART_HEIGHT = 100;
 
 /** Refresh a card element's text, numbers, cost and type classes for the current state. */
 export function updateCardElement(element, def, options = {}) {

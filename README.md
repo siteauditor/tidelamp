@@ -17,10 +17,11 @@ node tools/simulateRuns.ts --runs 150       # six bots play whole runs; win rate
 node tools/playthrough.mjs --input mouse    # a whole run in headless Chrome by mouse alone (or --input keys), console errors reported
 node tools/captureScreenshots.mjs           # replay the four judge shots in headless Chrome through real key presses
 node tools/contactSheet.mjs                 # the judge's sheet of those shots, for review
+node tools/cutoutArt.mjs crab.png --out game/assets/sprites --name wreckCrab   # a picture on a flat background to a sprite: background cleared, trimmed, WebP (--card for card art)
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # the hand-in: game/, screenshots/, dossier.json
 ```
 
-The game is plain static files under `game/` with no build step and no network requests. `?seed=<n>&play` starts a run from a fixed seed; `?gallery` shows every interface component in every state; `?figures` shows the whole cast.
+The game is plain static files under `game/` with no build step and no network requests. Every screen sits over a lit 3D sea (three.js, vendored in `game/vendor/`): the keeper's boat, the foes, the tide pole and the weather of each act. The interface is drawn on top and follows the stage's anchors. `?quality=low|medium|high|ultra` picks the stage's detail (it picks for itself otherwise and steps down when frames run long). `?stage=off` plays the whole game on the flat paper table instead, and so does any browser without WebGL or one that loses its context. `?seed=<n>&play` starts a run from a fixed seed; `?gallery` shows every interface component in every state; `?figures` shows the whole cast.
 
 Controls: click a card to raise it, then click an enemy (attacks) or the table to play it, or drag it. Keys: 1-9 pick a card, arrows or Tab pick a target, Enter or Space play, M moor, E end turn, D deck, C chart, L ship's log, F fast mode, G put a first-combat tip away, Esc pause.
 

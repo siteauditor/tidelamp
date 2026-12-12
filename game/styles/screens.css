@@ -135,6 +135,23 @@
 }
 .price-tag.is-short { color: var(--coral-ink); background: var(--paper-shade); box-shadow: none; }
 .price-tag.is-sold { color: var(--ink-soft); background: var(--paper-shade); box-shadow: none; }
+/* Under a card the price is a paper tag hung from it: an eyelet at the left, a slight swing, a soft shadow */
+.stall .price-tag { padding-left: 30px; rotate: -3deg; border-radius: 4px 10px 10px 4px; box-shadow: var(--cast-shadow); }
+.stall:nth-child(even) .price-tag { rotate: 3deg; }
+.stall .price-tag::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-soft);
+  background: transparent;
+}
+.stall .price-tag { padding-left: 26px; }
+.stall .price-tag.is-short, .stall .price-tag.is-sold { box-shadow: var(--cast-shadow); }
 .market-screen .wares { position: absolute; left: 88px; right: 88px; top: 528px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .ware {
   --edge: var(--edge-panel);
@@ -149,9 +166,16 @@
   font-family: var(--font-text);
   cursor: pointer;
   transition: transform var(--t-hover) var(--ease-move), box-shadow var(--t-hover) var(--ease-move);
+  /* A slip of the card's paper with a band of colour down its left edge, floating with a soft shadow */
+  padding-left: 28px;
+  border-radius: 8px;
+  background-image: var(--grain), linear-gradient(172deg, var(--paper-lit) 0%, var(--paper) 46%, var(--paper-shade) 100%);
+  box-shadow: inset 10px 0 0 var(--amber), var(--cast-shadow);
 }
-.ware:hover, .ware:focus-visible { transform: translate(-3px, -3px); box-shadow: var(--print-shadow-lift); outline: none; }
-.ware:disabled { cursor: default; transform: none; background-color: var(--paper-shade); box-shadow: none; }
+.ware.cutter { box-shadow: inset 10px 0 0 var(--murk), var(--cast-shadow); }
+.ware:hover, .ware:focus-visible { transform: translateY(-6px); box-shadow: inset 10px 0 0 var(--amber), 0 0 0 2px var(--warm-edge), var(--cast-shadow-lift); outline: none; }
+.ware.cutter:hover, .ware.cutter:focus-visible { box-shadow: inset 10px 0 0 var(--murk), 0 0 0 2px var(--warm-edge), var(--cast-shadow-lift); }
+.ware:disabled { cursor: default; transform: none; background-color: var(--paper-shade); box-shadow: inset 10px 0 0 var(--ink-soft), var(--cast-shadow); opacity: 0.7; }
 .ware .keepsake { grid-row: 1 / 3; align-self: start; }
 .ware .ware-text { display: flex; flex-direction: column; gap: 4px; font-size: var(--size-15); line-height: 20px; }
 .ware .ware-text b { font-size: var(--size-18); line-height: 24px; }
@@ -188,6 +212,33 @@
 .event-choice.is-picked { color: var(--ink); background-color: var(--amber); }
 .event-choice .choice-text { display: flex; flex-direction: column; gap: 2px; font-size: var(--size-15); line-height: 20px; }
 .event-choice .choice-text b { font-size: var(--size-18); line-height: 24px; }
+/* Choices are slips with a numbered ink seal (the key that picks it), floating with a soft shadow */
+.event-choices { counter-reset: choice; }
+.event-choice { position: relative; padding-left: 64px; border-radius: 6px; box-shadow: var(--cast-shadow); }
+.event-choice::before {
+  counter-increment: choice;
+  content: counter(choice);
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: var(--size-18);
+  color: var(--paper);
+  background: radial-gradient(circle at 36% 30%, var(--ink-lit) 0%, var(--ink) 72%);
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--amber);
+}
+.event-choice:disabled::before { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--ink-soft); }
+.event-choice:hover:not(:disabled), .event-choice:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--warm-edge), var(--cast-shadow-lift); }
+.event-choice:disabled { box-shadow: var(--cast-shadow); }
+.event-plate { border-radius: 8px; box-shadow: var(--cast-shadow-lift); }
+.event-plate .event-art { position: relative; border-radius: 4px; box-shadow: 0 0 0 2px var(--ink); }
+.event-plate .event-art::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 40px 6px rgba(10, 14, 18, 0.5); pointer-events: none; }
 .event-outcome { margin: 24px 0 0; padding-left: 16px; border-left: 3px solid var(--amber); font-size: var(--size-18); line-height: 28px; }
 
 /* Act plate */
@@ -199,6 +250,21 @@
 .act-ahead .figure { width: 240px; height: 192px; }
 .act-ahead h3 { margin: 4px 0; font-family: var(--font-display); font-weight: 400; font-size: var(--size-32); line-height: 40px; }
 .act-sheet .actions { display: flex; gap: 16px; }
+/* The act plate is a leaf of the chart's parchment; the next boss looks out of a dark portrait medallion */
+.act-sheet.paper {
+  --edge-colour: var(--parchment-edge);
+  border-radius: 6px;
+  background-color: var(--parchment);
+  background-image: var(--grain), radial-gradient(ellipse at 46% 44%, var(--parchment-lit) 0%, var(--parchment) 52%, var(--parchment-deep) 100%);
+  box-shadow: inset 0 0 64px 6px var(--parchment-burn), var(--cast-shadow-lift);
+}
+.act-ahead .figure {
+  box-sizing: border-box;
+  padding: 20px 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, var(--table-lit) 0%, var(--table-deep) 72%);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--amber-ink), inset 0 0 28px rgba(3, 8, 12, 0.6), 0 8px 18px var(--parchment-burn);
+}
 
 /* Summary keepsakes and pick hints */
 .summary-keepsakes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -230,10 +296,36 @@
 .rest-option p { margin: 0; font-size: var(--size-18); line-height: 24px; }
 .rest-option .key { margin-top: auto; }
 .rest-option:disabled { cursor: default; background-color: var(--paper-shade); box-shadow: none; transform: none; }
+/* Each rest choice is a large card: a lit picture panel with its glyph, then the name and what it does */
+.rest-option {
+  padding: 0 0 20px;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  background-image: var(--grain), linear-gradient(172deg, var(--paper-lit) 0%, var(--paper) 46%, var(--paper-shade) 100%);
+  box-shadow: var(--cast-shadow);
+}
+.rest-option .glyph {
+  width: 100%;
+  height: 128px;
+  padding: 28px 0;
+  box-sizing: border-box;
+  color: var(--paper);
+  background: radial-gradient(circle at 50% 72%, var(--lantern-light) 0%, transparent 58%), var(--teal-ink);
+  box-shadow: inset 0 0 24px 4px rgba(10, 14, 18, 0.45);
+}
+.rest-option[data-do='upgrade'] .glyph { background: radial-gradient(circle at 50% 72%, var(--lantern-light) 0%, transparent 58%), var(--amber-ink); }
+.rest-option h3, .rest-option p { padding: 0 24px; }
+.rest-option:hover, .rest-option:focus-visible { transform: translateY(-8px); box-shadow: 0 0 0 2px var(--warm-edge), var(--cast-shadow-lift); }
+.rest-option:disabled { opacity: 0.6; box-shadow: var(--cast-shadow); }
+.rest-option:disabled .glyph { background: var(--ink-soft); }
 
 /* Deck viewer and pile viewer */
 .deck-viewer { position: absolute; inset: 0; z-index: 75; background: var(--veil-deep); animation: screen-in var(--t-screen) var(--ease-move); }
 .deck-viewer .screen-title, .deck-viewer .screen-sub { left: 0; right: 0; text-align: center; }
+/* On the sea the viewer never cuts away: the screen under it steps aside and the water shows through a scrim */
+#stage.has-sea .deck-viewer { background: radial-gradient(ellipse at 50% 60%, var(--scrim-mid) 0%, var(--scrim) 75%); }
+#stage.has-sea.is-viewing > .screen { visibility: hidden; }
 /* A centred grid of cards at 0.85 scale (163 x 224), grouped by type under headings; it scrolls when the deck
    outgrows the sheet, with the edges fading so a cut-off row reads as "more below". */
 .deck-viewer .grid {

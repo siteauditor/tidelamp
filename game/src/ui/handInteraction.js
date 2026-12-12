@@ -5,7 +5,7 @@
 
 import { dispatchCombat, playBlocker } from '../combat/turnFlow.js';
 import { cardDefOf } from '../combat/combatState.js';
-import { cardPlacement } from './handLayout.js';
+import { cardPlacement, cardTopCentre } from './handLayout.js';
 import { stageCentre } from '../fx/damageNumbers.js';
 import { renderFrame, renderLive, targetOrder, updatePreview } from './combatScreen.js';
 import { showTip } from './tooltips.js';
@@ -88,7 +88,8 @@ export function attachHandInteraction(view) {
     }
     const hand = state().zones.hand;
     const place = cardPlacement(hand.indexOf(uid), hand.length, hand.indexOf(uid));
-    const start = { x: place.x + 96 * place.scale, y: place.y + 8 };
+    const top = cardTopCentre(place);
+    const start = { x: top.x, y: top.y + 8 };
     const anchor = view.target ? app.sea.anchorOf(view.target, 'center') : null;
     const targetElement = view.target ? view.enemyEls.get(view.target)?.querySelector('.figure') : null;
     const end = anchor?.visible ? anchor : targetElement ? stageCentre(app.stage, targetElement) : pointer;

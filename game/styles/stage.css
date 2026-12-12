@@ -174,6 +174,8 @@ svg.glyph { width: 24px; height: 24px; display: block; fill: currentColor; }
   transition: opacity var(--t-hover) linear;
 }
 .tooltip.is-shown { opacity: 1; }
+/* Floating panels (tooltips, dialogs) cast a soft shadow on the scene; only buttons and tabs keep the print */
+.tooltip.paper, .dialog.paper { border-radius: 6px; box-shadow: var(--cast-shadow-lift); }
 .tooltip p { margin: 0; }
 .tooltip p + p { margin-top: 8px; }
 .tooltip b { font-weight: 700; }

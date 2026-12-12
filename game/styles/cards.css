@@ -69,7 +69,8 @@
   line-height: 20px;
   letter-spacing: 0.01em;
 }
-.card .name.is-long { font-size: var(--size-15); }
+/* A long name sets smaller and tucks closer to the seal, so no name is ever cut (the longest, upgraded, fits) */
+.card .name.is-long { font-size: var(--size-15); padding-left: 34px; padding-right: 4px; }
 .card.upgraded .name::after {
   content: '+';
   margin-left: 2px;
@@ -98,6 +99,7 @@
   background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(10, 14, 18, 0.28) 100%);
 }
 .card .art svg, .card .art img { display: block; width: 176px; height: 100px; object-fit: cover; }
+.card .art .baked { position: absolute; inset: 0; width: 176px; height: 100px; object-fit: cover; }
 .card .art .ink { fill: var(--ink); }
 .card .art .lift { fill: var(--paper); }
 

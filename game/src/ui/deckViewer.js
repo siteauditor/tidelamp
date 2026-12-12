@@ -68,8 +68,9 @@ export function openDeckViewer(app, options = {}) {
     grid.appendChild(cell);
   });
   app.stage.appendChild(overlay);
+  app.stage.classList.add('is-viewing');
   let focus = -1;
-  const close = () => { overlay.remove(); app.overlay = null; };
+  const close = () => { overlay.remove(); app.overlay = null; app.stage.classList.remove('is-viewing'); };
   const dismiss = () => {
     if (locked) return;
     close();

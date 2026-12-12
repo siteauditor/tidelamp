@@ -2,6 +2,7 @@
 // scale 1. Inputs are real mouse and key events sent to the page. Usage:
 //   node tools/captureScreenshots.mjs                      the four judge shots into screenshots/
 //   node tools/captureScreenshots.mjs --url "/?gallery" --out some.png   one ad-hoc capture
+//   node tools/captureScreenshots.mjs --gpu --query quality=ultra    the judge shots on the graphics card at ultra
 // Starts its own static server on a free port and its own throwaway Chrome profile.
 
 import { spawn } from 'node:child_process';
@@ -144,9 +145,11 @@ export async function startServer(port) {
 export async function startChrome(port, profile) {
   const chrome = CHROME_PATHS.find((path) => existsSync(path));
   if (!chrome) throw new Error('Chrome not found: set CHROME_PATH');
+  // With --gpu on the command line (or TIDELAMP_GPU=1) the headless page renders WebGL on the real graphics card.
+  const gpu = process.argv.includes('--gpu') || process.env.TIDELAMP_GPU === '1' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : [];
   const child = spawn(chrome, [
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, `--window-size=${WIDTH},${HEIGHT}`,
-    '--hide-scrollbars', '--force-device-scale-factor=1', '--no-first-run', '--no-default-browser-check', '--mute-audio', 'about:blank',
+    '--hide-scrollbars', '--force-device-scale-factor=1', '--no-first-run', '--no-default-browser-check', '--mute-audio', ...gpu, 'about:blank',
   ], { stdio: 'ignore' });
   for (let attempt = 0; attempt < 100; attempt += 1) {
     try {
@@ -191,9 +194,10 @@ async function main() {
       console.log(`${out}  ${result.bytes} bytes`);
     } else {
       const only = option('--only');
+      const extra = option('--query');
       for (const scene of scenes) {
         if (only && !scene.file.startsWith(only)) continue;
-        await driver.open(`${base}${scene.url}`);
+        await driver.open(`${base}${scene.url}${extra ? `${scene.url.includes('?') ? '&' : '?'}${extra}` : ''}`);
         await driver.waitUntil('document.fonts.status === "loaded" && document.querySelector("#stage").children.length > 0');
         await scene.play(driver);
         const out = join(ROOT, option('--dir') ?? 'screenshots', scene.file);
