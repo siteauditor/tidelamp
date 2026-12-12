@@ -88,11 +88,13 @@ export function createSetPieces({ palette, seed, preset }) {
     { bearing: moonBearing - 1.35, distance: 150, width: 70, height: 11 },
     { bearing: moonBearing + 1.6, distance: 125, width: 36, height: 7 },
   ];
+  const islandGroup = new Group();
+  group.add(islandGroup);
   for (const island of islands) {
     const mesh = new Mesh(islandGeometry(rng, island.width, island.height), land);
     mesh.position.set(origin.x + Math.sin(island.bearing) * island.distance, 0, origin.z - Math.cos(island.bearing) * island.distance);
     mesh.rotation.y = -island.bearing + (rng() - 0.5) * 0.3;
-    group.add(mesh);
+    islandGroup.add(mesh);
   }
 
   // the Far Beacon: a rock, a tapered tower, a lamp room and a sweeping cone
@@ -144,6 +146,7 @@ export function createSetPieces({ palette, seed, preset }) {
 
   const pieces = {
     group,
+    islands: islandGroup,
     beacon,
     beaconLamp: lamp,
     setPalette(p) {

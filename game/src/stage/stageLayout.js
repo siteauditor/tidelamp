@@ -18,10 +18,13 @@ const COMBAT = { pos: new Vector3(0, 1.5, 0), yaw: -0.38, pitch: PITCH, fov: FOV
 // sprites (ordinary foes at least 200 tall, bosses about 400 with their base). Foes stand in two depth rows,
 // front row on y 440 and back row on y 404, so the band from 18% to 55% of the stage is filled.
 const CLASS_PIXELS = { small: 150, medium: 190, large: 236, boss: 290 };
-export const SPRITE_PIXELS = { small: 188, medium: 212, large: 262, boss: 330 };
+// Sprite sizes are the part above the water: ordinary foes 200 or more, and with the base below the waterline
+// a large picture comes to about 320 and a boss to about 400.
+export const SPRITE_PIXELS = { small: 204, medium: 224, large: 262, boss: 330 };
+const SPRITE_MIN = 200;
 const FRONT_FEET = 440;
 const BACK_FEET = 404;
-const BACK_SHRINK = 0.9;
+const BACK_SHRINK = 0.92;
 
 function makeCamera(pose) {
   const camera = new PerspectiveCamera(pose.fov, STAGE_WIDTH / STAGE_HEIGHT, 0.1, 3000);
@@ -60,9 +63,9 @@ export function unitsPerPixel(distance) {
 
 const keeperSpot = groundAt(196, 456);
 // the tide pole stands in the water just past the boat's bow, clear of the interface's left column
-const poleSpot = groundAt(352, 468);
+const poleSpot = groundAt(388, 470);
 export const POLE_TOP_Y = 316;
-export const POLE_FOOT_Y = 468;
+export const POLE_FOOT_Y = 470;
 const moonDirection = directionAt(472, 148);
 const beaconDirection = directionAt(388, 0).setY(0).normalize();
 const actionCentre = groundAt(700, 430);
@@ -91,7 +94,7 @@ export function foeSlots(foes) {
     return {
       sx, sy, feet, distance, sizeClass, back,
       pixels: CLASS_PIXELS[sizeClass] * shrink,
-      spritePixels: SPRITE_PIXELS[sizeClass] * shrink,
+      spritePixels: Math.max(SPRITE_MIN, SPRITE_PIXELS[sizeClass] * shrink),
     };
   });
 }

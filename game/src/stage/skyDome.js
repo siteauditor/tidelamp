@@ -1,7 +1,7 @@
 // The sky: a gradient dome with a dusk band low on the horizon, twinkling stars, the moon's disc and halo,
 // and a few drifting cloud planes. The same sky function is exported as GLSL so the sea can reflect it.
 import {
-  Mesh, SphereGeometry, ShaderMaterial, BackSide, PlaneGeometry, Color, Group, NormalBlending,
+  Mesh, SphereGeometry, ShaderMaterial, BackSide, PlaneGeometry, Color, Group, NormalBlending, AdditiveBlending,
 } from 'three';
 import { mulberry } from './stageRandom.js';
 
@@ -48,6 +48,8 @@ uniform float uTime;
 uniform float uSeed;
 uniform vec3 uFog;
 uniform float uStarCut;
+uniform float uOverlay;
+uniform float uDisc;
 varying vec3 vDir;
 float hash3(vec3 p) { p = fract(p * 0.3183099 + uSeed * 0.013); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise2(vec2 p) {
@@ -59,6 +61,11 @@ float noise2(vec2 p) {
 void main() {
   vec3 d = normalize(vDir);
   vec3 c = skyColor(d);
+  // over a rendered sky plate the dome adds only its moon glow, moon and stars
+  if (uOverlay > 0.5) {
+    float m = max(dot(d, uMoonDir), 0.0);
+    c = uMoonColor * uMoonStrength * (pow(m, 1200.0) * 0.5 + pow(m, 160.0) * 0.16 + pow(m, 14.0) * 0.035);
+  }
   // stars: one candidate per cell of a cube lattice wrapped on the dome
   vec3 p = d * 260.0;
   vec3 cell = floor(p);
@@ -72,7 +79,7 @@ void main() {
   }
   // moon disc with darker seas on its face
   float r = acos(clamp(dot(d, uMoonDir), -1.0, 1.0));
-  float disc = smoothstep(0.0245, 0.0225, r);
+  float disc = smoothstep(0.0245, 0.0225, r) * uDisc;
   if (disc > 0.0) {
     vec3 up = abs(uMoonDir.y) < 0.95 ? vec3(0, 1, 0) : vec3(1, 0, 0);
     vec3 ax = normalize(cross(up, uMoonDir));
@@ -83,7 +90,7 @@ void main() {
     c = mix(c, uMoonDisc * uMoonStrength * 2.6 * limb * (0.78 + 0.22 * smoothstep(0.35, 0.7, maria)), disc);
   }
   // below the horizon the dome shows the fog colour, so the sea's far edge melts into it
-  c = mix(c, uFog, smoothstep(0.01, -0.03, d.y));
+  c = mix(c, uFog * (1.0 - uOverlay), smoothstep(0.01, -0.03, d.y));
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -143,7 +150,7 @@ export function createSky(palette, moonDirection, duskDirection, seed) {
     uDuskGlow: { value: new Color() }, uDuskStrength: { value: 0.5 }, uDuskDir: { value: duskDirection.clone() },
     uMoonDir: { value: moonDirection.clone().normalize() }, uMoonColor: { value: new Color() }, uMoonStrength: { value: 1 },
     uMoonDisc: { value: new Color() }, uStars: { value: 1 }, uStarCut: { value: 0.9965 }, uTime: { value: 0 },
-    uSeed: { value: seed % 997 }, uFog: { value: new Color() },
+    uSeed: { value: seed % 997 }, uFog: { value: new Color() }, uOverlay: { value: 0 }, uDisc: { value: 1 },
   };
   const dome = new Mesh(
     new SphereGeometry(1500, 48, 24),
@@ -152,6 +159,16 @@ export function createSky(palette, moonDirection, duskDirection, seed) {
   dome.renderOrder = -10;
   dome.frustumCulled = false;
   group.add(dome);
+  // the same dome again, drawn additively after a rendered sky plate: only its moon glow, moon and stars
+  const overlayUniforms = { ...uniforms, uOverlay: { value: 1 }, uDisc: { value: 1 }, uMoonDir: { value: moonDirection.clone().normalize() } };
+  const overlayDome = new Mesh(dome.geometry, new ShaderMaterial({
+    uniforms: overlayUniforms, vertexShader: DOME_VERTEX, fragmentShader: DOME_FRAGMENT, side: BackSide,
+    depthWrite: false, transparent: true, blending: AdditiveBlending, fog: false,
+  }));
+  overlayDome.renderOrder = -18;
+  overlayDome.frustumCulled = false;
+  overlayDome.visible = false;
+  group.add(overlayDome);
 
   const clouds = [];
   const cloudGeometry = new PlaneGeometry(1, 1);
@@ -178,6 +195,8 @@ export function createSky(palette, moonDirection, duskDirection, seed) {
     group.add(mesh);
   }
 
+  let overlay = false;
+  let cloudCount = clouds.length;
   const sky = {
     group,
     uniforms,
@@ -198,7 +217,19 @@ export function createSky(palette, moonDirection, duskDirection, seed) {
       }
     },
     setCloudCount(count) {
-      clouds.forEach((cloud, index) => { cloud.mesh.visible = index < count; });
+      cloudCount = count;
+      clouds.forEach((cloud, index) => { cloud.mesh.visible = index < count && !overlay; });
+    },
+    /**
+     * Over a rendered sky plate: the dome adds only the moon's glow (at `moonDir`, where the plate's moon is),
+     * the stars and, when `disc` is set, the moon itself; its clouds give way to the plate's.
+     */
+    setOverlay(on, moonDir = null, disc = true) {
+      overlay = on;
+      overlayDome.visible = on;
+      overlayUniforms.uDisc.value = disc ? 1 : 0;
+      overlayUniforms.uMoonDir.value.copy(moonDir ?? moonDirection).normalize();
+      sky.setCloudCount(cloudCount);
     },
     update(time, camera) {
       uniforms.uTime.value = time;
@@ -213,6 +244,7 @@ export function createSky(palette, moonDirection, duskDirection, seed) {
     dispose() {
       dome.geometry.dispose();
       dome.material.dispose();
+      overlayDome.material.dispose();
       cloudGeometry.dispose();
       for (const cloud of clouds) cloud.mesh.material.dispose();
     },

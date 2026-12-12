@@ -15,6 +15,8 @@ export function createStageCamera({ reducedMotion }) {
   let target = poses.combat;
   let mode = 'combat';
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  // the part of the view that moves with the pointer and the sway, for layers that need their own parallax
+  const parallax = { yaw: 0, pitch: 0, x: 0, y: 0 };
   const push = { value: 0, velocity: 0 };
   const forward = new Vector3();
   let motion = reducedMotion ? 0.2 : 1;
@@ -31,8 +33,14 @@ export function createStageCamera({ reducedMotion }) {
     const swayX = Math.sin(time * 0.23) * 0.03;
     camera.position.y += swayY * motion;
     camera.position.x += swayX * motion;
-    const yaw = current.yaw + (Math.sin(time * 0.17) * 0.004 - pointer.sx * 0.014) * motion;
-    const pitch = current.pitch + (Math.sin(time * 0.29 + 0.7) * 0.003 - pointer.sy * 0.008) * motion;
+    const yawShift = (Math.sin(time * 0.17) * 0.004 - pointer.sx * 0.014) * motion;
+    const pitchShift = (Math.sin(time * 0.29 + 0.7) * 0.003 - pointer.sy * 0.008) * motion;
+    parallax.yaw = yawShift;
+    parallax.pitch = pitchShift;
+    parallax.x = pointer.sx * motion;
+    parallax.y = pointer.sy * motion;
+    const yaw = current.yaw + yawShift;
+    const pitch = current.pitch + pitchShift;
     camera.rotation.set(pitch, yaw, Math.sin(time * 0.41) * 0.006 * motion);
     camera.getWorldDirection(forward);
     camera.position.addScaledVector(forward, push.value * 1.6 * motion);
@@ -43,6 +51,7 @@ export function createStageCamera({ reducedMotion }) {
 
   const rig = {
     camera,
+    parallax,
     get mode() { return mode; },
     /** Glide to a screen's pose; `pose` overrides the stored one (the boss intro is built from the boss). */
     setMode(next, pose) {

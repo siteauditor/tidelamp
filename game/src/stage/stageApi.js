@@ -16,6 +16,8 @@ import { createFoeAnimator } from './foeAnimator.js';
 import { updateCreatureRim } from './creatureMaterial.js';
 import { createSpriteLibrary } from './spriteLibrary.js';
 import { createSeaReflection } from './seaReflection.js';
+import { createPlates } from './plateLayers.js';
+import { createParticles } from './stageParticles.js';
 import { attachKeeperSprite, updateSpriteShared } from './spriteActors.js';
 import { unitsPerPixel } from './stageLayout.js';
 import { paletteFor, mixPalettes } from './actPalettes.js';
@@ -25,7 +27,7 @@ import { layout, bossIntroPose, STAGE_WIDTH, STAGE_HEIGHT } from './stageLayout.
 import { hashSeed } from './stageRandom.js';
 
 const PALETTE_GLIDE_S = 1.6;
-const KEEPER_SPRITE_PIXELS = 290;
+const KEEPER_SPRITE_PIXELS = 330;
 const EVENT_IMPACT_MS = { hit: 60, guard: 140, status: 120, cardPlayed: 180, victory: 700, defeat: 900 };
 
 /** Build the stage on a canvas. Throws when WebGL is unavailable; the interface then keeps its flat backdrop. */
@@ -48,6 +50,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   const sky = createSky(palette, layout.moonDirection, duskDirection, seedNumber);
   const tide = createTide(palette, seedNumber);
   const sea = createSea({ palette, tide, preset, seed: seedNumber, moonDirection: layout.moonDirection, duskDirection, centre: layout.actionCentre });
+  const particles = createParticles({ preset, seed: seedNumber, wind: { x: sea.waves[0].dx, z: sea.waves[0].dz } });
   const lights = createLights({ palette, moonDirection: layout.moonDirection, centre: layout.actionCentre, keeperSpot: layout.keeperSpot });
   const pieces = createSetPieces({ palette, seed: seedNumber, preset });
   const keeper = createKeeper();
@@ -63,7 +66,17 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   const bow = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).addScaledVector(new Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), 0.42);
   keeper.group.rotation.y = Math.atan2(-bow.z, bow.x);
   keeper.lightMount.add(lights.lantern);
-  scene.add(sky.group, sea.mesh, tide.group, pieces.group, keeper.group, foes.group, ...lights.nodes);
+  // rendered backdrop plates, when present, take over from the real-time sky clouds, islands and beacon
+  const plates = createPlates({
+    renderer, camera: rig.camera, parallax: rig.parallax,
+    onChange(has) {
+      sky.setOverlay(has.sky, has.moonDir, has.disc);
+      pieces.islands.visible = !has.far;
+      pieces.beacon.visible = !has.far;
+    },
+  });
+  plates.setAct(act);
+  scene.add(sky.group, plates.group, sea.mesh, tide.group, pieces.group, keeper.group, foes.group, particles.group, ...lights.nodes);
 
   const state = {
     lantern: 1, mode: 'combat', mood: screenMood('combat'), moodTarget: screenMood('combat'),
@@ -82,6 +95,8 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
     tide.setPalette(p);
     lights.setPalette(p);
     pieces.setPalette(p);
+    plates.setPalette(p);
+    particles.setPalette(p);
     scene.fog.color.copy(p.fog);
     scene.fog.density = p.fogDensity;
     post.setGrade(p.grade);
@@ -95,6 +110,8 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
     lights.setPreset(preset);
     sky.setCloudCount(preset.clouds);
     pieces.setPreset(preset);
+    plates.setPreset(preset);
+    particles.setPreset(preset);
     scene.traverse((o) => {
       if (!o.material) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true;
@@ -110,7 +127,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   const lanternWorld = new Vector3();
   const lampDirection = new Vector3();
   const foamList = [];
-  const mirrorHidden = [sea.mesh];
+  const mirrorHidden = [sea.mesh, particles.group];
   const anchorCache = new Map();
   const projected = new Vector3();
   const start = performance.now();
@@ -142,6 +159,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
 
     tide.update(now, dt);
     rig.update(dt, time);
+    plates.update(dt);
     sky.update(time, rig.camera);
     if (!keeper.sprite && sprites.has('keeper')) {
       // the rendered keeper and boat: at least 220 px wide on the stage, waterline where the boat floats
@@ -163,7 +181,9 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
     foamList.length = 0;
     foamList.push({ x: keeper.group.position.x, z: keeper.group.position.z, radius: 1.05, strength: 0.7 });
     foamList.push({ x: tide.pole.position.x, z: tide.pole.position.z, radius: 0.12, strength: 0.9 });
-    sea.setFoam(foes.foam(foamList));
+    const foamAll = foes.foam(foamList);
+    sea.setFoam(foamAll);
+    particles.update(time, tide.level, lanternWorld, foamAll);
     lampDirection.copy(lanternWorld).sub(layout.actionCentre).normalize();
     updateCreatureRim(palette.moon, layout.moonDirection, rig.camera, 1.7 * palette.moonStrength, palette.lantern, lampDirection, 0.85 * lights.lanternLevel * flicker * lights.lanternBoost);
 
@@ -232,6 +252,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
       if (target.act === palette.act && !glide) return;
       glide = { from: palette, to: target, t: state.frame === 0 ? 1 : 0 };
       if (state.frame === 0) { palette = target; glide = null; applyPalette(palette); }
+      plates.setAct(next);
     },
     setTide(levelName, animate) {
       return tide.set(levelName, Boolean(animate) && state.frame > 0, performance.now());
@@ -278,6 +299,8 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
       sea.dispose();
       tide.dispose();
       pieces.dispose();
+      plates.dispose();
+      particles.dispose();
       post.dispose();
       scene.traverse((o) => { o.geometry?.dispose?.(); });
       view.dispose();
@@ -329,7 +352,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
 
   // ?stagedebug hands the parts to the console for looking at things up close
   if (/[?&]stagedebug\b/.test(window.location?.search ?? '')) {
-    window.tidelampStage = { stage, rig, scene, foes, keeper, tide, sea, lights, pieces, post, sprites, mirror };
+    window.tidelampStage = { stage, rig, scene, foes, keeper, tide, sea, lights, pieces, post, sprites, mirror, plates };
   }
   state.raf = requestAnimationFrame(frame);
   return stage;
