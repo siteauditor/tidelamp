@@ -17,6 +17,7 @@ import { openDeckViewer } from './deckViewer.js';
 import { installKeyboardControls } from './keyboardControls.js';
 import { installTooltips } from './tooltips.js';
 import { logMarkup, recordEvents } from './shipLog.js';
+import { createStageBridge } from './stageBridge.js';
 
 /** Start the game in the stage. `params` are the page's query parameters. */
 export function startTidelamp(stage, params) {
@@ -27,6 +28,8 @@ export function startTidelamp(stage, params) {
     sounds: createSoundBoard(settings),
   };
   applySettings(app);
+  app.sea = createStageBridge(app);
+  app.sea.onModeChange(() => app.view?.relayout?.());
   app.sound = (name) => app.sounds.play(name);
   app.unlockAudio = () => app.sounds.unlock();
   app.hasSave = () => loadRun() !== null;
@@ -102,6 +105,7 @@ export function show(app) {
   else if (run.phase === 'actEnd') view = { ...mountActPlate(app), kind: 'act' };
   else view = { ...mountSummary(app), kind: 'summary' };
   app.view = view;
+  app.sea.setScreen(view.kind, run);
   // Each act has its own quiet loop; the title hums act 1's, and the summary is left to its closing chord.
   app.sounds.setAct(!run ? 1 : view.kind === 'summary' ? 0 : run.act);
   if (run?.pick) openDeckViewer(app, { pick: run.pick.kind, source: run.pick.source });

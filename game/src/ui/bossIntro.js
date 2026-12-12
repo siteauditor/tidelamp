@@ -33,7 +33,8 @@ function openBossIntro(app, def) {
     + '</div>';
   app.stage.appendChild(veil);
   app.sound('tide');
-  const close = () => { veil.remove(); app.overlay = null; };
+  app.sea.setCamera('bossIntro');
+  const close = () => { veil.remove(); app.overlay = null; app.sea.setCamera('combat'); };
   veil.addEventListener('click', close);
   app.overlay = { close, onKey: (key) => { if (key === 'Enter' || key === ' ' || key === 'Escape') close(); return true; } };
 }

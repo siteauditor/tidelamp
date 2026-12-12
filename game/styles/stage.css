@@ -40,6 +40,22 @@ html, body {
   pointer-events: none;
 }
 
+/* The lit sea: one canvas under every screen. Until its first full frame (or with ?stage=off, or after a lost
+   context) the flat table above stands in and the canvas stays invisible. */
+.sea-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-move);
+}
+#stage.has-sea { background: var(--table-deep); }
+#stage.has-sea::before { display: none; }
+#stage.has-sea .sea-canvas { opacity: 1; }
+
 .screen {
   position: absolute;
   inset: 0;

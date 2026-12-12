@@ -44,6 +44,8 @@ export function mountCombatScreen(app) {
   view.play = (events) => play(view, events);
   view.finish = () => finishPlayback(view);
   view.refresh = () => renderLive(view);
+  view.relayout = () => renderLive(view);
+  app.sea.enterCombat(combat(view));
   view.interaction = attachHandInteraction(view);
   renderLive(view);
   view.tips = attachFirstCombatTips(view);
@@ -64,6 +66,7 @@ export function renderFrame(view, frame, event = null) {
   root.querySelector('.top-slot').innerHTML = topBarMarkup({ ...run, hp: frame.player.hp }, routeAhead(run.chart, run.position));
   root.querySelector('.tide-slot').innerHTML = tideGaugeFor({ ...state, tide: frame.tide, tideLock: frame.tideLock });
   root.querySelector('.energy-slot').innerHTML = energyLanternMarkup(frame.energy, state.maxEnergy);
+  app.sea.setLantern(frame.energy / Math.max(1, state.maxEnergy));
   root.querySelector('.pile.deck .count').textContent = frame.counts.draw;
   root.querySelector('.pile.discard .count').textContent = frame.counts.discard;
   root.querySelector('.pile.ash .count').textContent = frame.counts.exhaust;
@@ -209,6 +212,7 @@ function fighterElement(view, ref) {
 function applyEvent(view, event) {
   if (event.frame) renderFrame(view, event.frame, event);
   const { app } = view;
+  app.sea.combatEvent(event, combat(view));
   const at = (ref, offset = -20) => {
     const element = fighterElement(view, ref);
     return element ? stageCentre(app.stage, element, offset) : null;
