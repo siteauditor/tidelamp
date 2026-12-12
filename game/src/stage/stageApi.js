@@ -99,6 +99,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   const ready = new Promise((resolve) => { resolveReady = resolve; });
   const surface = { height: 0, nx: 0, ny: 1, nz: 0 };
   const lanternWorld = new Vector3();
+  const lampDirection = new Vector3();
   const foamList = [];
   const anchorCache = new Map();
   const projected = new Vector3();
@@ -148,7 +149,8 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
     foamList.push({ x: keeper.group.position.x, z: keeper.group.position.z, radius: 1.05, strength: 0.7 });
     foamList.push({ x: tide.pole.position.x, z: tide.pole.position.z, radius: 0.12, strength: 0.9 });
     sea.setFoam(foes.foam(foamList));
-    updateCreatureRim(palette.moon, layout.moonDirection, rig.camera, 1.25 * palette.moonStrength);
+    lampDirection.copy(lanternWorld).sub(layout.actionCentre).normalize();
+    updateCreatureRim(palette.moon, layout.moonDirection, rig.camera, 1.7 * palette.moonStrength, palette.lantern, lampDirection, 0.85 * lights.lanternLevel * flicker * lights.lanternBoost);
 
     post.state.uExposure.value = palette.grade.exposure * state.mood.exposure;
     post.state.uDesaturate.value = state.mood.desaturate;

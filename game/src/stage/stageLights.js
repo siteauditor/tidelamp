@@ -38,7 +38,7 @@ export function createLights({ palette, moonDirection, centre, keeperSpot }) {
   const hemi = new HemisphereLight(palette.hemiSky, palette.hemiGround, 0.32);
 
   // a faint cool fill from the camera's side, so the faces turned away from the moon keep some form
-  const fill = new DirectionalLight(palette.hemiSky, 0.28);
+  const fill = new DirectionalLight(palette.hemiSky, 0.14);
   fill.position.copy(centre).add(new Vector3(-moonDirection.x * 40, 12, -moonDirection.z * 40));
   fill.target = target;
 
