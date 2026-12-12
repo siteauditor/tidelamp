@@ -121,11 +121,11 @@ export function createPost(renderer) {
   quadScene.add(quad);
   const quadCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  const bright = quadMaterial(BRIGHT, { tInput: { value: null }, uThreshold: { value: 1.0 }, uKnee: { value: 0.45 } });
+  const bright = quadMaterial(BRIGHT, { tInput: { value: null }, uThreshold: { value: 0.92 }, uKnee: { value: 0.5 } });
   const down = quadMaterial(DOWN, { tInput: { value: null }, uTexel: { value: new Vector2() } });
   const up = quadMaterial(UP, { tInput: { value: null }, uTexel: { value: new Vector2() }, uWeight: { value: 1 } }, AdditiveBlending);
   const composite = quadMaterial(COMPOSITE, {
-    tScene: { value: null }, tBloom: { value: null }, uBloom: { value: 0.32 }, uUseBloom: { value: 1 }, uExposure: { value: 1 },
+    tScene: { value: null }, tBloom: { value: null }, uBloom: { value: 0.44 }, uUseBloom: { value: 1 }, uExposure: { value: 1 },
     uShadowTint: { value: new Vector3() }, uHighTint: { value: new Vector3() }, uSaturation: { value: 1 }, uContrast: { value: 1 },
     uVignette: { value: 0.6 }, uGrain: { value: 0.025 }, uTime: { value: 0 }, uDesaturate: { value: 0 }, uWarmth: { value: 0 },
     uResolution: { value: new Vector2(1, 1) },

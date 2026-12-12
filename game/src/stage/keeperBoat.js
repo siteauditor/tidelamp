@@ -212,25 +212,31 @@ export function createKeeper() {
   // the lantern's own cage would shut its light in: it casts no shadow
   lantern.traverse((o) => { o.castShadow = false; });
 
-  const motion = { roll: 0, rollVelocity: 0, pull: 0, flare: 0, thrust: 0 };
+  const motion = { roll: 0, rollVelocity: 0, pull: 0, flare: 0, thrust: 0, hurt: 0 };
   const tmpQ = new Quaternion();
   const tmpE = new Euler();
+  const spriteState = { roll: 0, hurt: 0, flare: 0 };
 
-  return {
+  const keeperParts = {
     group: boat,
+    body,
     lantern,
+    lanternNode: lantern,
     lightMount,
     halo,
+    haloScale: 1,
+    sprite: null,
     glassMaterial,
     anchors: { head: headAnchor, centre: centreAnchor, feet: feetAnchor },
     length: LENGTH,
-    /** A blow lands on the boat: it rolls away and the coat flashes. */
-    hit(strength) { motion.rollVelocity += 1.6 * strength; },
+    /** A blow lands on the boat: it rolls away and flashes. */
+    hit(strength) { motion.rollVelocity += 1.6 * strength; motion.hurt = Math.max(motion.hurt, strength); },
     /** A card is played: the lantern flares, and attacks thrust the oar. */
     cardPlayed(isAttack) { motion.flare = 1; if (isAttack) motion.thrust = 1; },
-    update(time, dt, surface, lanternLevel) {
+    /** `waterY` is the height of the water under the boat, tide and swell included. */
+    update(time, dt, surface, lanternLevel, waterY) {
       // float on the swell: height and a tilt that follows the wave normal, plus the rolling from blows
-      boat.position.y = surface.height - 0.06;
+      boat.position.y = waterY - 0.06;
       motion.rollVelocity += (-motion.roll * 26 - motion.rollVelocity * 4.5) * dt;
       motion.roll += motion.rollVelocity * dt;
       const tiltX = Math.atan2(surface.nz, surface.ny) * 0.8;
@@ -254,8 +260,16 @@ export function createKeeper() {
       const burn = lanternLevel * (1 + motion.flare * 0.8);
       glassMaterial.emissiveIntensity = 1.2 + 5.5 * burn;
       halo.material.opacity = 0.25 + 0.6 * burn;
-      halo.scale.setScalar(1.1 + 0.9 * burn);
+      halo.scale.setScalar((1.1 + 0.9 * burn) * keeperParts.haloScale);
+      motion.hurt = Math.max(0, motion.hurt - dt * 3);
+      if (keeperParts.sprite) {
+        spriteState.roll = tiltZ * 0.5 + motion.roll * 0.25;
+        spriteState.hurt = motion.hurt;
+        spriteState.flare = motion.flare;
+        keeperParts.sprite.update(spriteState);
+      }
       return motion.flare;
     },
   };
+  return keeperParts;
 }

@@ -3,7 +3,7 @@
 // over the seabed, reflects the sky by fresnel, draws the moon's glitter path and the lantern's highlight,
 // and lays foam where things meet the water. `waveAt` gives the same swell on the CPU so floating things
 // bob and tilt with it.
-import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderMaterial, Color, Vector3, Vector4 } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderMaterial, Color, Vector3, Vector4, Matrix4 } from 'three';
 import { SKY_GLSL } from './skyDome.js';
 import { mulberry } from './stageRandom.js';
 
@@ -16,7 +16,7 @@ function buildWaves(seed) {
   const rng = mulberry(seed ^ 0x3a7e);
   const base = -0.5 + rng() * 0.3;
   const spec = [
-    [0.0, 26, 0.16, 0.5], [0.45, 17, 0.11, 0.55], [-0.5, 11.5, 0.075, 0.6], [0.9, 7.8, 0.05, 0.6],
+    [0.0, 26, 0.2, 0.5], [0.45, 17, 0.14, 0.55], [-0.5, 11.5, 0.075, 0.6], [0.9, 7.8, 0.05, 0.6],
     [-1.1, 5.3, 0.032, 0.65], [0.25, 3.7, 0.022, 0.7], [1.5, 2.6, 0.014, 0.7], [-0.25, 1.9, 0.01, 0.7],
   ];
   return spec.map(([angle, length, amplitude, steep], i) => {
@@ -44,7 +44,8 @@ function polarGrid(centreX, centreZ, rings, spokes, radius) {
       const b = i * spokes + ((j + 1) % spokes);
       const c = (i + 1) * spokes + j;
       const d = (i + 1) * spokes + ((j + 1) % spokes);
-      indices.push(a, c, b, b, c, d);
+      // counter-clockwise seen from above, so the surface faces the sky
+      indices.push(a, b, c, b, d, c);
     }
   }
   const geometry = new BufferGeometry();
@@ -111,14 +112,19 @@ uniform float uRain;
 uniform float uSeed;
 uniform sampler2D uReflection;
 uniform float uReflect;
-uniform vec2 uViewport;
+uniform mat4 uReflectMatrix;
+uniform float uFogStart;
 varying vec3 vWorld;
 varying float vCrest;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed) * 43758.5453); }
 float noise(vec2 p) {
-  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  vec2 i = floor(p); vec2 f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+// two rotated layers, so the lattice of the value noise never shows
+float softNoise(vec2 p) {
+  return 0.5 * noise(p) + 0.5 * noise(mat2(0.8, -0.6, 0.6, 0.8) * p * 1.7 + 11.3);
 }
 float seabed(vec2 xz) {
   vec2 uv = (xz - uSeabedBounds.xy) / uSeabedBounds.zw;
@@ -133,15 +139,18 @@ void main() {
   float detail = 1.0 / (1.0 + dist * 0.035);
   vec3 n = vec3(0.0, 1.0, 0.0);
   float far = 1.0 - smoothstep(120.0, 700.0, length(vWorld.xz - cameraPosition.xz));
+  // the swell reads more strongly in the shading near the camera, so its long rolls show under the boat
+  float swellShade = 1.0 + 0.9 * (1.0 - smoothstep(6.0, 60.0, dist));
   for (int i = 0; i < SEA_WAVES; i++) {
     vec4 a = uWaveA[i];
     vec4 b = uWaveB[i];
     float f = a.z * dot(a.xy, vWorld.xz) - b.y * uTime + b.z;
-    float wa = a.z * a.w * uCalm * far;
+    float wa = a.z * a.w * uCalm * far * swellShade;
     n.x -= a.x * wa * cos(f);
     n.z -= a.y * wa * cos(f);
     n.y -= b.x * wa * sin(f);
   }
+  // finer waves in a spread of directions: chop near, fading to a smooth far sea
   for (int i = 0; i < FRAG_WAVES; i++) {
     float fi = float(i);
     float ang = 0.7 + fi * 2.39996 + uSeed * 0.01;
@@ -151,9 +160,29 @@ void main() {
     float f = k * dot(d, vWorld.xz) - sqrt(9.8 * k) * uTime + fi * 1.7;
     n.xz -= d * k * amp * cos(f) * detail;
   }
-  float rip = noise(vWorld.xz * 2.6 + vec2(uTime * 0.35, -uTime * 0.2)) - noise(vWorld.xz * 2.6 + vec2(0.37, 0.0) + vec2(uTime * 0.35, -uTime * 0.2));
-  float rip2 = noise(vWorld.xz * 2.6 + vec2(uTime * 0.35, -uTime * 0.2)) - noise(vWorld.xz * 2.6 + vec2(0.0, 0.37) + vec2(uTime * 0.35, -uTime * 0.2));
-  n.xz += vec2(rip, rip2) * 0.22 * detail * (0.5 + 0.5 * uCalm);
+  float nearDetail = 1.0 - smoothstep(4.0, 40.0, dist);
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float ang = 2.1 + fi * 1.9 + uSeed * 0.02;
+    vec2 d = vec2(cos(ang), sin(ang));
+    float k = 6.2831 / (0.55 - fi * 0.08);
+    float f = k * dot(d, vWorld.xz) - sqrt(9.8 * k) * uTime + fi * 2.3;
+    n.xz -= d * k * 0.0026 * cos(f) * nearDetail * (0.5 + 0.5 * uCalm);
+  }
+  // rings that run out from everything sitting in the water, and the dark patch right under it
+  float contact = 0.0;
+  for (int i = 0; i < ${MAX_FOAM}; i++) {
+    vec4 f = uFoam[i];
+    if (f.w <= 0.0) continue;
+    vec2 off = vWorld.xz - f.xy;
+    float d = length(off);
+    float x = d - f.z * 0.85;
+    contact = max(contact, smoothstep(f.z * 1.35 + 0.35, f.z * 0.45, d) * f.w);
+    if (x > 0.0 && x < 5.0) {
+      float env = exp(-x * 0.75) * smoothstep(0.0, 0.25, x) * f.w;
+      n.xz -= (off / max(d, 0.001)) * cos(x * 7.5 - uTime * 2.6) * 0.16 * env;
+    }
+  }
   // rain rings in the Deep
   if (uRain > 0.0) {
     vec2 cell = floor(vWorld.xz * 1.4);
@@ -175,27 +204,35 @@ void main() {
   R.y = abs(R.y);
   vec3 sky = skyColor(R);
   #ifdef SEA_REFLECTION
-  vec2 suv = gl_FragCoord.xy / uViewport + N.xz * 0.04;
-  vec3 mirrored = texture2D(uReflection, suv).rgb;
-  sky = mix(sky, mirrored, uReflect * smoothstep(0.0, 0.25, fres));
+  // the mirrored scene (sky, moon, beacon, lantern and every actor), shaken by the wave normals
+  vec4 rc = uReflectMatrix * vec4(vWorld.x, uLevel, vWorld.z, 1.0);
+  vec2 ruv = rc.xy / rc.w + N.xz * (0.02 + 1.4 / (dist + 6.0));
+  vec3 mirrored = texture2D(uReflection, clamp(ruv, vec2(0.001), vec2(0.999))).rgb;
+  sky = mix(sky, mirrored * 0.88, uReflect);
   #endif
   // light through the crest facing the moon
   float scatter = pow(max(dot(V, -uMoonDir) * 0.5 + 0.5, 0.0), 3.0) * clamp(vCrest * 2.2 + 0.25, 0.0, 1.2);
+  // the near water reads darker, looking down into it
+  body *= mix(0.62, 1.0, smoothstep(3.0, 35.0, dist));
   vec3 col = mix(body + uScatter * scatter * 0.35 * uMoonStrength, sky, fres);
-  // the moon's glitter path
+  // dark near the eye, so the lit things and the far sheen carry the picture
+  col *= mix(0.5, 1.0, smoothstep(3.0, 34.0, dist));
+  // the moon's glitter path: a broad sheen, a path, and sparks where facets catch it
   float m = max(dot(R, uMoonDir), 0.0);
-  float glitter = pow(m, 1600.0) * 9.0 + pow(m, 300.0) * 1.1 + pow(m, 40.0) * 0.12;
+  float glitter = min(pow(m, 2400.0) * 3.2 + pow(m, 320.0) * 0.55 + pow(m, 40.0) * 0.07, 4.0);
   col += uMoonColor * glitter * uMoonStrength * (0.3 + 0.7 * smoothstep(0.0, 0.06, uMoonDir.y + 0.03));
-  // the lantern: warm highlight and a warm wash on the water round the boat
+  // the lantern: a warm pool on the water round the boat, and a streak broken by the waves toward the eye
   vec3 toLamp = uLanternPos - vWorld;
   float lampDist = length(toLamp);
   vec3 L = toLamp / lampDist;
   vec3 H = normalize(L + V);
-  float atten = uLantern / (1.0 + lampDist * lampDist * 0.09);
-  col += uLanternColor * pow(max(dot(N, H), 0.0), 220.0) * atten * 22.0;
-  col += uLanternColor * atten * 0.06 * (0.4 + 0.6 * max(dot(N, L), 0.0));
+  float atten = uLantern / (1.0 + lampDist * lampDist * 0.07);
+  float nh = max(dot(N, H), 0.0);
+  col += uLanternColor * (pow(nh, 90.0) * 2.2 + pow(nh, 700.0) * 12.0) * atten * 4.0;
+  col += uLanternColor * atten * 0.14 * (0.35 + 0.65 * max(dot(N, L), 0.0));
+  col *= 1.0 - 0.5 * contact;
   // foam: shores (depth near zero), things in the water, crests, and the line a turning tide leaves
-  float foamNoise = noise(vWorld.xz * 3.1 + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + noise(vWorld.xz * 7.3 - uTime * 0.2) * 0.4;
+  float foamNoise = softNoise(vWorld.xz * 3.1 + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + softNoise(vWorld.xz * 7.3 - uTime * 0.2) * 0.4;
   float shore = (1.0 - smoothstep(0.0, 0.26 + uFoamPulse * 0.4, depth)) * step(-0.05, depth);
   float foam = shore * smoothstep(0.25, 0.65, foamNoise + 0.25 + uFoamPulse * 0.3);
   for (int i = 0; i < ${MAX_FOAM}; i++) {
@@ -206,6 +243,11 @@ void main() {
     foam = max(foam, ring * f.w * smoothstep(0.3, 0.7, foamNoise + 0.2));
   }
   foam = max(foam, smoothstep(0.55, 0.95, vCrest * 3.0 + foamNoise * 0.4) * 0.35 * uCalm);
+  // long foam streaks laid down the wind, drifting slowly
+  vec2 wind = uWaveA[0].xy;
+  vec2 rowSpace = vec2(dot(vWorld.xz, vec2(-wind.y, wind.x)) * 0.9, dot(vWorld.xz, wind) * 0.07 + uTime * 0.02);
+  float rows = softNoise(rowSpace + softNoise(vWorld.xz * 0.21) * 1.4);
+  foam = max(foam, smoothstep(0.7, 0.86, rows) * smoothstep(0.35, 0.75, foamNoise) * 0.42 * uCalm * (1.0 - smoothstep(30.0, 140.0, dist)));
   vec3 foamLit = uFoamColor * (0.16 + 0.22 * uMoonStrength) + uLanternColor * atten * 0.35;
   col = mix(col, foamLit, clamp(foam, 0.0, 1.0) * detail * 1.4);
   // living light in the Deep: sparks that wake in the swell and in foam
@@ -217,7 +259,9 @@ void main() {
     float pulse = 0.5 + 0.5 * sin(uTime * (1.0 + h * 3.0) + h * 30.0);
     col += uBiolumColor * (spark * pulse * 3.5 + foam * 0.5) * uBiolum * detail;
   }
-  float fog = 1.0 - exp(-pow(uFogDensity * dist, 2.0));
+  // haze builds only with distance: clear round the actors, soft toward the horizon
+  float fog = 1.0 - exp(-pow(uFogDensity * max(dist - uFogStart, 0.0), 2.0));
+  fog = max(fog, smoothstep(90.0, 1100.0, dist) * 0.6);
   col = mix(col, uFog, fog);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -264,7 +308,7 @@ export function createSea({ palette, tide, preset, seed, moonDirection, duskDire
     uSeabed: { value: tide.texture }, uSeabedBounds: { value: new Vector4(...tide.bounds) }, uHeightRange: { value: tide.heightRange },
     uFoam: { value: foam }, uFoamPulse: { value: 0 },
     uBiolum: { value: 0 }, uBiolumColor: { value: new Color() }, uRain: { value: 0 }, uSeed: { value: (seed % 1000) * 0.37 },
-    uReflection: { value: null }, uReflect: { value: 0 }, uViewport: { value: [1, 1] },
+    uReflection: { value: null }, uReflect: { value: 0 }, uReflectMatrix: { value: new Matrix4() }, uFogStart: { value: 14 },
     // the sky, shared names with the dome
     uZenith: { value: new Color() }, uSkyMid: { value: new Color() }, uHorizon: { value: new Color() },
     uDuskGlow: { value: new Color() }, uDuskStrength: { value: 0.5 }, uDuskDir: { value: duskDirection.clone() },
@@ -276,10 +320,16 @@ export function createSea({ palette, tide, preset, seed, moonDirection, duskDire
   mesh.renderOrder = -1;
 
   let waveCount = preset.seaWaves;
+  let sea = null;
   const applyPreset = (p) => {
     waveCount = p.seaWaves;
     material.defines = { SEA_WAVES: p.seaWaves, FRAG_WAVES: p.fragmentWaves };
-    if (p.reflection) material.defines.SEA_REFLECTION = 1;
+    if (p.reflection && sea?.mirror) {
+      material.defines.SEA_REFLECTION = 1;
+      uniforms.uReflection.value = sea.mirror.texture;
+      uniforms.uReflectMatrix.value = sea.mirror.matrix;
+      uniforms.uReflect.value = 1;
+    } else uniforms.uReflect.value = 0;
     material.needsUpdate = true;
     const old = mesh.geometry;
     mesh.geometry = polarGrid(centre.x, centre.z, p.seaRings, p.seaSpokes, 1400);
@@ -287,11 +337,14 @@ export function createSea({ palette, tide, preset, seed, moonDirection, duskDire
   };
   applyPreset(preset);
 
-  const sea = {
+  sea = {
     mesh,
     uniforms,
     waves,
+    mirror: null,
     setPreset: applyPreset,
+    /** Use a mirror pass (see seaReflection.js) for what the water reflects. */
+    setMirror(mirror, p) { sea.mirror = mirror; applyPreset(p); },
     setPalette(p) {
       uniforms.uDeep.value.copy(p.seaDeep);
       uniforms.uShallow.value.copy(p.seaShallow);

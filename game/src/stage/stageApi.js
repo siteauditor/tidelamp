@@ -14,6 +14,10 @@ import { createSetPieces } from './setPieces.js';
 import { createKeeper } from './keeperBoat.js';
 import { createFoeAnimator } from './foeAnimator.js';
 import { updateCreatureRim } from './creatureMaterial.js';
+import { createSpriteLibrary } from './spriteLibrary.js';
+import { createSeaReflection } from './seaReflection.js';
+import { attachKeeperSprite, updateSpriteShared } from './spriteActors.js';
+import { unitsPerPixel } from './stageLayout.js';
 import { paletteFor, mixPalettes } from './actPalettes.js';
 import { presetFor, guessLevel, createFrameWatch, levelBelow, QUALITY_LEVELS } from './qualityPresets.js';
 import { screenMood, blendMood } from './screenMoods.js';
@@ -21,6 +25,7 @@ import { layout, bossIntroPose, STAGE_WIDTH, STAGE_HEIGHT } from './stageLayout.
 import { hashSeed } from './stageRandom.js';
 
 const PALETTE_GLIDE_S = 1.6;
+const KEEPER_SPRITE_PIXELS = 290;
 const EVENT_IMPACT_MS = { hit: 60, guard: 140, status: 120, cardPlayed: 180, victory: 700, defeat: 900 };
 
 /** Build the stage on a canvas. Throws when WebGL is unavailable; the interface then keeps its flat backdrop. */
@@ -46,7 +51,10 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   const lights = createLights({ palette, moonDirection: layout.moonDirection, centre: layout.actionCentre, keeperSpot: layout.keeperSpot });
   const pieces = createSetPieces({ palette, seed: seedNumber, preset });
   const keeper = createKeeper();
-  const foes = createFoeAnimator({ sea, tide, seed: seedNumber });
+  const sprites = createSpriteLibrary(renderer);
+  const mirror = createSeaReflection(renderer);
+  const eye = { camera: rig.camera };
+  const foes = createFoeAnimator({ sea, tide, seed: seedNumber, sprites, view: eye });
   const post = createPost(renderer);
 
   keeper.group.position.copy(layout.keeperSpot);
@@ -82,7 +90,8 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   function applyPreset() {
     view.setPreset(preset);
     post.setPreset(preset);
-    sea.setPreset(preset);
+    mirror.setPreset(preset);
+    sea.setMirror(mirror, preset);
     lights.setPreset(preset);
     sky.setCloudCount(preset.clouds);
     pieces.setPreset(preset);
@@ -101,6 +110,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
   const lanternWorld = new Vector3();
   const lampDirection = new Vector3();
   const foamList = [];
+  const mirrorHidden = [sea.mesh];
   const anchorCache = new Map();
   const projected = new Vector3();
   const start = performance.now();
@@ -133,14 +143,19 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
     tide.update(now, dt);
     rig.update(dt, time);
     sky.update(time, rig.camera);
+    if (!keeper.sprite && sprites.has('keeper')) {
+      // the rendered keeper and boat: at least 220 px wide on the stage, waterline where the boat floats
+      const distance = layout.keeperSpot.distanceTo(layout.cameraPosition);
+      attachKeeperSprite(keeper, sprites.get('keeper'), eye, KEEPER_SPRITE_PIXELS * unitsPerPixel(distance));
+    }
     sea.sample(keeper.group.position.x, keeper.group.position.z, surface);
-    keeper.group.position.y = tide.level;
     const lanternFraction = state.lantern * state.mood.lantern;
-    const flare = keeper.update(time, dt, surface, lanternFraction);
+    const flare = keeper.update(time, dt, surface, lanternFraction, tide.level + surface.height);
     const flicker = 0.94 + Math.sin(time * 13.1) * 0.025 + Math.sin(time * 7.3 + 1) * 0.035;
     lights.lanternBoost = 1 + flare * 0.7;
     lights.update(lanternFraction, flicker);
-    keeper.lantern.getWorldPosition(lanternWorld);
+    keeper.lanternNode.getWorldPosition(lanternWorld);
+    updateSpriteShared(palette.spriteTint, tide.level, lanternWorld, palette.lantern, lights.lanternLevel * flicker * lights.lanternBoost);
     foes.update(now, dt, time);
     pieces.setBeacon(state.mood.beacon);
     pieces.update(time);
@@ -155,6 +170,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
     post.state.uExposure.value = palette.grade.exposure * state.mood.exposure;
     post.state.uDesaturate.value = state.mood.desaturate;
     post.state.uWarmth.value = state.mood.warmth;
+    mirror.render(scene, rig.camera, tide.level, mirrorHidden);
     if (post.enabled) post.render(scene, rig.camera, time);
     else {
       renderer.setRenderTarget(null);
@@ -255,6 +271,9 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
       canvas.removeEventListener('webglcontextlost', onLost);
       rig.dispose();
       foes.dispose();
+      keeper.sprite?.dispose();
+      sprites.dispose();
+      mirror.dispose();
       sky.dispose();
       sea.dispose();
       tide.dispose();
@@ -310,7 +329,7 @@ export function createStage(canvas, { act = 1, seed = 'tidelamp', quality = 'aut
 
   // ?stagedebug hands the parts to the console for looking at things up close
   if (/[?&]stagedebug\b/.test(window.location?.search ?? '')) {
-    window.tidelampStage = { stage, rig, scene, foes, keeper, tide, sea, lights, pieces, post };
+    window.tidelampStage = { stage, rig, scene, foes, keeper, tide, sea, lights, pieces, post, sprites, mirror };
   }
   state.raf = requestAnimationFrame(frame);
   return stage;

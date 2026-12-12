@@ -22,7 +22,7 @@ const PRESETS = {
     level: 'high', pixelRatio: 2, minPixelRatio: 1, shadows: true, shadowSize: 2048, lanternShadow: true, shadowRadius: 4,
     post: true, bloom: true, grain: true, bloomLevels: 5, msaa: 4,
     seaRings: 400, seaSpokes: 256, seaWaves: 7, fragmentWaves: 5,
-    particles: 1, lightCones: true, reflection: false, clouds: 4,
+    particles: 1, lightCones: true, reflection: true, clouds: 4,
   },
   ultra: {
     level: 'ultra', pixelRatio: 3, minPixelRatio: 3, shadows: true, shadowSize: 4096, lanternShadow: true, shadowRadius: 6,

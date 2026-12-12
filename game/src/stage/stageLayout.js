@@ -10,13 +10,18 @@ export const FOV = 36;
 export const HIGH_WATER = 0;
 export const LOW_WATER = -0.6;
 
-// Pitch puts the horizon 42% from the top: tan(pitch) = 0.16 * tan(fov / 2).
-const PITCH = -Math.atan(0.16 * Math.tan((FOV / 2) * Math.PI / 180));
+// Pitch puts the horizon 40% from the top: tan(pitch) = 0.2 * tan(fov / 2).
+const PITCH = -Math.atan(0.2 * Math.tan((FOV / 2) * Math.PI / 180));
 const COMBAT = { pos: new Vector3(0, 1.5, 0), yaw: -0.38, pitch: PITCH, fov: FOV };
 
-// Target heights on screen in stage pixels for each size class.
-const CLASS_PIXELS = { small: 136, medium: 182, large: 228, boss: 268 };
-const CLASS_FEET = { small: 420, medium: 416, large: 410, boss: 404 };
+// Target heights above the water in stage pixels for each size class: the low-poly bodies, and the rendered
+// sprites (ordinary foes at least 200 tall, bosses about 400 with their base). Foes stand in two depth rows,
+// front row on y 440 and back row on y 404, so the band from 18% to 55% of the stage is filled.
+const CLASS_PIXELS = { small: 150, medium: 190, large: 236, boss: 290 };
+export const SPRITE_PIXELS = { small: 188, medium: 212, large: 262, boss: 330 };
+const FRONT_FEET = 440;
+const BACK_FEET = 404;
+const BACK_SHRINK = 0.9;
 
 function makeCamera(pose) {
   const camera = new PerspectiveCamera(pose.fov, STAGE_WIDTH / STAGE_HEIGHT, 0.1, 3000);
@@ -53,8 +58,11 @@ export function unitsPerPixel(distance) {
   return (2 * distance * Math.tan((FOV / 2) * Math.PI / 180)) / STAGE_HEIGHT;
 }
 
-const keeperSpot = groundAt(196, 440);
-const poleSpot = groundAt(78, 474);
+const keeperSpot = groundAt(196, 456);
+// the tide pole stands in the water just past the boat's bow, clear of the interface's left column
+const poleSpot = groundAt(352, 468);
+export const POLE_TOP_Y = 316;
+export const POLE_FOOT_Y = 468;
 const moonDirection = directionAt(472, 148);
 const beaconDirection = directionAt(388, 0).setY(0).normalize();
 const actionCentre = groundAt(700, 430);
@@ -65,18 +73,26 @@ const actionCentre = groundAt(700, 430);
  */
 export function foeSlots(foes) {
   const count = Math.max(1, foes.length);
-  const left = 520;
-  const right = 1130;
-  const span = Math.min(right - left, 228 * (count - 1) + (foes.some((f) => f.sizeClass === 'boss') ? 120 : 0));
-  const centre = foes.length === 1 ? 830 : (left + right) / 2 + 20;
+  const left = 540;
+  const right = 1140;
+  const hasBoss = foes.some((f) => f.sizeClass === 'boss');
+  const span = Math.min(right - left, 200 * (count - 1) + (hasBoss ? 140 : 0));
+  const centre = foes.length === 1 ? 850 : (left + right) / 2 + 10;
   return foes.map((foe, index) => {
     const sizeClass = CLASS_PIXELS[foe.sizeClass] ? foe.sizeClass : 'medium';
     const t = count === 1 ? 0.5 : index / (count - 1);
     const sx = count === 1 ? centre : centre - span / 2 + t * span;
-    const sy = CLASS_FEET[sizeClass];
+    // alternate rows, bosses always in front
+    const back = count > 1 && index % 2 === 1 && sizeClass !== 'boss';
+    const sy = back ? BACK_FEET : FRONT_FEET;
     const feet = groundAt(sx, sy);
     const distance = feet.distanceTo(COMBAT.pos);
-    return { sx, sy, feet, distance, pixels: CLASS_PIXELS[sizeClass], sizeClass };
+    const shrink = back ? BACK_SHRINK : 1;
+    return {
+      sx, sy, feet, distance, sizeClass, back,
+      pixels: CLASS_PIXELS[sizeClass] * shrink,
+      spritePixels: SPRITE_PIXELS[sizeClass] * shrink,
+    };
   });
 }
 
@@ -126,7 +142,8 @@ export function bossIntroPose(feet, height) {
   const target = feet.clone().add(new Vector3(0, height * 0.55, 0));
   const from = COMBAT.pos.clone().lerp(target, 0.42).setY(1.1 + height * 0.2);
   const d = target.clone().sub(from);
-  return { pos: from, yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)), fov: 34 };
+  // aim a little left of the boss so it stands right of centre, clear of the intro's words on the left
+  return { pos: from, yaw: Math.atan2(-d.x, -d.z) + 0.15, pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)), fov: 34 };
 }
 
 export const layout = {

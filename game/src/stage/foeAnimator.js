@@ -5,7 +5,8 @@
 import { Group, Vector3 } from 'three';
 import { builderFor } from './foeModels/foeBuilders.js';
 import { createCreatureMaterial, createEyeMaterial } from './creatureMaterial.js';
-import { foeSlots, scaleFor, layout, CLASS_MAX_WIDTH } from './stageLayout.js';
+import { buildSpriteModel } from './spriteActors.js';
+import { foeSlots, scaleFor, layout, CLASS_MAX_WIDTH, HIGH_WATER } from './stageLayout.js';
 import { mulberry, hashSeed } from './stageRandom.js';
 
 const RISE_MS = 900;
@@ -16,8 +17,8 @@ const IMPACT_MS = 300;
 const easeOut = (t) => 1 - (1 - t) ** 3;
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-/** Build the animator; it owns a group to add to the scene. */
-export function createFoeAnimator({ sea, tide, seed }) {
+/** Build the animator; it owns a group to add to the scene. `sprites` is the rendered-art library. */
+export function createFoeAnimator({ sea, tide, seed, sprites, view }) {
   const group = new Group();
   const actors = new Map();
   const keeperPoint = layout.keeperSpot.clone();
@@ -26,20 +27,29 @@ export function createFoeAnimator({ sea, tide, seed }) {
   const towardKeeper = new Vector3();
   const headWorld = new Vector3();
 
+  /** A rendered sprite body when the picture has loaded, else the low-poly one. */
+  const makeModel = (kind, skin, eyes, rng) => {
+    const entry = sprites?.get(kind);
+    if (entry) return buildSpriteModel(entry, view);
+    const { module } = builderFor(kind);
+    const model = module.build({ skin, eyes, rng, kind });
+    model.group.traverse((o) => { if (o.isMesh && o.material === skin) { o.castShadow = true; o.receiveShadow = true; } });
+    return model;
+  };
+
   const build = (spec, index) => {
     const rng = mulberry(hashSeed(`${seed}:${spec.id}:${spec.kind}`));
-    const { module, eyeColour } = builderFor(spec.kind);
+    const { eyeColour } = builderFor(spec.kind);
     const skin = createCreatureMaterial({ tint: spec.kind === 'kelpStrangler' ? '#0a100b' : '#0b0e10' });
     const eyes = createEyeMaterial(eyeColour, 5);
-    const model = module.build({ skin, eyes, rng, kind: spec.kind });
+    const model = makeModel(spec.kind, skin, eyes, rng);
     const root = new Group();
     const motion = new Group();
     root.add(motion);
     motion.add(model.group);
-    model.group.traverse((o) => { if (o.isMesh && o.material === skin) { o.castShadow = true; o.receiveShadow = true; } });
     group.add(root);
     return {
-      id: spec.id, kind: spec.kind, spec, model, root, motion, skin, eyes, eyeBase: eyes.color.clone(),
+      id: spec.id, kind: spec.kind, spec, model, root, motion, skin, eyes, eyeBase: eyes.color.clone(), rng,
       phase: rng() * Math.PI * 2, wobble: 0.93 + rng() * 0.14,
       slot: null, target: new Vector3(), scale: 1, placed: false,
       riseStart: -1, risen: 0, sinkStart: -1, lungeStart: -1, hurt: 0, flash: 0,
@@ -54,8 +64,10 @@ export function createFoeAnimator({ sea, tide, seed }) {
       const slot = slots[i];
       actor.slot = slot;
       actor.target.copy(slot.feet);
-      const classScale = scaleFor(actor.model.height, slot.pixels, slot.distance, actor.model.width, CLASS_MAX_WIDTH[slot.sizeClass]);
-      actor.scale = classScale * actor.wobble;
+      const classScale = actor.model.sprite
+        ? scaleFor(actor.model.height, slot.spritePixels, slot.distance)
+        : scaleFor(actor.model.height, slot.pixels, slot.distance, actor.model.width, CLASS_MAX_WIDTH[slot.sizeClass]);
+      actor.scale = classScale * (actor.model.sprite ? 0.97 + (actor.wobble - 0.93) * 0.43 : actor.wobble);
       if (!actor.placed) {
         actor.root.position.copy(slot.feet);
         actor.placed = true;
@@ -138,6 +150,20 @@ export function createFoeAnimator({ sea, tide, seed }) {
     },
     update(now, dt, time) {
       const level = tide.level;
+      // a rendered picture that arrived since a body was built replaces the low-poly one
+      if (sprites && sprites.version !== animator.spriteVersion) {
+        animator.spriteVersion = sprites.version;
+        let swapped = false;
+        for (const actor of actors.values()) {
+          if (actor.model.sprite || !sprites.has(actor.kind)) continue;
+          actor.motion.remove(actor.model.group);
+          actor.model.group.traverse((o) => { o.geometry?.dispose?.(); });
+          actor.model = buildSpriteModel(sprites.get(actor.kind), view);
+          actor.motion.add(actor.model.group);
+          swapped = true;
+        }
+        if (swapped) layoutAll();
+      }
       for (const actor of [...actors.values()]) {
         const { model, root, motion } = actor;
         // glide to the slot when the line-up changes
@@ -150,7 +176,13 @@ export function createFoeAnimator({ sea, tide, seed }) {
         const ground = tide.heightAt(root.position.x, root.position.z);
         let base = level + surface.height;
         actor.standingOnRock = false;
-        if (model.mode === 'fly') base = level + surface.height * 0.4 + (model.hover ?? 0.6) * actor.scale + Math.sin(time * 1.1 + actor.phase) * 0.08 * actor.scale;
+        if (model.sprite) {
+          // a rendered body carries its own base: stranded ones keep their footing as the water drops away,
+          // so low tide bares more of the rock; submerged ones ride a little lower at high water
+          if (model.hover) base += model.hover * size + Math.sin(time * 1.1 + actor.phase) * 0.05 * size;
+          if (traits.includes('stranded') && tide.tide === 'low') { base = HIGH_WATER + surface.height * 0.2; actor.standingOnRock = true; }
+          else if (traits.includes('submerged') && tide.tide === 'high') base -= size * 0.1;
+        } else if (model.mode === 'fly') base = level + surface.height * 0.4 + (model.hover ?? 0.6) * actor.scale + Math.sin(time * 1.1 + actor.phase) * 0.08 * actor.scale;
         else if (traits.includes('stranded') && tide.tide === 'low' && ground > level - 0.05) { base = ground; actor.standingOnRock = true; }
         else if (traits.includes('submerged') && tide.tide === 'high') base -= size * 0.3;
         else base -= size * 0.08;
@@ -178,7 +210,7 @@ export function createFoeAnimator({ sea, tide, seed }) {
         const yaw = Math.atan2(towardKeeper.x, towardKeeper.z);
         root.rotation.y = yaw;
         // tilt with the swell, more for swimmers
-        const tilt = model.mode === 'fly' ? 0.2 : 0.6;
+        const tilt = model.sprite ? 0.3 : model.mode === 'fly' ? 0.2 : 0.6;
         root.rotation.x = Math.atan2(surface.nz, surface.ny) * tilt + sink * 0.5;
         root.rotation.z = -Math.atan2(surface.nx, surface.ny) * tilt + sink * 0.3;
         // lunge: draw back, strike toward the boat, return
@@ -196,10 +228,11 @@ export function createFoeAnimator({ sea, tide, seed }) {
         motion.position.y = Math.max(0, lunge) * size * 0.08;
         motion.rotation.x = -actor.hurt * 0.25 + Math.max(0, lunge) * 0.12;
         // breathing and size
-        const breathe = 1 + Math.sin(time * 1.25 + actor.phase) * 0.022;
-        model.group.scale.set(actor.scale, actor.scale * breathe, actor.scale);
+        const breathe = 1 + Math.sin(time * 1.25 + actor.phase) * (model.sprite ? 0.015 : 0.022);
+        model.group.scale.set(actor.scale * (model.sprite ? 2 - breathe : 1), actor.scale * breathe, actor.scale);
         model.tick(time + actor.phase, { lunge: Math.max(0, lunge), hurt: actor.hurt });
-        actor.skin.userData.flash.value = actor.flash;
+        if (model.setFlash) model.setFlash(actor.flash);
+        else actor.skin.userData.flash.value = actor.flash;
         actor.eyes.color.copy(actor.eyeBase).multiplyScalar(1 + actor.flash * 1.5 - sink * 0.9);
         // remember where the head is for anchors
         const head = model.group.userData.head;
@@ -210,6 +243,7 @@ export function createFoeAnimator({ sea, tide, seed }) {
     },
     dispose() {
       for (const actor of actors.values()) {
+        actor.model.dispose?.();
         actor.root.traverse((o) => { o.geometry?.dispose?.(); });
         actor.skin.dispose();
         actor.eyes.dispose();

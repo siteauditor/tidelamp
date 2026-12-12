@@ -6,7 +6,7 @@ import {
   Group, Mesh, PlaneGeometry, IcosahedronGeometry, CylinderGeometry, BoxGeometry, DataTexture, RGBAFormat,
   UnsignedByteType, LinearFilter, ClampToEdgeWrapping, Vector3, MeshStandardMaterial, Color, TorusGeometry,
 } from 'three';
-import { HIGH_WATER, LOW_WATER, groundAt, layout, unitsPerPixel } from './stageLayout.js';
+import { HIGH_WATER, LOW_WATER, groundAt, layout, unitsPerPixel, POLE_TOP_Y, POLE_FOOT_Y } from './stageLayout.js';
 import { createWetMaterial } from './wetBandMaterial.js';
 import { mulberry, valueNoise2 } from './stageRandom.js';
 
@@ -133,7 +133,7 @@ export function createTide(palette, seed) {
   // the tide pole: a weathered post with notches every 0.1, painted marks at high and low water
   const poleGroup = new Group();
   const poleDistance = pole.distanceTo(layout.cameraPosition);
-  const topHeight = (474 - 168) * unitsPerPixel(poleDistance);
+  const topHeight = (POLE_FOOT_Y - POLE_TOP_Y) * unitsPerPixel(poleDistance);
   const postHeight = topHeight + 2.2;
   const wood = createWetMaterial({ color: '#3a2c22', roughness: 0.85, flatShading: true, weed: 0.8 });
   const post = new Mesh(new CylinderGeometry(0.075, 0.09, postHeight, 7), wood);

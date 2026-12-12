@@ -77,8 +77,8 @@ export function createLights({ palette, moonDirection, centre, keeperSpot }) {
     update(fraction, flicker) {
       const level = 0.18 + 0.82 * fraction;
       lights.lanternLevel = level;
-      lantern.intensity = 3.2 * level * flicker * lights.lanternBoost;
-      spill.intensity = 1.5 * level * flicker * lights.lanternBoost;
+      lantern.intensity = 4.6 * level * flicker * lights.lanternBoost;
+      spill.intensity = 1.9 * level * flicker * lights.lanternBoost;
     },
   };
   return lights;
